@@ -1,0 +1,144 @@
+"""The Game class: window setup and the main loop with a fixed timestep.
+
+Loop order each frame:
+    1. read input and turn it into Actions
+    2. run zero or more FIXED updates (logic)
+    3. draw once (rendering)
+    4. cap the frame rate
+"""
+
+from __future__ import annotations
+
+import time
+from pathlib import Path
+
+import pygame
+
+import settings
+from core.errors import ConfigError, DisplayError
+from core.input_handler import InputHandler
+from core.events import Action
+from core.logging_config import get_logger
+from core.rng import GameRandom
+from core.state_manager import StateManager
+from core.states import MainMenuState
+from core.timestep import FixedTimestep
+from ui.menus import ScreenRenderer
+
+logger = get_logger("game")
+
+
+def _validate_settings() -> None:
+    """Fail early with a clear message if settings.py has impossible values."""
+    positive = {
+        "TILE_SIZE": settings.TILE_SIZE,
+        "GRID_COLS": settings.GRID_COLS,
+        "GRID_ROWS": settings.GRID_ROWS,
+        "TARGET_FPS": settings.TARGET_FPS,
+        "FIXED_UPDATE_HZ": settings.FIXED_UPDATE_HZ,
+        "MAX_UPDATES_PER_FRAME": settings.MAX_UPDATES_PER_FRAME,
+    }
+    for name, value in positive.items():
+        if value <= 0:
+            raise ConfigError(f"settings.{name} must be greater than zero (got {value}).")
+
+
+class Game:
+    """Owns the window, the loop and the top-level systems."""
+
+    def __init__(self, seed: int = settings.DEFAULT_SEED,
+                 level_path: Path | str = settings.DEFAULT_LEVEL_PATH) -> None:
+        _validate_settings()
+        self._closed = False
+        self._init_pygame()
+        self._screen = self._create_window()
+        self._clock = pygame.time.Clock()
+
+        self.rng = GameRandom(seed)
+        logger.info("Random seed: %d", self.rng.seed)
+
+        self._input = InputHandler()
+        self._renderer = ScreenRenderer()
+        self._manager = StateManager()
+        self._timestep = FixedTimestep(
+            settings.FIXED_DT, settings.MAX_FRAME_TIME, settings.MAX_UPDATES_PER_FRAME
+        )
+        self._manager.reset(MainMenuState(self._manager, level_path))
+        self._manager.apply_pending()
+
+    @property
+    def state_manager(self) -> StateManager:
+        """The state manager (exposed for tests and the future debug overlay)."""
+        return self._manager
+
+    @property
+    def fps(self) -> float:
+        """Measured frames per second (used by the Phase 7 debug overlay)."""
+        return self._clock.get_fps()
+
+    # --- Setup -------------------------------------------------------------------
+    @staticmethod
+    def _init_pygame() -> None:
+        passed, failed = pygame.init()
+        if failed:
+            logger.warning("%d pygame module(s) failed to start (%d ok).", failed, passed)
+        if not pygame.display.get_init():
+            raise DisplayError("pygame could not start the display module.")
+
+    @staticmethod
+    def _create_window() -> pygame.Surface:
+        try:
+            surface = pygame.display.set_mode((settings.SCREEN_WIDTH, settings.SCREEN_HEIGHT))
+        except pygame.error as exc:
+            raise DisplayError(f"Could not create the game window: {exc}") from exc
+        pygame.display.set_caption(settings.TITLE)
+        return surface
+
+    # --- Main loop -----------------------------------------------------------------
+    def run(self, max_frames: int | None = None) -> None:
+        """Run until the player quits.
+
+        Args:
+            max_frames: Stop after this many frames. Used by automated tests.
+        """
+        logger.info("Game started.")
+        previous = time.perf_counter()
+        frames = 0
+        try:
+            while not self._manager.should_quit:
+                now = time.perf_counter()
+                frame_time = now - previous
+                previous = now
+
+                self._process_input()
+                if self._manager.should_quit:
+                    break
+
+                for _ in range(self._timestep.advance(frame_time)):
+                    self._manager.update(settings.FIXED_DT)
+
+                self._renderer.draw(self._screen, self._manager)
+                pygame.display.flip()
+                self._clock.tick(settings.TARGET_FPS)
+
+                frames += 1
+                if max_frames is not None and frames >= max_frames:
+                    break
+        finally:
+            self.shutdown()
+
+    def _process_input(self) -> None:
+        for action in self._input.poll():
+            if action is Action.QUIT_WINDOW:
+                self._manager.request_quit()
+            else:
+                self._manager.handle_action(action)
+        # Held keys are sampled once per frame and read by the Playing state.
+        self._manager.set_movement_input(self._input.read_movement())
+
+    def shutdown(self) -> None:
+        """Close pygame. Safe to call more than once."""
+        if not self._closed:
+            self._closed = True
+            pygame.quit()
+            logger.info("Game closed.")

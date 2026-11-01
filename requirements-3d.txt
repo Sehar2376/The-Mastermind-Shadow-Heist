@@ -1,0 +1,2 @@
+# The 3D front end (Phase 4B onward). Use Python 3.12 or 3.13 in a virtual environment.
+panda3d==1.10.16

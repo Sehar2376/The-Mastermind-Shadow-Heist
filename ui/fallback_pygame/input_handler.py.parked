@@ -1,0 +1,112 @@
+"""Turns raw pygame input into game Actions and movement snapshots.
+
+This is the only place that knows which physical key does what. Game logic
+receives Actions and MovementInput and never sees keyboard codes.
+
+Two kinds of input:
+    poll()           one-shot key presses (menus, pause) -> list of Actions
+    read_movement()  keys that are held down right now   -> MovementInput
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+
+import pygame
+
+import settings
+from core.events import Action, MovementInput
+from core.logging_config import get_logger
+
+logger = get_logger("input")
+
+_HELD_NAMES = ("MOVE_UP", "MOVE_DOWN", "MOVE_LEFT", "MOVE_RIGHT", "RUN", "SNEAK")
+
+
+def _resolve_key(key_name: str) -> int | None:
+    """Convert a key name like "left shift" to a pygame key code, or None."""
+    try:
+        return pygame.key.key_code(key_name)
+    except ValueError:
+        return None
+
+
+class InputHandler:
+    """Polls pygame input and returns game-level Actions and movement."""
+
+    def __init__(
+        self,
+        bindings: Mapping[str, tuple[str, ...]] = settings.KEY_BINDINGS,
+        held_bindings: Mapping[str, tuple[str, ...]] = settings.HELD_KEY_BINDINGS,
+    ) -> None:
+        self._key_to_action = self._build_lookup(bindings)
+        self._held_codes = self._build_held_codes(held_bindings)
+
+    @staticmethod
+    def _build_lookup(bindings: Mapping[str, tuple[str, ...]]) -> dict[int, Action]:
+        """Build a hash map from pygame key code to Action. Lookup is O(1).
+
+        Unknown action names or key names are logged and skipped, so a typo in
+        settings.py cannot crash the game.
+        """
+        lookup: dict[int, Action] = {}
+        for action_name, key_names in bindings.items():
+            try:
+                action = Action[action_name]
+            except KeyError:
+                logger.warning("Unknown action %r in KEY_BINDINGS; ignored.", action_name)
+                continue
+            for key_name in key_names:
+                key_code = _resolve_key(key_name)
+                if key_code is None:
+                    logger.warning("Unknown key %r for action %s; ignored.", key_name, action_name)
+                    continue
+                if key_code in lookup:
+                    logger.warning("Key %r is bound twice; keeping the first binding.", key_name)
+                    continue
+                lookup[key_code] = action
+        return lookup
+
+    @staticmethod
+    def _build_held_codes(held_bindings: Mapping[str, tuple[str, ...]]) -> dict[str, tuple[int, ...]]:
+        """Map each held control (such as "RUN") to its pygame key codes."""
+        codes: dict[str, tuple[int, ...]] = {}
+        for name in _HELD_NAMES:
+            key_names = held_bindings.get(name, ())
+            if not key_names:
+                logger.warning("No keys bound for held control %s.", name)
+            resolved: list[int] = []
+            for key_name in key_names:
+                key_code = _resolve_key(key_name)
+                if key_code is None:
+                    logger.warning("Unknown key %r for %s; ignored.", key_name, name)
+                else:
+                    resolved.append(key_code)
+            codes[name] = tuple(resolved)
+        return codes
+
+    def poll(self) -> list[Action]:
+        """Read all pending events and return the Actions, in order."""
+        actions: list[Action] = []
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                actions.append(Action.QUIT_WINDOW)
+            elif event.type == pygame.KEYDOWN:
+                action = self._key_to_action.get(event.key)
+                if action is not None:
+                    actions.append(action)
+        return actions
+
+    def read_movement(self) -> MovementInput:
+        """Which movement keys are held right now."""
+        pressed = pygame.key.get_pressed()
+
+        def held(name: str) -> bool:
+            return any(pressed[code] for code in self._held_codes[name])
+
+        return MovementInput(
+            move_x=int(held("MOVE_RIGHT")) - int(held("MOVE_LEFT")),
+            move_y=int(held("MOVE_DOWN")) - int(held("MOVE_UP")),
+            run=held("RUN"),
+            sneak=held("SNEAK"),
+        )

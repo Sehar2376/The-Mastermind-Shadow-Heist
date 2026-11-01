@@ -1,0 +1,69 @@
+"""The Mastermind: Shadow Protocol - entry point.
+
+Run with:  python main.py --ui text
+Options:   python main.py --help
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+import settings
+from core.bootstrap import new_state_manager
+from core.errors import GameError
+from core.logging_config import configure_logging, get_logger
+from core.states import DataPaths
+from ui.text_ui import TextUI
+
+EXIT_OK = 0
+EXIT_ERROR = 1
+
+
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    """Read command-line options."""
+    parser = argparse.ArgumentParser(description=f"{settings.TITLE}: a planning and puzzle strategy game.")
+    parser.add_argument("--ui", choices=["text"], default="text",
+                        help="front end to use (the 3D Panda3D front end arrives in Phase 4B)")
+    parser.add_argument("--demo", action="store_true", help="play a whole mission automatically instead of waiting for input")
+    parser.add_argument("--mission", type=Path, default=settings.DEFAULT_MISSION_PATH,
+                        help="mission file (default: data/missions/mission1.json)")
+    parser.add_argument("--roster", type=Path, default=settings.CHARACTERS_FILE, help="character roster file")
+    parser.add_argument("--seed", type=int, default=settings.DEFAULT_SEED,
+                        help=f"random seed (default {settings.DEFAULT_SEED})")
+    parser.add_argument("--log-level", default=settings.LOG_LEVEL,
+                        choices=["DEBUG", "INFO", "WARNING", "ERROR"], help="log detail")
+    parser.add_argument("--no-log", action="store_true", help="show errors only")
+    parser.add_argument("--log-file", default=settings.LOG_FILE, help="also write logs to this file")
+    return parser.parse_args(argv)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Start the game. Returns a process exit code."""
+    args = parse_args(argv)
+    configure_logging(enabled=not args.no_log, level=args.log_level, log_file=args.log_file)
+    logger = get_logger("main")
+    try:
+        manager = new_state_manager(args.seed, DataPaths(args.mission, args.roster))
+        ui = TextUI(manager)
+        if args.demo:
+            ui.run_demo()
+        else:
+            ui.run()
+    except GameError as exc:
+        logger.error("Cannot start or continue: %s", exc)
+        print(f"Error: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    except KeyboardInterrupt:
+        print()
+        return EXIT_OK
+    except Exception:  # noqa: BLE001 - last line of defence: log it, then exit cleanly
+        logger.exception("Unexpected error.")
+        return EXIT_ERROR
+    return EXIT_OK
+
+
+if __name__ == "__main__":
+    sys.exit(main())

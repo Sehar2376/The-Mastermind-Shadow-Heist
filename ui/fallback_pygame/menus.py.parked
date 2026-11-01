@@ -1,0 +1,116 @@
+"""Draws the current game states: menus, the mission view and overlays.
+
+Rendering only. It reads from the state manager and never changes game logic.
+"""
+
+from __future__ import annotations
+
+import pygame
+
+import settings
+from core.logging_config import get_logger
+from core.state_manager import State, StateManager
+from core.states import OptionsState, PlayingState, format_time
+from ui.world_view import WorldRenderer
+
+logger = get_logger("render")
+
+
+class ScreenRenderer:
+    """Draws every visible state, bottom to top, onto a pygame surface."""
+
+    def __init__(self) -> None:
+        self._title_font = self._load_font(settings.FONT_SIZE_TITLE)
+        self._menu_font = self._load_font(settings.FONT_SIZE_MENU)
+        self._hint_font = self._load_font(settings.FONT_SIZE_HINT)
+        self._overlay_surface = self._build_panel(
+            (settings.SCREEN_WIDTH, settings.SCREEN_HEIGHT), settings.COLOR_OVERLAY)
+        self._hud_panel = self._build_panel(
+            (settings.HUD_PANEL_WIDTH, settings.HUD_PANEL_HEIGHT), settings.COLOR_HUD_PANEL)
+        self._world = WorldRenderer()
+        self._warned_unknown_state = False
+
+    # --- Setup helpers -------------------------------------------------------
+    @staticmethod
+    def _load_font(size: int) -> pygame.font.Font:
+        """Load the configured font, falling back to pygame's built-in font."""
+        if settings.FONT_PATH is not None:
+            try:
+                return pygame.font.Font(settings.FONT_PATH, size)
+            except (OSError, pygame.error) as exc:
+                logger.warning("Font %r unavailable (%s); using default.", settings.FONT_PATH, exc)
+        return pygame.font.Font(None, size)
+
+    @staticmethod
+    def _build_panel(size: tuple[int, int], color: settings.ColorA) -> pygame.Surface:
+        """A translucent coloured rectangle, built once and blitted each frame."""
+        surface = pygame.Surface(size, pygame.SRCALPHA)
+        surface.fill(color)
+        return surface.convert_alpha()
+
+    # --- Public API ------------------------------------------------------------
+    def draw(self, surface: pygame.Surface, manager: StateManager) -> None:
+        """Draw all visible states. The caller flips the display."""
+        visible = manager.visible_states()
+        if not visible:
+            surface.fill(settings.COLOR_BG_MENU)
+            return
+        for index, state in enumerate(visible):
+            if index == 0:
+                surface.fill(settings.COLOR_BG_MENU)
+            if state.is_overlay:
+                surface.blit(self._overlay_surface, (0, 0))
+            self._draw_state(surface, state)
+
+    # --- Per-state drawing -------------------------------------------------------
+    def _draw_state(self, surface: pygame.Surface, state: State) -> None:
+        if isinstance(state, PlayingState):
+            self._draw_playing(surface, state)
+        elif isinstance(state, OptionsState):
+            self._draw_options(surface, state)
+        elif not self._warned_unknown_state:
+            logger.warning("No drawing code for state %s.", state.state_id.name)
+            self._warned_unknown_state = True
+
+    def _draw_playing(self, surface: pygame.Surface, state: PlayingState) -> None:
+        self._world.draw(surface, state)
+        surface.blit(self._hud_panel, (settings.HUD_PANEL_X, settings.HUD_PANEL_Y))
+        lines = (
+            (f"{settings.TEXT_LEVEL_LABEL}: {state.level.name}    "
+             f"{settings.TEXT_MODE_LABEL}: {state.player.mode.name}    "
+             f"{settings.TEXT_TIME_LABEL}: {format_time(state.elapsed_seconds)}", settings.COLOR_TEXT_SELECTED),
+            (settings.TEXT_PLAYING_HINT_MOVE, settings.COLOR_TEXT),
+            (settings.TEXT_PLAYING_HINT, settings.COLOR_TEXT_DIM),
+        )
+        y = settings.HUD_TEXT_Y
+        for text, color in lines:
+            surface.blit(self._hint_font.render(text, True, color), (settings.HUD_TEXT_X, y))
+            y += settings.HUD_LINE_HEIGHT
+
+    def _draw_options(self, surface: pygame.Surface, state: OptionsState) -> None:
+        center_x = settings.SCREEN_WIDTH // 2
+        self._blit_centered(surface, self._title_font, state.title, state.title_color,
+                            center_x, settings.MENU_TITLE_Y)
+        if state.subtitle:
+            self._blit_centered(surface, self._hint_font, state.subtitle, settings.COLOR_TEXT_DIM,
+                                center_x, settings.MENU_TITLE_Y + settings.MENU_SUBTITLE_OFFSET_Y)
+        if state.notice:
+            notice = state.notice[:settings.NOTICE_MAX_CHARS]
+            self._blit_centered(surface, self._hint_font, notice, settings.COLOR_TITLE_FAIL,
+                                center_x, settings.MENU_TITLE_Y + settings.MENU_NOTICE_OFFSET_Y)
+
+        for index, option in enumerate(state.options):
+            selected = index == state.selected_index
+            prefix = settings.SELECTION_PREFIX if selected else settings.SELECTION_PREFIX_BLANK
+            color = settings.COLOR_TEXT_SELECTED if selected else settings.COLOR_TEXT
+            y = settings.MENU_FIRST_ITEM_Y + index * settings.MENU_ITEM_SPACING
+            self._blit_centered(surface, self._menu_font, prefix + option.label, color, center_x, y)
+
+        self._blit_centered(surface, self._hint_font, settings.TEXT_MENU_HINT, settings.COLOR_TEXT_DIM,
+                            center_x, settings.SCREEN_HEIGHT - settings.HINT_BOTTOM_MARGIN)
+
+    @staticmethod
+    def _blit_centered(surface: pygame.Surface, font: pygame.font.Font, text: str,
+                       color: settings.Color, center_x: int, center_y: int) -> None:
+        image = font.render(text, True, color)
+        surface.blit(image, image.get_rect(center=(center_x, center_y)))

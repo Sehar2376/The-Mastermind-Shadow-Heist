@@ -1,0 +1,97 @@
+"""Central configuration for The Mastermind: Shadow Protocol.
+
+Every tunable number or string lives here so that no "magic numbers" are
+scattered through the code. This module must stay free of engine imports
+(no pygame, no Panda3D) so that game logic and tests can use it without a
+window.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Final
+
+# --- Game ---------------------------------------------------------------------
+TITLE: Final[str] = "The Mastermind: Shadow Protocol"
+TAGLINE: Final[str] = "Plan. Strategize. Escape."
+
+# --- Timing (fixed timestep, used by the 3D loop from Phase 4B) ------------------
+TARGET_FPS: Final[int] = 60  # render frame cap
+FIXED_UPDATE_HZ: Final[int] = 60  # game logic updates per second
+FIXED_DT: Final[float] = 1.0 / FIXED_UPDATE_HZ  # seconds per logic update
+MAX_FRAME_TIME: Final[float] = 0.25  # clamp long frames (window drag, breakpoint)
+MAX_UPDATES_PER_FRAME: Final[int] = 5  # stops the "spiral of death"
+
+# --- Randomness -------------------------------------------------------------------
+DEFAULT_SEED: Final[int] = 1337  # same seed -> same game, which helps testing
+
+# --- Logging ------------------------------------------------------------------------
+LOG_ENABLED: Final[bool] = True  # False: only errors are shown
+LOG_LEVEL: Final[str] = "INFO"  # DEBUG, INFO, WARNING, ERROR
+LOG_FILE: Final[str | None] = None  # e.g. "mastermind.log" to also log to a file
+LOG_FORMAT: Final[str] = "%(asctime)s | %(levelname)-7s | %(name)s | %(message)s"
+
+# --- Paths ------------------------------------------------------------------------------
+PROJECT_ROOT: Final[Path] = Path(__file__).resolve().parent
+DATA_DIR: Final[Path] = PROJECT_ROOT / "data"
+MISSIONS_DIR: Final[Path] = DATA_DIR / "missions"
+CHARACTERS_FILE: Final[Path] = DATA_DIR / "characters.json"
+DEFAULT_MISSION_PATH: Final[Path] = MISSIONS_DIR / "mission1.json"
+
+# --- Data structures ------------------------------------------------------------------------
+QUEUE_INITIAL_CAPACITY: Final[int] = 16  # starting size of our circular-array Queue
+QUEUE_GROWTH_FACTOR: Final[int] = 2  # the Queue doubles when it fills up
+HASHMAP_INITIAL_BUCKETS: Final[int] = 8
+HASHMAP_MAX_LOAD_FACTOR: Final[float] = 0.75  # entries per bucket before the map grows
+HASHMAP_GROWTH_FACTOR: Final[int] = 2
+
+# --- Characters and skills --------------------------------------------------------------------
+SKILL_NAMES: Final[tuple[str, ...]] = ("logic", "technology", "analysis", "observation")
+SKILL_MIN: Final[int] = 1
+SKILL_MAX: Final[int] = 10
+SKILL_REQUIREMENT_MET_AT: Final[int] = 0  # a requirement is met when team skill >= requirement + this
+
+# --- Teams ---------------------------------------------------------------------------------------
+TEAM_SIZE_MIN: Final[int] = 2  # specialists chosen per mission (the Professor always leads)
+TEAM_SIZE_MAX: Final[int] = 3
+
+# --- Mission files ---------------------------------------------------------------------------------
+MISSION_MAX_LOCATIONS: Final[int] = 60
+MISSION_MAX_CHECKPOINTS: Final[int] = 6  # any-order planning tries every order: 6! = 720 at most
+CHECKPOINT_ORDER_ANY: Final[str] = "any"
+CHECKPOINT_ORDER_FIXED: Final[str] = "fixed"
+MISSION_MAX_TEXT_LENGTH: Final[int] = 600  # briefing and descriptions
+
+# --- Route planning ------------------------------------------------------------------------------------
+ROUTE_MAX_EXPANSIONS: Final[int | None] = None  # cap per search; None = no cap (maps are small)
+
+# --- Player-planned route, hints and score (Phase 4B) -----------------------------------------------
+PLAYER_ROUTE_MAX_STEPS: Final[int] = 60  # stops endless wandering; undo is always available
+SCORE_MAX: Final[int] = 100
+SCORE_PER_EXTRA_MINUTE: Final[int] = 4  # points lost for each minute slower than the best route
+SCORE_PER_NEXT_ROOM_HINT: Final[int] = 5  # points lost for each "next room" hint
+SCORE_PER_ROUTE_HINT: Final[int] = 25  # points lost for each "whole route" hint (it hands over the plan)
+SCORE_TOP_RATING_MAX_HINTS: Final[int] = 0  # the top rating needs this few hints or fewer
+SCORE_RATINGS: Final[tuple[tuple[int, str], ...]] = (  # (minimum points, title), best first
+    (90, "Mastermind"), (70, "Professional"), (40, "Amateur"), (0, "Rookie"))
+
+# --- Text screen (the 4A demo UI, also the planned last-resort fallback) -----------------------------------
+TEXT_UI_WIDTH: Final[int] = 74
+TEXT_UI_PROMPT: Final[str] = "> "
+
+# --- UI text ---------------------------------------------------------------------------------------------------
+TEXT_MENU_NEW_GAME: Final[str] = "New Game"
+TEXT_MENU_INSTRUCTIONS: Final[str] = "Instructions"
+TEXT_MENU_EXIT: Final[str] = "Exit"
+TEXT_LOAD_FAILED: Final[str] = "Could not load the game data"
+TEXT_INSTRUCTIONS: Final[tuple[str, ...]] = (
+    "You are the Professor. Every mission has four steps:",
+    "  1. Choose your team of specialists. Each has skill scores (1 to 10).",
+    "  2. Read the briefing and check your team covers the mission's skills.",
+    "  3. Plan the route yourself: pick the next room, one step at a time.",
+    "     Required checkpoints must be visited. You can undo a step.",
+    "     The assistant helps ONLY when you ask (hint or route). Every hint costs points.",
+    "  4. Finish, then compare your route with the assistant's best route and see your score.",
+    "     (Puzzles and events arrive in later phases.)",
+    "Plan smart. Think ahead. Survive.",
+)

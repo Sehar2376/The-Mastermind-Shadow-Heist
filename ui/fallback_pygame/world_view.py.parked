@@ -1,0 +1,82 @@
+"""Draws the world: tiles, markers and the player, as seen by the camera.
+
+Rendering only. Assumption: the plan's ui/ folder did not list this file, so
+it was added to keep world drawing separate from menu drawing.
+
+Only tiles inside the camera's view are drawn (cheap culling).
+"""
+
+from __future__ import annotations
+
+import pygame
+
+import settings
+from core.states import PlayingState
+from entities.player import MoveMode, Player
+from world.camera import Camera
+from world.grid import Grid, TileType
+from world.level_loader import Level
+
+_PLAYER_COLORS: dict[MoveMode, settings.Color] = {
+    MoveMode.SNEAK: settings.COLOR_PLAYER_SNEAK,
+    MoveMode.WALK: settings.COLOR_PLAYER_WALK,
+    MoveMode.RUN: settings.COLOR_PLAYER_RUN,
+}
+
+
+class WorldRenderer:
+    """Draws one PlayingState's level and player."""
+
+    def draw(self, surface: pygame.Surface, state: PlayingState) -> None:
+        surface.fill(settings.COLOR_BG_OUTSIDE)
+        self._draw_tiles(surface, state.level.grid, state.camera)
+        self._draw_markers(surface, state.level, state.camera)
+        self._draw_player(surface, state.player, state.camera)
+
+    @staticmethod
+    def _draw_tiles(surface: pygame.Surface, grid: Grid, camera: Camera) -> None:
+        tile = settings.TILE_SIZE
+        first_col, first_row, last_col, last_row = camera.visible_tile_range(tile, grid.cols, grid.rows)
+        for row in range(first_row, last_row + 1):
+            for col in range(first_col, last_col + 1):
+                kind = grid.tile_at(col, row)
+                if kind is TileType.WALL:
+                    color = settings.COLOR_TILE_WALL
+                elif kind is TileType.CRATE:
+                    color = settings.COLOR_TILE_CRATE
+                elif (col + row) % 2 == 0:
+                    color = settings.COLOR_TILE_FLOOR_A
+                else:
+                    color = settings.COLOR_TILE_FLOOR_B
+                screen_x, screen_y = camera.world_to_screen(col * tile, row * tile)
+                surface.fill(color, (round(screen_x), round(screen_y), tile, tile))
+
+    @staticmethod
+    def _draw_markers(surface: pygame.Surface, level: Level, camera: Camera) -> None:
+        tile = settings.TILE_SIZE
+        inset = settings.MARKER_INSET
+        size = tile - 2 * inset
+
+        for pos, color in ((level.spawn, settings.COLOR_MARK_SPAWN),
+                           (level.extraction, settings.COLOR_MARK_EXTRACTION)):
+            screen_x, screen_y = camera.world_to_screen(pos[0] * tile, pos[1] * tile)
+            pygame.draw.rect(surface, color,
+                             (round(screen_x) + inset, round(screen_y) + inset, size, size), width=2)
+
+        radius = settings.TARGET_DIAMOND_RADIUS
+        for col, row in level.targets:
+            cx, cy = camera.world_to_screen(*level.grid.tile_center(col, row))
+            points = [(cx, cy - radius), (cx + radius, cy), (cx, cy + radius), (cx - radius, cy)]
+            pygame.draw.polygon(surface, settings.COLOR_MARK_TARGET, points)
+
+    @staticmethod
+    def _draw_player(surface: pygame.Surface, player: Player, camera: Camera) -> None:
+        cx, cy = camera.world_to_screen(player.x, player.y)
+        size = settings.PLAYER_HITBOX_SIZE
+        rect = pygame.Rect(0, 0, size, size)
+        rect.center = (round(cx), round(cy))
+        pygame.draw.rect(surface, _PLAYER_COLORS[player.mode], rect)
+
+        tip = (cx + player.facing_x * settings.PLAYER_FACING_LENGTH,
+               cy + player.facing_y * settings.PLAYER_FACING_LENGTH)
+        pygame.draw.line(surface, settings.COLOR_PLAYER_FACING, (cx, cy), tip, settings.PLAYER_FACING_WIDTH)
