@@ -16,7 +16,7 @@ from core.bootstrap import new_state_manager
 from core.errors import GameError
 from core.logging_config import configure_logging, get_logger
 from core.states import DataPaths
-from ui.text_ui import TextUI
+from ui.text_ui import DEMO_COMMANDS, TextUI
 
 EXIT_OK = 0
 EXIT_ERROR = 1
@@ -27,7 +27,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=f"{settings.TITLE}: a planning and puzzle strategy game.")
     parser.add_argument("--ui", choices=["text"], default="text",
                         help="front end to use (the 3D Panda3D front end arrives in Phase 4B)")
-    parser.add_argument("--demo", action="store_true", help="play a whole mission automatically instead of waiting for input")
+    parser.add_argument("--demo", action="store_true", help="play a scripted tour instead of waiting for input")
     parser.add_argument("--mission", type=Path, default=settings.DEFAULT_MISSION_PATH,
                         help="mission file (default: data/missions/mission1.json)")
     parser.add_argument("--roster", type=Path, default=settings.CHARACTERS_FILE, help="character roster file")
@@ -49,7 +49,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         manager = new_state_manager(args.seed, DataPaths(args.mission, args.roster))
         ui = TextUI(manager)
         if args.demo:
-            ui.run_demo()
+            ui.run_script(DEMO_COMMANDS)
         else:
             ui.run()
     except GameError as exc:

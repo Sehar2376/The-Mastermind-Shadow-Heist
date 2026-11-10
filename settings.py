@@ -1,4 +1,4 @@
-"""Central configuration for Mastermind: Shadow Heist.
+"""Central configuration for The Mastermind: Shadow Protocol.
 
 Every tunable number or string lives here so that no "magic numbers" are
 scattered through the code. This module must stay free of engine imports
@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Final
 
 # --- Game ---------------------------------------------------------------------
-TITLE: Final[str] = "Mastermind: Shadow Heist"
+TITLE: Final[str] = "The Mastermind: Shadow Protocol"
 TAGLINE: Final[str] = "Plan. Strategize. Escape."
 
 # --- Timing (fixed timestep, used by the 3D loop from Phase 4B) ------------------
@@ -37,9 +37,6 @@ DATA_DIR: Final[Path] = PROJECT_ROOT / "data"
 MISSIONS_DIR: Final[Path] = DATA_DIR / "missions"
 CHARACTERS_FILE: Final[Path] = DATA_DIR / "characters.json"
 DEFAULT_MISSION_PATH: Final[Path] = MISSIONS_DIR / "mission1.json"
-STORY_DIR: Final[Path] = DATA_DIR / "story"
-CAMPAIGN_FILE: Final[Path] = STORY_DIR / "campaign.json"
-PROFILE_FILE: Final[Path] = PROJECT_ROOT / "save" / "profile.json"  # "played before" + seen tips (not the game save)
 
 # --- Data structures ------------------------------------------------------------------------
 QUEUE_INITIAL_CAPACITY: Final[int] = 16  # starting size of our circular-array Queue
@@ -64,88 +61,25 @@ MISSION_MAX_CHECKPOINTS: Final[int] = 6  # any-order planning tries every order:
 CHECKPOINT_ORDER_ANY: Final[str] = "any"
 CHECKPOINT_ORDER_FIXED: Final[str] = "fixed"
 MISSION_MAX_TEXT_LENGTH: Final[int] = 600  # briefing and descriptions
-MISSION_DIFFICULTIES: Final[tuple[str, ...]] = ("Easy", "Medium", "Hard")  # allowed "difficulty" values
-MISSION_DEFAULT_DIFFICULTY: Final[str] = "Normal"  # shown when a mission file has no "difficulty"
 
 # --- Route planning ------------------------------------------------------------------------------------
 ROUTE_MAX_EXPANSIONS: Final[int | None] = None  # cap per search; None = no cap (maps are small)
 
-# --- Player-planned route, hints and score (Phase 4B) -----------------------------------------------
-PLAYER_ROUTE_MAX_STEPS: Final[int] = 60  # stops endless wandering; undo is always available
-SCORE_MAX: Final[int] = 100
-SCORE_PER_EXTRA_MINUTE: Final[int] = 4  # points lost for each minute slower than the best route
-SCORE_PER_NEXT_ROOM_HINT: Final[int] = 5  # points lost for each "next room" hint
-SCORE_PER_ROUTE_HINT: Final[int] = 25  # points lost for each "whole route" hint (it hands over the plan)
-SCORE_TOP_RATING_MAX_HINTS: Final[int] = 0  # the top rating needs this few hints or fewer
-SCORE_RATINGS: Final[tuple[tuple[int, str], ...]] = (  # (minimum points, title), best first
-    (90, "Mastermind"), (70, "Professional"), (40, "Amateur"), (0, "Rookie"))
-
 # --- Text screen (the 4A demo UI, also the planned last-resort fallback) -----------------------------------
 TEXT_UI_WIDTH: Final[int] = 74
 TEXT_UI_PROMPT: Final[str] = "> "
-TEXT_UI_MAX_COMMAND_SUGGESTIONS: Final[int] = 2  # "Did you mean ...?" offers at most this many
 
 # --- UI text ---------------------------------------------------------------------------------------------------
 TEXT_MENU_NEW_GAME: Final[str] = "New Game"
-TEXT_MENU_INSTRUCTIONS: Final[str] = "How to Play"
+TEXT_MENU_INSTRUCTIONS: Final[str] = "Instructions"
 TEXT_MENU_EXIT: Final[str] = "Exit"
-TEXT_WELCOME_LINES: Final[tuple[str, ...]] = (
-    "You are the Professor.",
-    "Your crew is waiting for a plan.",
-    "Choose your team. Plan the route. Do not waste a minute.",
-)
-TEXT_STORY_WELCOME_LINES: Final[tuple[str, ...]] = (
-    "A deadly disease is spreading across the world.",
-    "One scientist says he is close to a cure.",
-    "He needs a small team brave enough to go where no one came back from.",
-)
-TEXT_FIRST_TIME_TITLE_STORY: Final[str] = "Welcome"
-TEXT_WELCOME_PROMPT: Final[str] = "Press Enter to begin."
-TEXT_FIRST_TIME_TITLE: Final[str] = "Welcome, Professor"
-TEXT_FIRST_TIME_QUESTION: Final[str] = "Have you played before?"
-TEXT_FIRST_TIME_NEW: Final[str] = "First time - show me how it works"
-TEXT_FIRST_TIME_RETURNING: Final[str] = "I have played before"
 TEXT_LOAD_FAILED: Final[str] = "Could not load the game data"
 TEXT_INSTRUCTIONS: Final[tuple[str, ...]] = (
-    "  You are the Professor. Plan the route for your crew through a building.",
-    "",
-    "  1. TEAM      Pick your specialists. They must cover the skills the mission needs.",
-    "  2. BRIEFING  Read the objective: a START, CHECKPOINT room(s) and a GOAL.",
-    "  3. ROUTE     Travel room by room. Visit every CHECKPOINT, then reach the GOAL.",
-    "  4. REVIEW    Submit your route and see your score next to the best route.",
-    "",
-    "  Good to know:",
-    "   * Type a number to choose. Type 'help' on any screen to see its commands.",
-    "   * 'undo' takes back a step for free. Every hint costs points.",
-    "   * The assistant helps only when you ask. You always make the final choice.",
-    "   * When you reach the GOAL with every checkpoint done, you submit the route.",
-)
-
-# One-time tips: shown the FIRST time a screen appears, then never again ('help' shows them again).
-TEXT_TIPS: Final[dict[str, str]] = {
-    "team": "Type a number to pick a specialist, and the same number again to drop them. "
-            "Then type ok. Every skill in the skill check should say OK.",
-    "briefing": "This is your mission. Read the objective, then type ok to start planning.",
-    "route": "Type the number of a room to travel there. undo takes a step back for free. "
-             "hint asks the assistant for the next room and costs points.",
-    "route_map": "The map shows the building and where the team is. Type map to see it again.",
-    "review": "This is your result. Type compare to see how BFS, Dijkstra and A* did on this map.",
-}
-
-TEXT_STORY_INSTRUCTIONS: Final[tuple[str, ...]] = (
-    "  You play Emma or Ryan, sent into a sealed facility to find a formula.",
-    "  The story has 3 missions of 3 levels each. Your crew grows as you go.",
-    "",
-    "  For every level:",
-    "   1. BRIEFING  Read the objective: START, CHECKPOINT room(s), GOAL.",
-    "   2. ROUTE     Travel room by room. Visit every CHECKPOINT, then",
-    "                reach the GOAL.",
-    "   3. REVIEW    Submit your route. See your score and the best route.",
-    "   4. STORY     Watch what happens next, then start the next level.",
-    "",
-    "  Good to know:",
-    "   * Type a number to choose. Type 'help' to see the commands.",
-    "   * 'undo' takes back a step for free. Every hint costs points.",
-    "   * Notes and radio calls appear the first time you enter a room.",
-    "   * Not everything you are told is true. Pay attention.",
+    "You are the Professor. Every mission has four steps:",
+    "  1. Choose your team of specialists. Each has skill scores (1 to 10).",
+    "  2. Read the briefing and check your team covers the mission's skills.",
+    "  3. Plan the route through the building. The computer suggests routes;",
+    "     you compare them and confirm one. Required checkpoints must be visited.",
+    "  4. Carry out the plan (puzzles and events arrive in later phases).",
+    "Plan smart. Think ahead. Survive.",
 )
