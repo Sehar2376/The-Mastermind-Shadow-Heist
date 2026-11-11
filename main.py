@@ -16,6 +16,7 @@ from core.bootstrap import new_state_manager
 from core.errors import GameError
 from core.logging_config import configure_logging, get_logger
 from core.states import DataPaths
+from persistence.profile import PlayerProfile
 from ui.text_ui import TextUI
 
 EXIT_OK = 0
@@ -30,6 +31,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--demo", action="store_true", help="play a whole mission automatically instead of waiting for input")
     parser.add_argument("--mission", type=Path, default=settings.DEFAULT_MISSION_PATH,
                         help="mission file (default: data/missions/mission1.json)")
+    parser.add_argument("--profile", type=Path, default=settings.PROFILE_FILE,
+                        help="where the welcome/tips profile is saved (default: save/profile.json)")
     parser.add_argument("--roster", type=Path, default=settings.CHARACTERS_FILE, help="character roster file")
     parser.add_argument("--seed", type=int, default=settings.DEFAULT_SEED,
                         help=f"random seed (default {settings.DEFAULT_SEED})")
@@ -46,8 +49,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     configure_logging(enabled=not args.no_log, level=args.log_level, log_file=args.log_file)
     logger = get_logger("main")
     try:
-        manager = new_state_manager(args.seed, DataPaths(args.mission, args.roster))
-        ui = TextUI(manager)
+        # --demo remembers nothing (every demo starts as a first run); a real game uses the profile file.
+        profile = PlayerProfile() if args.demo else PlayerProfile(args.profile)
+        manager = new_state_manager(args.seed, DataPaths(args.mission, args.roster), profile, show_intro=True)
+        ui = TextUI(manager, clear_screen=sys.stdout.isatty() and not args.demo)
         if args.demo:
             ui.run_demo()
         else:

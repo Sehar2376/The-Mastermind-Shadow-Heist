@@ -37,6 +37,7 @@ DATA_DIR: Final[Path] = PROJECT_ROOT / "data"
 MISSIONS_DIR: Final[Path] = DATA_DIR / "missions"
 CHARACTERS_FILE: Final[Path] = DATA_DIR / "characters.json"
 DEFAULT_MISSION_PATH: Final[Path] = MISSIONS_DIR / "mission1.json"
+PROFILE_FILE: Final[Path] = PROJECT_ROOT / "save" / "profile.json"  # "played before" + seen tips (not the game save)
 
 # --- Data structures ------------------------------------------------------------------------
 QUEUE_INITIAL_CAPACITY: Final[int] = 16  # starting size of our circular-array Queue
@@ -84,23 +85,41 @@ TEXT_UI_MAX_COMMAND_SUGGESTIONS: Final[int] = 2  # "Did you mean ...?" offers at
 
 # --- UI text ---------------------------------------------------------------------------------------------------
 TEXT_MENU_NEW_GAME: Final[str] = "New Game"
-TEXT_MENU_INSTRUCTIONS: Final[str] = "Instructions"
+TEXT_MENU_INSTRUCTIONS: Final[str] = "How to Play"
 TEXT_MENU_EXIT: Final[str] = "Exit"
+TEXT_WELCOME_LINES: Final[tuple[str, ...]] = (
+    "You are the Professor.",
+    "Your crew is waiting for a plan.",
+    "Choose your team. Plan the route. Do not waste a minute.",
+)
+TEXT_WELCOME_PROMPT: Final[str] = "Press Enter to begin."
+TEXT_FIRST_TIME_TITLE: Final[str] = "Welcome, Professor"
+TEXT_FIRST_TIME_QUESTION: Final[str] = "Have you played before?"
+TEXT_FIRST_TIME_NEW: Final[str] = "First time - show me how it works"
+TEXT_FIRST_TIME_RETURNING: Final[str] = "I have played before"
 TEXT_LOAD_FAILED: Final[str] = "Could not load the game data"
 TEXT_INSTRUCTIONS: Final[tuple[str, ...]] = (
-    "You are the Professor. Plan the route for your crew through a building.",
+    "  You are the Professor. Plan the route for your crew through a building.",
     "",
-    "  1. TEAM      Pick your specialists. Check they cover the skills the mission needs.",
-    "  2. BRIEFING  Read the objective: START, CHECKPOINT(s) and GOAL.",
+    "  1. TEAM      Pick your specialists. They must cover the skills the mission needs.",
+    "  2. BRIEFING  Read the objective: a START, CHECKPOINT room(s) and a GOAL.",
     "  3. ROUTE     Travel room by room. Visit every CHECKPOINT, then reach the GOAL.",
-    "  4. REVIEW    Submit your route. See your score and the best route.",
+    "  4. REVIEW    Submit your route and see your score next to the best route.",
     "",
     "  Good to know:",
-    "   * Each screen lists its own controls. Type 'help' any time to see them again.",
-    "   * You can type a number to choose an option (for example '2').",
-    "   * 'undo' takes back your last step. It is always free.",
-    "   * The assistant helps ONLY when you ask. Every hint costs points.",
-    "   * Once you have reached the GOAL with every checkpoint done, you submit the route.",
-    "",
-    "Plan smart. Think ahead. Survive.",
+    "   * Type a number to choose. Type 'help' on any screen to see its commands.",
+    "   * 'undo' takes back a step for free. Every hint costs points.",
+    "   * The assistant helps only when you ask. You always make the final choice.",
+    "   * When you reach the GOAL with every checkpoint done, you submit the route.",
 )
+
+# One-time tips: shown the FIRST time a screen appears, then never again ('help' shows them again).
+TEXT_TIPS: Final[dict[str, str]] = {
+    "team": "Type a number to pick a specialist, and the same number again to drop them. "
+            "Then type ok. Every skill in the skill check should say OK.",
+    "briefing": "This is your mission. Read the objective, then type ok to start planning.",
+    "route": "Type the number of a room to travel there. undo takes a step back for free. "
+             "hint asks the assistant for the next room and costs points.",
+    "route_map": "The map shows the building and where the team is. Type map to see it again.",
+    "review": "This is your result. Type compare to see how BFS, Dijkstra and A* did on this map.",
+}

@@ -68,9 +68,31 @@ You are the Professor. Plan the route for your crew through a building:
 3. **ROUTE**: travel room by room. Visit every CHECKPOINT, then reach the GOAL.
 4. **REVIEW**: submit your route, see your score and compare it with the best route.
 
-Every screen lists its own controls at the bottom, and only the ones that work there.
-Type `help` any time to see them again. Messages from the game (`>>` good news, `!!` a problem or
-correction) appear just above the prompt.
+### What you see when you start
+
+1. **Welcome screen** with the title. Press Enter.
+2. **"Have you played before?"** (asked once, ever). Choose `1` for a short guide, or `2` to skip it.
+3. **Main menu**: New Game, How to Play, Exit.
+4. Then the four steps above. Each screen ends with **one short footer line** (for example
+   `Type a number to travel  |  undo  hint  map  |  help  |  quit`), not a long list of controls.
+
+Things you are told **once** and then never again: the welcome question, a short `TIP:` the first time each
+screen appears, and the map the first time route planning opens. They are remembered in
+`save/profile.json`, so a returning player is never told the same thing twice.
+
+Bring anything back on request:
+
+| Type | You get |
+|---|---|
+| `help` (or `?`) | The full list of commands for the screen you are on, and its tip |
+| `how` | The how-to-play guide, without leaving the screen |
+| `map` | The map, with the team's current position (route planning) |
+| `info` | The mission objectives and your team (route planning) |
+| `reset` | (main menu only) Forget the welcome and tips so the next start is a first run again. Useful for a demonstration |
+
+The terminal is cleared between screens when the game runs in a real terminal, so only the current screen is
+visible. It is not cleared in `--demo` or when output is piped to a file. `python main.py --demo` starts at the
+welcome screen and remembers nothing. `--profile PATH` chooses a different profile file.
 
 ### Planning your route
 
@@ -262,7 +284,7 @@ screen change goes through the state manager, every tunable number lives in `set
 ## Tests
 
 ```bash
-pytest          # 568 tests, a few seconds, no window
+pytest          # 613 tests, a few seconds, no window
 ```
 
 They cover each data structure (compared with Python's own `dict`, `heapq` and `deque` on
@@ -273,6 +295,8 @@ checked against the rules), the hint counter, the score, and the whole screen fl
 the rule that the assistant stays silent unless asked. `tests/test_gameplay_ux.py` covers what a first-time
 player types and sees: `go` and number commands, the goal lock, free hints on a finished route, the score
 explanation, per-screen controls, typo help, odd input, and plain-ASCII output on every screen.
+`tests/test_onboarding.py` covers the welcome, the one-time question and tips, the short footer, the map that
+opens once, and a profile file that can be missing, corrupt or read-only without ever stopping the game.
 `tests/test_ascii_map.py` checks the map: every room and tag is present, one `YOU` marker, every path is drawn
 or listed, nothing exceeds the screen width, and 60 random layouts never crash it or lose a path.
 
