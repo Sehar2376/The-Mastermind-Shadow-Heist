@@ -61,6 +61,8 @@ MISSION_MAX_CHECKPOINTS: Final[int] = 6  # any-order planning tries every order:
 CHECKPOINT_ORDER_ANY: Final[str] = "any"
 CHECKPOINT_ORDER_FIXED: Final[str] = "fixed"
 MISSION_MAX_TEXT_LENGTH: Final[int] = 600  # briefing and descriptions
+MISSION_DIFFICULTIES: Final[tuple[str, ...]] = ("Easy", "Medium", "Hard")  # allowed "difficulty" values
+MISSION_DEFAULT_DIFFICULTY: Final[str] = "Normal"  # shown when a mission file has no "difficulty"
 
 # --- Route planning ------------------------------------------------------------------------------------
 ROUTE_MAX_EXPANSIONS: Final[int | None] = None  # cap per search; None = no cap (maps are small)
@@ -78,6 +80,7 @@ SCORE_RATINGS: Final[tuple[tuple[int, str], ...]] = (  # (minimum points, title)
 # --- Text screen (the 4A demo UI, also the planned last-resort fallback) -----------------------------------
 TEXT_UI_WIDTH: Final[int] = 74
 TEXT_UI_PROMPT: Final[str] = "> "
+TEXT_UI_MAX_COMMAND_SUGGESTIONS: Final[int] = 2  # "Did you mean ...?" offers at most this many
 
 # --- UI text ---------------------------------------------------------------------------------------------------
 TEXT_MENU_NEW_GAME: Final[str] = "New Game"
@@ -85,13 +88,19 @@ TEXT_MENU_INSTRUCTIONS: Final[str] = "Instructions"
 TEXT_MENU_EXIT: Final[str] = "Exit"
 TEXT_LOAD_FAILED: Final[str] = "Could not load the game data"
 TEXT_INSTRUCTIONS: Final[tuple[str, ...]] = (
-    "You are the Professor. Every mission has four steps:",
-    "  1. Choose your team of specialists. Each has skill scores (1 to 10).",
-    "  2. Read the briefing and check your team covers the mission's skills.",
-    "  3. Plan the route yourself: pick the next room, one step at a time.",
-    "     Required checkpoints must be visited. You can undo a step.",
-    "     The assistant helps ONLY when you ask (hint or route). Every hint costs points.",
-    "  4. Finish, then compare your route with the assistant's best route and see your score.",
-    "     (Puzzles and events arrive in later phases.)",
+    "You are the Professor. Plan the route for your crew through a building.",
+    "",
+    "  1. TEAM      Pick your specialists. Check they cover the skills the mission needs.",
+    "  2. BRIEFING  Read the objective: START, CHECKPOINT(s) and GOAL.",
+    "  3. ROUTE     Travel room by room. Visit every CHECKPOINT, then reach the GOAL.",
+    "  4. REVIEW    Submit your route. See your score and the best route.",
+    "",
+    "  Good to know:",
+    "   * Each screen lists its own controls. Type 'help' any time to see them again.",
+    "   * You can type a number to choose an option (for example '2').",
+    "   * 'undo' takes back your last step. It is always free.",
+    "   * The assistant helps ONLY when you ask. Every hint costs points.",
+    "   * Once you have reached the GOAL with every checkpoint done, you submit the route.",
+    "",
     "Plan smart. Think ahead. Survive.",
 )

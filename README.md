@@ -18,7 +18,7 @@ DFS, Dijkstra, A*, stacks, queues, priority queues, hash maps, trees) and a
 > costs points.** After the route is submitted it is compared with the assistant's best
 > route.
 
-**Status: Phase 4B, step 1 of 7 phases.** The game logic for missions, characters, team
+**Status: Phase 4B, step 1 of 7 phases (plus a gameplay-UX pass on the text screen).** The game logic for missions, characters, team
 selection, the player-built route, on-request hints and scoring is finished and tested, and
 can be played in a text screen. The Panda3D screens are the next step of Phase 4B.
 
@@ -55,45 +55,118 @@ python main.py --mission data/missions/mission3.json
 | `--seed N` | Random seed (default 1337). Same seed, same game. |
 | `--log-level LEVEL` / `--no-log` / `--log-file PATH` | Logging control. |
 
-## How a game goes (text commands)
+## How to play (quick start)
 
-Headquarters -> **Team selection** -> **Mission briefing** -> **Route planning** (you build
-the route) -> **Route review** (compared with the best route, with a score) -> Plan confirmed.
+```bash
+python main.py --ui text          # Mission 1 (the easiest, a good first game)
+```
+
+You are the Professor. Plan the route for your crew through a building:
+
+1. **TEAM**: pick your specialists. The screen shows only the skills this mission needs.
+2. **BRIEFING**: read the objective. Places are labelled **START**, **CHECKPOINT** and **GOAL**.
+3. **ROUTE**: travel room by room. Visit every CHECKPOINT, then reach the GOAL.
+4. **REVIEW**: submit your route, see your score and compare it with the best route.
+
+Every screen lists its own controls at the bottom, and only the ones that work there.
+Type `help` any time to see them again. Messages from the game (`>>` good news, `!!` a problem or
+correction) appear just above the prompt.
+
+### Planning your route
+
+* The screen shows **PROGRESS** (a checklist of START, CHECKPOINT(s) and GOAL), **YOUR ROUTE SO FAR**,
+  **YOU ARE IN** your current room, and **WHERE TO NEXT?** with the minutes each move costs.
+* To travel, **type the number** of a room (for example `2`), or `go 2`, or `go corridor`. You can also
+  move the arrow with `up` / `down` and type `ok` (`go` alone does the same).
+* When you enter a checkpoint the game announces it (`CHECKPOINT REACHED: ... (1 of 2 done)`).
+  If the mission needs the checkpoints **in order**, entering one too early is flagged as "does not count yet".
+* **When you reach the GOAL with every checkpoint done, the route is complete.** Walking stops, the
+  options disappear and the main action becomes `finish` (or just press Enter). `undo` still works if you
+  change your mind. Passing through the goal early, before the checkpoints, is allowed and is only warned about.
+* **The map is a picture of the building**, drawn from the rooms' real x, y, z positions and shown once at the
+  start of route planning. Type `map` any time to see it again with your current position. Type `info` to see
+  the objectives and your team.
+
+```
+  MAP  (numbers are minutes of travel; the marker shows where the team is)
+   >> YOU <<
+    Service--3--Loading Bay--3--Control--3--Server Nook        |
+     Gate            |           Room            |             |
+    [START]          |       [CHECKPOINT]        |             |
+                     |3            |3            |3            |
+```
+
+  * `>> YOU <<` is the room the team is in. `(visited)` marks rooms you passed. `[START]`, `[CHECKPOINT]` and
+    `[GOAL]` label the important rooms. Numbers on a path are its travel minutes.
+  * Rooms on an upper floor are labelled `(upper floor)` and sit in their own column.
+  * A path that ends in an arrow (`>`, `v`, ...) is one-way. One-way paths and any path that could not be drawn
+    clearly are also written out under the map, for example `Balcony -> Rooftop, 6 min (one-way)`.
+  * If a mission has no room positions, or the screen is too narrow, the game prints a plain list instead.
+  * The drawing code is `ui/ascii_map.py`. It only reads the mission; it changes nothing.
+
+### Commands
 
 | Command | Does | Screen |
 |---|---|---|
-| `up`, `down` (also `left`, `right`) | Move the highlight | all |
-| `select` | Pick or drop a specialist | team |
-| `ok` (or just Enter) | Accept and go forward; on route planning: **walk to the highlighted room** | all |
-| `back` | Go back one screen (your team choice is kept). On route planning it takes back a step; at the start it leaves | all |
-| `undo` | Take back the last step of your route | route planning |
-| `finish` | Submit your route (it must reach the goal and visit every checkpoint) | route planning |
-| `hint` | Ask the assistant for the next room. **Counted, costs 5 points** | route planning |
-| `route` | Ask the assistant for the whole remaining route. **Counted, costs 25 points** | route planning |
-| `algo` | Compare with another algorithm: A*, BFS, Dijkstra | route review |
-| `compare` | Show or hide the table (your route vs BFS, Dijkstra, A*) | route review |
-| `help`, `quit` | List commands, leave the game | all |
+| `1`, `2`, ... | Choose that option, pick that specialist, or **travel to that room** | menus, team, route |
+| `up`, `down` | Move the arrow `>` | menus, team, route |
+| `ok` (or Enter) | Confirm. On the route screen: travel to the room at the arrow; **submit when the route is complete** | all |
+| `go`, `walk`, `travel`, `move`, `visit` | Travel: `go 2`, `go lab`. Alone it uses the arrow. Elsewhere it means `ok` | route |
+| `select` (`select 2`, `select nina`) | Pick or drop a specialist | team |
+| `undo` | Take back your last step (always free) | route |
+| `hint` | Ask for the next room. **Costs 5 points** | route |
+| `route` | Ask for the whole remaining route. **Costs 25 points** | route |
+| `finish` (also `submit`, `done`) | Submit your route (only when it is valid) | route |
+| `map`, `info` | Show the map / the mission objectives (free, moves nothing) | route |
+| `algo`, `compare` | Show another algorithm's route / show or hide the BFS-Dijkstra-A* table | review |
+| `back` | Go back one screen. On the route screen it takes back a step | most |
+| `help` (or `?`), `quit` | Show this screen's controls, leave the game | all |
 
-The review is final: after you submit, `back` does nothing, so nobody can look at the best
-route and then quietly fix their own.
+A typo gets a suggestion (`hnt` -> "Did you mean 'hint'?"). A command that exists but is not used on the
+current screen is explained instead of being silently ignored. The review is final: after you submit,
+`back` does nothing, so nobody can look at the best route and then quietly fix their own.
 
-## The score
+### The score
 
-Start at 100 points. **Minus 4 for every minute slower than the best route. Minus 5 for each `hint`
-(next room) and minus 25 for each `route` hint (the whole plan).** Never below 0. Ratings: 90+
-Mastermind, 70+ Professional, 40+ Amateur, below that Rookie. **The top rating needs zero hints.**
-Every request is charged, even a useless one. The whole-route hint costs five times a next-room hint
-so that asking for the plan and just walking it is never a cheap way to a high score (it tops out at
-75, "Professional"). The numbers live in `settings.py`. The hint count belongs to the whole
-game, so backing out of a screen and returning does not reset it.
+The review shows the score as simple arithmetic:
+
+```
+Start               100
+Time penalty        -20   5 min slower than the best route x 4 points
+Hint penalty         -5   1 next-room x 5
+                    -----
+FINAL SCORE          75 / 100   Professional
+```
+
+* **Start** at 100. **Time penalty**: 4 points for every minute slower than the best route.
+* **Hint penalty**: 5 per `hint` (next room), 25 per `route` (the whole plan). Never below 0. If the
+  penalties add up to more than 100, the screen says "Total would be -70 (the lowest possible score is 0)"
+  and names the biggest cause (extra travel time or hints).
+* Ratings: 90+ Mastermind **(only with no hints)**, 70+ Professional, 40+ Amateur, below that Rookie.
+* **Hints on a finished route are free.** Once your route is complete there is nothing to ask, so the
+  assistant says so and charges nothing (the hint count does not change). Every hint that gives real advice,
+  including "no route from here" in a dead end, is still counted and charged.
+* The hint count belongs to the whole game, so backing out of a screen and returning does not reset it.
+* The numbers live in `settings.py`.
+
+### The review: BFS, Dijkstra and A*
+
+After you submit, the review shows the best route with a one-line explanation of the algorithm. Type
+`compare` for the table (steps, minutes, rooms checked) and a plain-language summary:
+
+* **BFS** counts *rooms*, not minutes: fewest rooms, not always the fastest.
+* **Dijkstra** adds up *minutes* and tries the cheapest room first: the fastest route.
+* **A\*** is Dijkstra plus a straight-line guess: the same fastest route, but it checks fewer rooms.
+
+The assistant is always player-controlled: it never chooses a route, moves the team or submits for you.
 
 ## The three missions
 
 | Mission | Team | Checkpoints | What it shows |
 |---|---|---|---|
-| 1. The Clockwork Archive | 2 | Prototype Lab, any order | BFS (fewest hops: 3 hops, 14 min) vs Dijkstra and A* (4 hops, 9 min) |
-| 2. The Midnight Gala | 3 | Control Room then Ballroom, **fixed order** | A one-way zip-line; the team's observation skill can fall short |
-| 3. The Final Protocol | 3 | Records, Shaft, Workshop, **any order** | The planner tries the orders and finds the fastest (27 min) |
+| 1. The Clockwork Archive (Easy) | 2 | Prototype Lab, any order | BFS (fewest hops: 3 hops, 14 min) vs Dijkstra and A* (4 hops, 9 min) |
+| 2. The Midnight Gala (Medium) | 3 | Control Room then Ballroom, **fixed order** | A one-way zip-line; the team's observation skill can fall short |
+| 3. The Final Protocol (Hard) | 3 | Records, Shaft, Workshop, **any order** | The planner tries the orders and finds the fastest (27 min) |
 
 ## Route planning (the assistant's side)
 
@@ -152,6 +225,7 @@ A mission file (`data/missions/*.json`):
   "id": "mission1", "title": "The Clockwork Archive", "briefing": "...",
   "team_size": 2, "start": "atrium", "goal": "vault",
   "checkpoints": ["lab"], "checkpoint_order": "any",
+  "difficulty": "Easy",
   "required_skills": {"logic": 6, "technology": 6},
   "locations": [{"id": "atrium", "name": "Atrium", "description": "...", "x": 0, "y": 0, "z": 0}],
   "connections": [{"from": "atrium", "to": "gallery", "minutes": 2},
@@ -159,7 +233,7 @@ A mission file (`data/missions/*.json`):
 }
 ```
 
-The loader checks everything (types, ranges, unknown or duplicate ids, self-loops, duplicate
+`difficulty` is optional (`Easy`, `Medium` or `Hard`; shown as `Normal` if missing). The loader checks everything (types, ranges, unknown or duplicate ids, self-loops, duplicate
 connections, positions all-or-none) and proves the mission is **solvable**. Errors name the
 file and the exact place, for example `mission1.json: connections[3].minutes: must be a number
 greater than 0.` A bad file never crashes the game; the menu shows the message.
@@ -188,7 +262,7 @@ screen change goes through the state manager, every tunable number lives in `set
 ## Tests
 
 ```bash
-pytest          # 377 tests, a few seconds, no window
+pytest          # 568 tests, a few seconds, no window
 ```
 
 They cover each data structure (compared with Python's own `dict`, `heapq` and `deque` on
@@ -196,16 +270,20 @@ random operations), the search algorithms (random mazes against a reference), th
 loader (about 70 bad-file cases), team rules, route planning (hand-checked missions plus 40
 random graphs checked against a brute-force optimum), the player-built route (random walks
 checked against the rules), the hint counter, the score, and the whole screen flow including
-the rule that the assistant stays silent unless asked.
+the rule that the assistant stays silent unless asked. `tests/test_gameplay_ux.py` covers what a first-time
+player types and sees: `go` and number commands, the goal lock, free hints on a finished route, the score
+explanation, per-screen controls, typo help, odd input, and plain-ASCII output on every screen.
+`tests/test_ascii_map.py` checks the map: every room and tag is present, one `YOU` marker, every path is drawn
+or listed, nothing exceeds the screen width, and 60 random layouts never crash it or lose a path.
 
 ## Demonstrating this phase (about 5 minutes)
 
 1. `python main.py --ui text --demo` and talk through each screen. Say clearly that a script plays
    it and already knows the best route (the demo prints this too). Point out that the route
    planning screen shows the map and the rules but **no advice**.
-2. Then show the hint cost live: play Mission 1 yourself, type `hint`, and show `Hints used: 1`.
+2. Then show the hint cost live: play Mission 1 yourself, type `hint`, and show `Hints used: 1 (-5 points so far)`.
    Finish with the best route: 95 / 100 and "Professional" (never "Mastermind" after a hint).
-   Type `route` instead and show the 25-point price (75 / 100).
+   Type `route` instead and show the 25-point price (75 / 100). Show that `hint` on a finished route is free.
 3. At the review, show the comparison table: your route against BFS (3 hops / 14 min),
    Dijkstra and A* (4 hops / 9 min). Fewest steps is not fastest, and A* examines fewer
    locations than Dijkstra for the same route.
@@ -243,3 +321,4 @@ this text screen.
 * The old 2D "Shadow Heist" game is not part of this project. Keep your Phase 3 zip (or tag it
   in git: `git tag shadow-heist-phase3`) if you want it.
 * Text screen only so far; there are no puzzles, events or saving yet.
+* The text screen uses plain ASCII only, so it displays correctly in any Windows console.
