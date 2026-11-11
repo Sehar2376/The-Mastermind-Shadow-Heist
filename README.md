@@ -9,13 +9,18 @@ DFS, Dijkstra, A*, stacks, queues, priority queues, hash maps, trees) and a
 **rule-based** game AI.
 
 > **The AI is rule-based. There is no machine learning anywhere in this project.**
-> Route suggestions are classic search algorithms. The assistant, character
-> behaviour and difficulty adjustment (Phase 6) are written as explicit rules
-> with explanations the player can read.
+> The assistant's advice comes from classic search algorithms. Character behaviour and
+> difficulty adjustment (Phase 6) are written as explicit rules with explanations the
+> player can read.
 
-**Status: Phase 4A of 7.** The game logic for missions, characters, team selection and
-route planning is finished and tested, and can be played in a text screen. The 3D screens
-(Panda3D) arrive in Phase 4B.
+> **The assistant never acts on its own.** The player plans their own route. Hints
+> appear only when the player asks for them, **every hint is counted, and every hint
+> costs points.** After the route is submitted it is compared with the assistant's best
+> route.
+
+**Status: Phase 4B, step 1 of 7 phases.** The game logic for missions, characters, team
+selection, the player-built route, on-request hints and scoring is finished and tested, and
+can be played in a text screen. The Panda3D screens are the next step of Phase 4B.
 
 ## Setup
 
@@ -37,14 +42,14 @@ For the 3D front end (from Phase 4B): `pip install -r requirements-3d.txt`.
 
 ```bash
 python main.py --ui text            # play in the terminal
-python main.py --ui text --demo     # a scripted tour of the whole flow (good for demonstrations)
+python main.py --ui text --demo     # plays a whole mission automatically (good for demonstrations)
 python main.py --mission data/missions/mission3.json
 ```
 
 | Option | Meaning |
 |---|---|
 | `--ui text` | Front end. `text` now; the Panda3D front end is added in Phase 4B. |
-| `--demo` | Play a fixed list of commands and print every screen. |
+| `--demo` | Play a whole mission automatically (any mission) and print every screen. A script plays it: it already knows the best route and asks for no hints, so it is not a measure of how hard the game is. |
 | `--mission PATH` | Mission file (default `data/missions/mission1.json`). |
 | `--roster PATH` | Character file (default `data/characters.json`). |
 | `--seed N` | Random seed (default 1337). Same seed, same game. |
@@ -52,17 +57,35 @@ python main.py --mission data/missions/mission3.json
 
 ## How a game goes (text commands)
 
-Headquarters -> **Team selection** -> **Mission briefing** -> **Route planning** -> Plan confirmed.
+Headquarters -> **Team selection** -> **Mission briefing** -> **Route planning** (you build
+the route) -> **Route review** (compared with the best route, with a score) -> Plan confirmed.
 
-| Command | Does |
-|---|---|
-| `up`, `down` (also `left`, `right`) | Move the highlight |
-| `select` | Pick or drop a specialist |
-| `ok` (or just Enter) | Accept and go forward |
-| `back` | Go back one screen (your team choice is kept) |
-| `algo` | Next route algorithm: BFS, Dijkstra, A* |
-| `compare` | Show or hide the side-by-side comparison table |
-| `help`, `quit` | List commands, leave the game |
+| Command | Does | Screen |
+|---|---|---|
+| `up`, `down` (also `left`, `right`) | Move the highlight | all |
+| `select` | Pick or drop a specialist | team |
+| `ok` (or just Enter) | Accept and go forward; on route planning: **walk to the highlighted room** | all |
+| `back` | Go back one screen (your team choice is kept). On route planning it takes back a step; at the start it leaves | all |
+| `undo` | Take back the last step of your route | route planning |
+| `finish` | Submit your route (it must reach the goal and visit every checkpoint) | route planning |
+| `hint` | Ask the assistant for the next room. **Counted, costs 5 points** | route planning |
+| `route` | Ask the assistant for the whole remaining route. **Counted, costs 25 points** | route planning |
+| `algo` | Compare with another algorithm: A*, BFS, Dijkstra | route review |
+| `compare` | Show or hide the table (your route vs BFS, Dijkstra, A*) | route review |
+| `help`, `quit` | List commands, leave the game | all |
+
+The review is final: after you submit, `back` does nothing, so nobody can look at the best
+route and then quietly fix their own.
+
+## The score
+
+Start at 100 points. **Minus 4 for every minute slower than the best route. Minus 5 for each `hint`
+(next room) and minus 25 for each `route` hint (the whole plan).** Never below 0. Ratings: 90+
+Mastermind, 70+ Professional, 40+ Amateur, below that Rookie. **The top rating needs zero hints.**
+Every request is charged, even a useless one. The whole-route hint costs five times a next-room hint
+so that asking for the plan and just walking it is never a cheap way to a high score (it tops out at
+75, "Professional"). The numbers live in `settings.py`. The hint count belongs to the whole
+game, so backing out of a screen and returning does not reset it.
 
 ## The three missions
 
@@ -72,9 +95,11 @@ Headquarters -> **Team selection** -> **Mission briefing** -> **Route planning**
 | 2. The Midnight Gala | 3 | Control Room then Ballroom, **fixed order** | A one-way zip-line; the team's observation skill can fall short |
 | 3. The Final Protocol | 3 | Records, Shaft, Workshop, **any order** | The planner tries the orders and finds the fastest (27 min) |
 
-## Route planning
+## Route planning (the assistant's side)
 
-A request names a start, a goal and required checkpoints (fixed or any order).
+The player builds their own route (`mission/route_builder.py`; "undo" is a pop on our own
+`Stack`). The code below is what the assistant and the review use. A request names a start,
+a goal and required checkpoints (fixed or any order).
 
 * **Fixed order:** shortest path leg by leg: start, checkpoint 1, checkpoint 2, ..., goal.
 * **Any order:** a small "travelling salesman" problem. One search from the start and from each
@@ -145,10 +170,11 @@ greater than 0.` A bad file never crashes the game; the menu shows the message.
 main.py                 entry point and options
 settings.py             every tunable number and text
 core/                   state manager, screens (states), actions, timestep, rng, logging, errors
-mission/                models, loader, mission graph, characters, team rules, route planner
+mission/                models, loader, mission graph, characters, team rules, route planner,
+                        route_builder (the player's route), scoring
 ds/                     our own data structures
-ai/                     search algorithms (pathfinding)
-ui/text_ui.py           text front end        ui/fallback_pygame/  parked 2D code (see its README)
+ai/                     search algorithms (pathfinding), the route assistant (hints on request)
+ui/text_ui.py, demo.py  text front end and the automatic demo player        ui/fallback_pygame/  parked 2D code (see its README)
 data/                   characters.json, missions/
 persistence/            SQLite save/load (Phase 7)
 tests/                  pytest tests (logic only, no window needed)
@@ -162,25 +188,33 @@ screen change goes through the state manager, every tunable number lives in `set
 ## Tests
 
 ```bash
-pytest          # 301 tests, under a second, no window
+pytest          # 377 tests, a few seconds, no window
 ```
 
 They cover each data structure (compared with Python's own `dict`, `heapq` and `deque` on
 random operations), the search algorithms (random mazes against a reference), the data
 loader (about 70 bad-file cases), team rules, route planning (hand-checked missions plus 40
-random graphs checked against a brute-force optimum) and the whole screen flow.
+random graphs checked against a brute-force optimum), the player-built route (random walks
+checked against the rules), the hint counter, the score, and the whole screen flow including
+the rule that the assistant stays silent unless asked.
 
-## Demonstrating Phase 4A (about 5 minutes)
+## Demonstrating this phase (about 5 minutes)
 
-1. `python main.py --ui text --demo` and talk through each screen as it appears.
-2. At route planning, point at the three results for Mission 1: **BFS 3 hops / 14 minutes,
-   Dijkstra and A\* 4 hops / 9 minutes.** Fewest steps is not fastest.
-3. Show the comparison table: A* examines fewer locations than Dijkstra for the same route.
-4. Run `python main.py --mission data/missions/mission3.json` and show the planner choosing
-   the fastest of the six checkpoint orders (27 minutes).
-5. Play Mission 2 with Alex, Sarah and Daniel: the briefing shows `[MISSING] observation`.
+1. `python main.py --ui text --demo` and talk through each screen. Say clearly that a script plays
+   it and already knows the best route (the demo prints this too). Point out that the route
+   planning screen shows the map and the rules but **no advice**.
+2. Then show the hint cost live: play Mission 1 yourself, type `hint`, and show `Hints used: 1`.
+   Finish with the best route: 95 / 100 and "Professional" (never "Mastermind" after a hint).
+   Type `route` instead and show the 25-point price (75 / 100).
+3. At the review, show the comparison table: your route against BFS (3 hops / 14 min),
+   Dijkstra and A* (4 hops / 9 min). Fewest steps is not fastest, and A* examines fewer
+   locations than Dijkstra for the same route.
+4. Play Mission 1 yourself with no hints, taking the slow 10-minute door
+   (Corridor, Lab, Vault): 14 minutes, score 80, "Professional".
+5. Run `python main.py --demo --mission data/missions/mission3.json` and show the planner's
+   best of the six checkpoint orders (27 minutes). Mission 2 shows fixed order and a one-way path.
 6. Run a bad file (`--mission nothing.json`) to show the clear error, not a crash.
-7. Open `ds/hash_map.py` or `mission/route_planner.py` and read the complexity in the docstring.
+7. Open `ai/assistant.py` and show that every request goes through the `HintLog`.
 8. Run `pytest` and show the count.
 
 ## Roadmap
@@ -189,7 +223,8 @@ random graphs checked against a brute-force optimum) and the whole screen flow.
 |---|---|---|
 | 1-3 | Foundations, data structures, search algorithms | Done |
 | **4A** | Mission graph, characters, team selection, route planning (logic and text screen) | **Done** |
-| 4B | Panda3D shell: headquarters, team selection, 3D mission map with the route | Next |
+| **4B-1** | Player-built route, assistant only on request, hint counting, score, review (logic and text screen) | **Done** |
+| 4B-2 | Panda3D shell: headquarters, team selection, 3D mission map where the player picks rooms | Next |
 | 5 | Puzzles, objectives, events (priority queue), undo (stack), decision tree | Planned |
 | 6 | Rule-based assistant, character FSM, decision scoring, adaptive difficulty, results screen | Planned |
 | 7 | SQLite save/load, audio, final testing and polish | Planned |

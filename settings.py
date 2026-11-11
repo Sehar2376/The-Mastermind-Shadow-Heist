@@ -65,6 +65,16 @@ MISSION_MAX_TEXT_LENGTH: Final[int] = 600  # briefing and descriptions
 # --- Route planning ------------------------------------------------------------------------------------
 ROUTE_MAX_EXPANSIONS: Final[int | None] = None  # cap per search; None = no cap (maps are small)
 
+# --- Player-planned route, hints and score (Phase 4B) -----------------------------------------------
+PLAYER_ROUTE_MAX_STEPS: Final[int] = 60  # stops endless wandering; undo is always available
+SCORE_MAX: Final[int] = 100
+SCORE_PER_EXTRA_MINUTE: Final[int] = 4  # points lost for each minute slower than the best route
+SCORE_PER_NEXT_ROOM_HINT: Final[int] = 5  # points lost for each "next room" hint
+SCORE_PER_ROUTE_HINT: Final[int] = 25  # points lost for each "whole route" hint (it hands over the plan)
+SCORE_TOP_RATING_MAX_HINTS: Final[int] = 0  # the top rating needs this few hints or fewer
+SCORE_RATINGS: Final[tuple[tuple[int, str], ...]] = (  # (minimum points, title), best first
+    (90, "Mastermind"), (70, "Professional"), (40, "Amateur"), (0, "Rookie"))
+
 # --- Text screen (the 4A demo UI, also the planned last-resort fallback) -----------------------------------
 TEXT_UI_WIDTH: Final[int] = 74
 TEXT_UI_PROMPT: Final[str] = "> "
@@ -78,8 +88,10 @@ TEXT_INSTRUCTIONS: Final[tuple[str, ...]] = (
     "You are the Professor. Every mission has four steps:",
     "  1. Choose your team of specialists. Each has skill scores (1 to 10).",
     "  2. Read the briefing and check your team covers the mission's skills.",
-    "  3. Plan the route through the building. The computer suggests routes;",
-    "     you compare them and confirm one. Required checkpoints must be visited.",
-    "  4. Carry out the plan (puzzles and events arrive in later phases).",
+    "  3. Plan the route yourself: pick the next room, one step at a time.",
+    "     Required checkpoints must be visited. You can undo a step.",
+    "     The assistant helps ONLY when you ask (hint or route). Every hint costs points.",
+    "  4. Finish, then compare your route with the assistant's best route and see your score.",
+    "     (Puzzles and events arrive in later phases.)",
     "Plan smart. Think ahead. Survive.",
 )
