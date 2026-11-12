@@ -1,8 +1,8 @@
-# Mastermind: The Shadow Heist
+# Mastermind: Shadow Heist
 
 *Plan. Strategize. Escape.*
 
-A single-player strategy and puzzle game set in the story of the same name. In the story you play Emma or Ryan
+A single-player strategy and puzzle game set in the story *The Last Formula*. In the story you play Emma or Ryan
 (the classic mode, `--classic`, lets you play the Professor and pick a team). You plan a route through a building, solve puzzles and handle surprises.
 It is a university project that shows data structures and algorithms (graphs, BFS,
 DFS, Dijkstra, A*, stacks, queues, priority queues, hash maps, trees) and a
@@ -55,7 +55,7 @@ python main.py --mission data/missions/mission3.json
 | `--seed N` | Random seed (default 1337). Same seed, same game. |
 | `--log-level LEVEL` / `--no-log` / `--log-file PATH` | Logging control. |
 
-## The story
+## The story: The Last Formula
 
 ```bash
 python main.py                 # the story (default)
@@ -63,23 +63,21 @@ python main.py --classic       # the original single-mission game
 python main.py --demo          # the whole story plays itself, start to THE END
 ```
 
-Year 2049. Hollow Syndrome (Fog, Flat, Drift, Hollowing) has taken forty-one million minds. A kind, patient voice on an old
-radio, who calls himself only "the Professor", offers Emma Carter and Ryan Mitchell a way into Erebos, a sealed research
-institute under Calder Ridge. He guides them level by level. *The kindest voice in the building is the one that
-needs you to keep walking.* The story follows the MASTERMIND SHADOW HEIST Official Story Document; its text lives in `data/story/`.
+Year 2049. The Hollow Syndrome is spreading. Professor Alexander Voss says an abandoned research facility holds
+the formula that could save humanity, and recruits a small team to retrieve it. *Sometimes the person who promises
+to save humanity is the one who wants to control it.*
 
-You play **Emma** (the researcher) or **Ryan** (the engineer). Nobody on the team knows who the Professor is.
-The crew grows as the story goes on; the Professor never appears: he speaks by radio, and his name is not shown
-anywhere until the recording in Level 3.2 and the final confrontation.
+You play **Emma** (the researcher) or **Ryan** (the engineer). Nobody on the team knows the Professor personally.
+The crew grows as the story goes on; the Professor stays at headquarters and speaks by radio.
 
 | Mission | Crew | Levels (each is a map you plan a route through) |
 |---|---|---|
-| 1. The Forgotten Facility (Easy) | Emma + Ryan | 1.1 The Entrance, 1.2 The Security Room, 1.3 The First Discovery |
-| 2. The Hidden Identity (Medium) | + Sophia | 2.1 The Underground Entrance, 2.2 The Containment Zone, 2.3 The Missing Research Team |
-| 3. The Truth Behind Erebos (Hard) | + Daniel | 3.1 The Forgotten Archives, 3.2 The Truth Beneath, 3.3 The Final Vault |
+| 1. The Entry (Easy) | Emma + Ryan | 1.1 The Entrance, 1.2 The Security Room, 1.3 The First Discovery |
+| 2. The Hidden Truth (Medium) | + Sophia | 2.1 The Underground Entrance, 2.2 The Containment Zone, 2.3 The Missing Research Team |
+| 3. The Final Formula (Hard) | + Daniel | 3.1 The Forgotten Archives, 3.2 The Truth Beneath, 3.3 The Final Vault |
 
 Between levels there are cutscenes (press Enter to turn the page). Notes and radio calls appear the first time you
-enter a room. The recording of Dr. Rourke (LOG 311) plays after Level 3.2. After 3.3 the man behind the radio walks in, and the story ends.
+enter a room. After 3.3 the Professor arrives, and the story ends.
 
 How a level works is the same as the classic game: visit every CHECKPOINT (some levels need them in order), reach the
 GOAL, submit, and compare your route with BFS, Dijkstra and A*. Each level's checkpoints are the story's objectives
@@ -89,27 +87,7 @@ GOAL, submit, and compare your route with BFS, Dijkstra and A*. Each level's che
 (maps, and the notes and radio lines under `on_arrive`). `{lead}` in text becomes the name of the character you chose.
 The loader checks every file, including that each level can be done by that mission's crew.
 
-**Puzzles (Stage 2, logic done):** the `puzzles/` package has the base class (3 attempts, lockout, free retry on a typo),
-eight puzzle types (keypad, password, wires, symbols, chemicals, ordering, cipher, gears), the clue chain
-(`puzzles/chain.py`: a room's puzzle needs clues and gives clues) and a loader. All 31 puzzles of the nine levels are in
-`data/story/puzzles.json`. Tests check that every level can be finished and that the needed clues contain each answer.
-
-**Planner rules (Stage 2b):** the route planner now understands ORDER RULES (`RouteRequest.before`). If room B's puzzle
-needs a clue from room A, then A must come before B, and a room only counts when it is reached AFTER its clue rooms.
-Free-clue side rooms (Service Yard, Service Ladder, Observation Gallery) become required stops. The rules are built
-from `data/story/puzzles.json` (`puzzles/rules.py`, `story/rules.py`) and shown on the briefing as `RULE` lines.
-Fixed-order levels (1.2, 1.3, 2.2, 3.3) need no rules.
-
-**Puzzle screen (Stage 3):** in a story level, a room with a puzzle shows `PUZZLE` and the command `solve` opens the
-puzzle screen (`core/puzzle_states.py`, drawn by `ui/text_ui.py`). It shows the scene, the instructions, the clues that
-matter, and the attempts left. Type the answer and press Enter. Three wrong answers lock the puzzle and add 3 minutes;
-`reset` gives the attempts back; `clues` lists every clue; `back` leaves (progress is kept). A puzzle is locked until its
-clues are found. In the real game a level cannot be finished until every puzzle is solved
-(`puzzles_required`, switched on by `main.py`), and the goal room stays sealed until then. What happens in the story when
-a puzzle is solved (radio calls, discoveries) is the puzzle's `story` list in `data/story/puzzles.json`; a room's
-`on_arrive` lines only describe what the crew sees on entering, never the result of its puzzle.
-
-**Not built yet (planned next):** zombie encounters when
+**Not built yet (planned next):** the puzzles themselves (keypads, wires, symbols, chemicals), zombie encounters when
 a puzzle goes wrong, an inventory of cards and documents, checkpoints after dying, and the 3D environment.
 
 ## How to play the classic game (quick start)

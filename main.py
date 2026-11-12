@@ -1,4 +1,4 @@
-"""Mastermind: The Shadow Heist - entry point.
+"""Mastermind: Shadow Heist - entry point.
 
 Run with:  python main.py --ui text
 Options:   python main.py --help
@@ -42,7 +42,6 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
                         help=f"random seed (default {settings.DEFAULT_SEED})")
     parser.add_argument("--log-level", default=settings.LOG_LEVEL,
                         choices=["DEBUG", "INFO", "WARNING", "ERROR"], help="log detail")
-    parser.add_argument("--no-typing", action="store_true", help="show cutscenes at once instead of typing them out")
     parser.add_argument("--no-log", action="store_true", help="show errors only")
     parser.add_argument("--log-file", default=settings.LOG_FILE, help="also write logs to this file")
     return parser.parse_args(argv)
@@ -58,10 +57,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         profile = PlayerProfile() if args.demo else PlayerProfile(args.profile)
         campaign = None if args.classic else load_campaign(args.campaign)
         manager = new_state_manager(args.seed, DataPaths(args.mission, args.roster), profile, show_intro=True,
-                                    campaign=campaign, puzzles_required=campaign is not None)
-        interactive = sys.stdout.isatty() and not args.demo
-        ui = TextUI(manager, clear_screen=interactive,
-                    typing_delay=settings.TEXT_UI_TYPING_DELAY if interactive and not args.no_typing else 0.0)
+                                    campaign=campaign)
+        ui = TextUI(manager, clear_screen=sys.stdout.isatty() and not args.demo)
         if args.demo:
             ui.run_demo(max_commands=2000 if campaign else 400)
         else:

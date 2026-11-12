@@ -1,4 +1,4 @@
-"""Central configuration for Mastermind: The Shadow Heist.
+"""Central configuration for Mastermind: Shadow Heist.
 
 Every tunable number or string lives here so that no "magic numbers" are
 scattered through the code. This module must stay free of engine imports
@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Final
 
 # --- Game ---------------------------------------------------------------------
-TITLE: Final[str] = "Mastermind: The Shadow Heist"
+TITLE: Final[str] = "Mastermind: Shadow Heist"
 TAGLINE: Final[str] = "Plan. Strategize. Escape."
 
 # --- Timing (fixed timestep, used by the 3D loop from Phase 4B) ------------------
@@ -39,7 +39,6 @@ CHARACTERS_FILE: Final[Path] = DATA_DIR / "characters.json"
 DEFAULT_MISSION_PATH: Final[Path] = MISSIONS_DIR / "mission1.json"
 STORY_DIR: Final[Path] = DATA_DIR / "story"
 CAMPAIGN_FILE: Final[Path] = STORY_DIR / "campaign.json"
-PUZZLE_FILE: Final[Path] = STORY_DIR / "puzzles.json"
 PROFILE_FILE: Final[Path] = PROJECT_ROOT / "save" / "profile.json"  # "played before" + seen tips (not the game save)
 
 # --- Data structures ------------------------------------------------------------------------
@@ -83,8 +82,6 @@ SCORE_RATINGS: Final[tuple[tuple[int, str], ...]] = (  # (minimum points, title)
 
 # --- Text screen (the 4A demo UI, also the planned last-resort fallback) -----------------------------------
 TEXT_UI_WIDTH: Final[int] = 74
-TITLE_STORY_HEADER: Final[str] = "MASTERMIND: THE SHADOW HEIST"  # top line of every cutscene record
-TEXT_UI_TYPING_DELAY: Final[float] = 0.012  # seconds per character when a cutscene is typed out on a real terminal
 TEXT_UI_PROMPT: Final[str] = "> "
 TEXT_UI_MAX_COMMAND_SUGGESTIONS: Final[int] = 2  # "Did you mean ...?" offers at most this many
 
@@ -133,8 +130,6 @@ TEXT_TIPS: Final[dict[str, str]] = {
              "hint asks the assistant for the next room and costs points.",
     "route_map": "The map shows the building and where the team is. Type map to see it again.",
     "review": "This is your result. Type compare to see how BFS, Dijkstra and A* did on this map.",
-    "puzzle": "Read the clues, then type your answer and press Enter. Three wrong answers lock the puzzle. "
-              "Type clues to read every clue you have, or back to leave.",
 }
 
 TEXT_STORY_INSTRUCTIONS: Final[tuple[str, ...]] = (
@@ -152,14 +147,5 @@ TEXT_STORY_INSTRUCTIONS: Final[tuple[str, ...]] = (
     "   * Type a number to choose. Type 'help' to see the commands.",
     "   * 'undo' takes back a step for free. Every hint costs points.",
     "   * Notes and radio calls appear the first time you enter a room.",
-    "   * Some rooms hold a PUZZLE. Type 'solve' there, read the clues and type",
-    "     your answer. Three wrong answers lock it (and cost minutes).",
-    "   * Solve every puzzle, then reach the GOAL. 'clues' lists your clues.",
     "   * Not everything you are told is true. Pay attention.",
 )
-
-# --- Puzzles ---
-PUZZLE_MAX_ATTEMPTS: Final[int] = 3  # wrong answers allowed before the puzzle locks out
-PUZZLE_DEFAULT_MINUTES: Final[int] = 2  # game minutes a puzzle costs the crew
-PUZZLE_LOCKOUT_PENALTY_MINUTES: Final[int] = 3  # extra game minutes after a lockout
-PUZZLE_MAX_TEXT: Final[int] = 200  # longest title or hint in a puzzle definition
