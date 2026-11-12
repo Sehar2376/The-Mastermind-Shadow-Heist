@@ -1,9 +1,9 @@
-# The Mastermind: Shadow Protocol
+# Mastermind: The Shadow Heist
 
 *Plan. Strategize. Escape.*
 
-A single-player strategy and puzzle game. You play the Professor: choose a team of
-specialists, plan a route through a building, solve puzzles and handle surprises.
+A single-player strategy and puzzle game set in the story of the same name. In the story you play Emma or Ryan
+(the classic mode, `--classic`, lets you play the Professor and pick a team). You plan a route through a building, solve puzzles and handle surprises.
 It is a university project that shows data structures and algorithms (graphs, BFS,
 DFS, Dijkstra, A*, stacks, queues, priority queues, hash maps, trees) and a
 **rule-based** game AI.
@@ -55,7 +55,64 @@ python main.py --mission data/missions/mission3.json
 | `--seed N` | Random seed (default 1337). Same seed, same game. |
 | `--log-level LEVEL` / `--no-log` / `--log-file PATH` | Logging control. |
 
-## How to play (quick start)
+## The story
+
+```bash
+python main.py                 # the story (default)
+python main.py --classic       # the original single-mission game
+python main.py --demo          # the whole story plays itself, start to THE END
+```
+
+Year 2049. Hollow Syndrome (Fog, Flat, Drift, Hollowing) has taken forty-one million minds. A kind, patient voice on an old
+radio, who calls himself only "the Professor", offers Emma Carter and Ryan Mitchell a way into Erebos, a sealed research
+institute under Calder Ridge. He guides them level by level. *The kindest voice in the building is the one that
+needs you to keep walking.* The story follows the MASTERMIND SHADOW HEIST Official Story Document; its text lives in `data/story/`.
+
+You play **Emma** (the researcher) or **Ryan** (the engineer). Nobody on the team knows who the Professor is.
+The crew grows as the story goes on; the Professor never appears: he speaks by radio, and his name is not shown
+anywhere until the recording in Level 3.2 and the final confrontation.
+
+| Mission | Crew | Levels (each is a map you plan a route through) |
+|---|---|---|
+| 1. The Forgotten Facility (Easy) | Emma + Ryan | 1.1 The Entrance, 1.2 The Security Room, 1.3 The First Discovery |
+| 2. The Hidden Identity (Medium) | + Sophia | 2.1 The Underground Entrance, 2.2 The Containment Zone, 2.3 The Missing Research Team |
+| 3. The Truth Behind Erebos (Hard) | + Daniel | 3.1 The Forgotten Archives, 3.2 The Truth Beneath, 3.3 The Final Vault |
+
+Between levels there are cutscenes (press Enter to turn the page). Notes and radio calls appear the first time you
+enter a room. The recording of Dr. Rourke (LOG 311) plays after Level 3.2. After 3.3 the man behind the radio walks in, and the story ends.
+
+How a level works is the same as the classic game: visit every CHECKPOINT (some levels need them in order), reach the
+GOAL, submit, and compare your route with BFS, Dijkstra and A*. Each level's checkpoints are the story's objectives
+(find the security card, restore the power, decode the message ...).
+
+**Editing the story:** all text lives in `data/story/campaign.json` (cutscenes, results) and `data/story/level_*.json`
+(maps, and the notes and radio lines under `on_arrive`). `{lead}` in text becomes the name of the character you chose.
+The loader checks every file, including that each level can be done by that mission's crew.
+
+**Puzzles (Stage 2, logic done):** the `puzzles/` package has the base class (3 attempts, lockout, free retry on a typo),
+eight puzzle types (keypad, password, wires, symbols, chemicals, ordering, cipher, gears), the clue chain
+(`puzzles/chain.py`: a room's puzzle needs clues and gives clues) and a loader. All 31 puzzles of the nine levels are in
+`data/story/puzzles.json`. Tests check that every level can be finished and that the needed clues contain each answer.
+
+**Planner rules (Stage 2b):** the route planner now understands ORDER RULES (`RouteRequest.before`). If room B's puzzle
+needs a clue from room A, then A must come before B, and a room only counts when it is reached AFTER its clue rooms.
+Free-clue side rooms (Service Yard, Service Ladder, Observation Gallery) become required stops. The rules are built
+from `data/story/puzzles.json` (`puzzles/rules.py`, `story/rules.py`) and shown on the briefing as `RULE` lines.
+Fixed-order levels (1.2, 1.3, 2.2, 3.3) need no rules.
+
+**Puzzle screen (Stage 3):** in a story level, a room with a puzzle shows `PUZZLE` and the command `solve` opens the
+puzzle screen (`core/puzzle_states.py`, drawn by `ui/text_ui.py`). It shows the scene, the instructions, the clues that
+matter, and the attempts left. Type the answer and press Enter. Three wrong answers lock the puzzle and add 3 minutes;
+`reset` gives the attempts back; `clues` lists every clue; `back` leaves (progress is kept). A puzzle is locked until its
+clues are found. In the real game a level cannot be finished until every puzzle is solved
+(`puzzles_required`, switched on by `main.py`), and the goal room stays sealed until then. What happens in the story when
+a puzzle is solved (radio calls, discoveries) is the puzzle's `story` list in `data/story/puzzles.json`; a room's
+`on_arrive` lines only describe what the crew sees on entering, never the result of its puzzle.
+
+**Not built yet (planned next):** zombie encounters when
+a puzzle goes wrong, an inventory of cards and documents, checkpoints after dying, and the 3D environment.
+
+## How to play the classic game (quick start)
 
 ```bash
 python main.py --ui text          # Mission 1 (the easiest, a good first game)
@@ -284,7 +341,7 @@ screen change goes through the state manager, every tunable number lives in `set
 ## Tests
 
 ```bash
-pytest          # 613 tests, a few seconds, no window
+pytest          # 674 tests, a few seconds, no window
 ```
 
 They cover each data structure (compared with Python's own `dict`, `heapq` and `deque` on
@@ -295,6 +352,8 @@ checked against the rules), the hint counter, the score, and the whole screen fl
 the rule that the assistant stays silent unless asked. `tests/test_gameplay_ux.py` covers what a first-time
 player types and sees: `go` and number commands, the goal lock, free hints on a finished route, the score
 explanation, per-screen controls, typo help, odd input, and plain-ASCII output on every screen.
+`tests/test_story.py` covers the campaign file and its error cases, the session (who you play, what scenes follow
+each level), the cutscene screens, and complete playthroughs of all nine levels for both characters.
 `tests/test_onboarding.py` covers the welcome, the one-time question and tips, the short footer, the map that
 opens once, and a profile file that can be missing, corrupt or read-only without ever stopping the game.
 `tests/test_ascii_map.py` checks the map: every room and tag is present, one `YOU` marker, every path is drawn
@@ -342,7 +401,7 @@ this text screen.
 * Travel time is in minutes per connection. BFS ignores time on purpose; Dijkstra and A* use it.
 * `RingBuffer` and `CircularLinkedList` are left over from Phase 3 and unused so far; they will
   be used in Phase 5/6 or removed.
-* The old 2D "Shadow Heist" game is not part of this project. Keep your Phase 3 zip (or tag it
+* The old 2D stealth prototype (Phases 1-3) is not part of this project. Keep your Phase 3 zip (or tag it
   in git: `git tag shadow-heist-phase3`) if you want it.
 * Text screen only so far; there are no puzzles, events or saving yet.
 * The text screen uses plain ASCII only, so it displays correctly in any Windows console.

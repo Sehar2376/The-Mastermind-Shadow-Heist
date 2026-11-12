@@ -1,4 +1,4 @@
-"""Central configuration for The Mastermind: Shadow Protocol.
+"""Central configuration for Mastermind: The Shadow Heist.
 
 Every tunable number or string lives here so that no "magic numbers" are
 scattered through the code. This module must stay free of engine imports
@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Final
 
 # --- Game ---------------------------------------------------------------------
-TITLE: Final[str] = "The Mastermind: Shadow Protocol"
+TITLE: Final[str] = "Mastermind: The Shadow Heist"
 TAGLINE: Final[str] = "Plan. Strategize. Escape."
 
 # --- Timing (fixed timestep, used by the 3D loop from Phase 4B) ------------------
@@ -37,6 +37,9 @@ DATA_DIR: Final[Path] = PROJECT_ROOT / "data"
 MISSIONS_DIR: Final[Path] = DATA_DIR / "missions"
 CHARACTERS_FILE: Final[Path] = DATA_DIR / "characters.json"
 DEFAULT_MISSION_PATH: Final[Path] = MISSIONS_DIR / "mission1.json"
+STORY_DIR: Final[Path] = DATA_DIR / "story"
+CAMPAIGN_FILE: Final[Path] = STORY_DIR / "campaign.json"
+PUZZLE_FILE: Final[Path] = STORY_DIR / "puzzles.json"
 PROFILE_FILE: Final[Path] = PROJECT_ROOT / "save" / "profile.json"  # "played before" + seen tips (not the game save)
 
 # --- Data structures ------------------------------------------------------------------------
@@ -80,6 +83,8 @@ SCORE_RATINGS: Final[tuple[tuple[int, str], ...]] = (  # (minimum points, title)
 
 # --- Text screen (the 4A demo UI, also the planned last-resort fallback) -----------------------------------
 TEXT_UI_WIDTH: Final[int] = 74
+TITLE_STORY_HEADER: Final[str] = "MASTERMIND: THE SHADOW HEIST"  # top line of every cutscene record
+TEXT_UI_TYPING_DELAY: Final[float] = 0.012  # seconds per character when a cutscene is typed out on a real terminal
 TEXT_UI_PROMPT: Final[str] = "> "
 TEXT_UI_MAX_COMMAND_SUGGESTIONS: Final[int] = 2  # "Did you mean ...?" offers at most this many
 
@@ -92,6 +97,12 @@ TEXT_WELCOME_LINES: Final[tuple[str, ...]] = (
     "Your crew is waiting for a plan.",
     "Choose your team. Plan the route. Do not waste a minute.",
 )
+TEXT_STORY_WELCOME_LINES: Final[tuple[str, ...]] = (
+    "A deadly disease is spreading across the world.",
+    "One scientist says he is close to a cure.",
+    "He needs a small team brave enough to go where no one came back from.",
+)
+TEXT_FIRST_TIME_TITLE_STORY: Final[str] = "Welcome"
 TEXT_WELCOME_PROMPT: Final[str] = "Press Enter to begin."
 TEXT_FIRST_TIME_TITLE: Final[str] = "Welcome, Professor"
 TEXT_FIRST_TIME_QUESTION: Final[str] = "Have you played before?"
@@ -122,4 +133,33 @@ TEXT_TIPS: Final[dict[str, str]] = {
              "hint asks the assistant for the next room and costs points.",
     "route_map": "The map shows the building and where the team is. Type map to see it again.",
     "review": "This is your result. Type compare to see how BFS, Dijkstra and A* did on this map.",
+    "puzzle": "Read the clues, then type your answer and press Enter. Three wrong answers lock the puzzle. "
+              "Type clues to read every clue you have, or back to leave.",
 }
+
+TEXT_STORY_INSTRUCTIONS: Final[tuple[str, ...]] = (
+    "  You play Emma or Ryan, sent into a sealed facility to find a formula.",
+    "  The story has 3 missions of 3 levels each. Your crew grows as you go.",
+    "",
+    "  For every level:",
+    "   1. BRIEFING  Read the objective: START, CHECKPOINT room(s), GOAL.",
+    "   2. ROUTE     Travel room by room. Visit every CHECKPOINT, then",
+    "                reach the GOAL.",
+    "   3. REVIEW    Submit your route. See your score and the best route.",
+    "   4. STORY     Watch what happens next, then start the next level.",
+    "",
+    "  Good to know:",
+    "   * Type a number to choose. Type 'help' to see the commands.",
+    "   * 'undo' takes back a step for free. Every hint costs points.",
+    "   * Notes and radio calls appear the first time you enter a room.",
+    "   * Some rooms hold a PUZZLE. Type 'solve' there, read the clues and type",
+    "     your answer. Three wrong answers lock it (and cost minutes).",
+    "   * Solve every puzzle, then reach the GOAL. 'clues' lists your clues.",
+    "   * Not everything you are told is true. Pay attention.",
+)
+
+# --- Puzzles ---
+PUZZLE_MAX_ATTEMPTS: Final[int] = 3  # wrong answers allowed before the puzzle locks out
+PUZZLE_DEFAULT_MINUTES: Final[int] = 2  # game minutes a puzzle costs the crew
+PUZZLE_LOCKOUT_PENALTY_MINUTES: Final[int] = 3  # extra game minutes after a lockout
+PUZZLE_MAX_TEXT: Final[int] = 200  # longest title or hint in a puzzle definition

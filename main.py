@@ -1,4 +1,4 @@
-"""The Mastermind: Shadow Protocol - entry point.
+"""Mastermind: The Shadow Heist - entry point.
 
 Run with:  python main.py --ui text
 Options:   python main.py --help
@@ -17,6 +17,7 @@ from core.errors import GameError
 from core.logging_config import configure_logging, get_logger
 from core.states import DataPaths
 from persistence.profile import PlayerProfile
+from story.campaign import load_campaign
 from ui.text_ui import TextUI
 
 EXIT_OK = 0
@@ -33,11 +34,15 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
                         help="mission file (default: data/missions/mission1.json)")
     parser.add_argument("--profile", type=Path, default=settings.PROFILE_FILE,
                         help="where the welcome/tips profile is saved (default: save/profile.json)")
+    parser.add_argument("--classic", action="store_true",
+                        help="play the original single-mission game instead of the story")
+    parser.add_argument("--campaign", type=Path, default=settings.CAMPAIGN_FILE, help="story file (default: data/story/campaign.json)")
     parser.add_argument("--roster", type=Path, default=settings.CHARACTERS_FILE, help="character roster file")
     parser.add_argument("--seed", type=int, default=settings.DEFAULT_SEED,
                         help=f"random seed (default {settings.DEFAULT_SEED})")
     parser.add_argument("--log-level", default=settings.LOG_LEVEL,
                         choices=["DEBUG", "INFO", "WARNING", "ERROR"], help="log detail")
+    parser.add_argument("--no-typing", action="store_true", help="show cutscenes at once instead of typing them out")
     parser.add_argument("--no-log", action="store_true", help="show errors only")
     parser.add_argument("--log-file", default=settings.LOG_FILE, help="also write logs to this file")
     return parser.parse_args(argv)
@@ -51,10 +56,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         # --demo remembers nothing (every demo starts as a first run); a real game uses the profile file.
         profile = PlayerProfile() if args.demo else PlayerProfile(args.profile)
-        manager = new_state_manager(args.seed, DataPaths(args.mission, args.roster), profile, show_intro=True)
-        ui = TextUI(manager, clear_screen=sys.stdout.isatty() and not args.demo)
+        campaign = None if args.classic else load_campaign(args.campaign)
+        manager = new_state_manager(args.seed, DataPaths(args.mission, args.roster), profile, show_intro=True,
+                                    campaign=campaign, puzzles_required=campaign is not None)
+        interactive = sys.stdout.isatty() and not args.demo
+        ui = TextUI(manager, clear_screen=interactive,
+                    typing_delay=settings.TEXT_UI_TYPING_DELAY if interactive and not args.no_typing else 0.0)
         if args.demo:
-            ui.run_demo()
+            ui.run_demo(max_commands=2000 if campaign else 400)
         else:
             ui.run()
     except GameError as exc:
