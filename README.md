@@ -406,3 +406,14 @@ this text screen.
   in git: `git tag shadow-heist-phase3`) if you want it.
 * Text screen only so far; there are no puzzles, events or saving yet.
 * The text screen uses plain ASCII only, so it displays correctly in any Windows console.
+
+
+**Progressive storytelling and flashbacks.** The story is no longer explained at the start. The opening gives only the
+Hollow Syndrome, the danger, Erebos, the mission and the two names. The characters' reasons arrive as MEMORIES, played as
+flashback scenes (`"kind": "flashback"` in `data/story/campaign.json`, with a `subtitle`, a `trigger` and a way in and out):
+
+* Emma's and Ryan's recruitment memories play at the end of Mission 1, when they first doubt the Professor.
+* Sophia's memory plays when she meets them in Mission 2, and Daniel's when they meet him in Mission 3.
+* A level's or mission's `intro_then` / `outro_then` list holds the scenes that follow it (a memory, then the return to
+  the present), so a memory never interrupts a level that is being played. The text screen draws a memory with a wavy frame;
+  a Panda3D screen can read the same fields.
