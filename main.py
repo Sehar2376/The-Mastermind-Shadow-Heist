@@ -57,7 +57,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         profile = PlayerProfile() if args.demo else PlayerProfile(args.profile)
         campaign = None if args.classic else load_campaign(args.campaign)
         manager = new_state_manager(args.seed, DataPaths(args.mission, args.roster), profile, show_intro=True,
-                                    campaign=campaign)
+                                    campaign=campaign, puzzles_required=campaign is not None)
         ui = TextUI(manager, clear_screen=sys.stdout.isatty() and not args.demo)
         if args.demo:
             ui.run_demo(max_commands=2000 if campaign else 400)

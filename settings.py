@@ -131,6 +131,8 @@ TEXT_TIPS: Final[dict[str, str]] = {
              "hint asks the assistant for the next room and costs points.",
     "route_map": "The map shows the building and where the team is. Type map to see it again.",
     "review": "This is your result. Type compare to see how BFS, Dijkstra and A* did on this map.",
+    "puzzle": "Read the clues, then type your answer and press Enter. Three wrong answers lock the puzzle. "
+              "Type clues to read every clue you have, or back to leave.",
 }
 
 TEXT_STORY_INSTRUCTIONS: Final[tuple[str, ...]] = (
@@ -148,6 +150,9 @@ TEXT_STORY_INSTRUCTIONS: Final[tuple[str, ...]] = (
     "   * Type a number to choose. Type 'help' to see the commands.",
     "   * 'undo' takes back a step for free. Every hint costs points.",
     "   * Notes and radio calls appear the first time you enter a room.",
+    "   * Some rooms hold a PUZZLE. Type 'solve' there, read the clues and type",
+    "     your answer. Three wrong answers lock it (and cost minutes).",
+    "   * Solve every puzzle, then reach the GOAL. 'clues' lists your clues.",
     "   * Not everything you are told is true. Pay attention.",
 )
 

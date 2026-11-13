@@ -96,9 +96,18 @@ eight puzzle types (keypad, password, wires, symbols, chemicals, ordering, ciphe
 needs a clue from room A, then A must come before B, and a room only counts when it is reached AFTER its clue rooms.
 Free-clue side rooms (Service Yard, Service Ladder, Observation Gallery) become required stops. The rules are built
 from `data/story/puzzles.json` (`puzzles/rules.py`, `story/rules.py`) and shown on the briefing as `RULE` lines.
-Fixed-order levels (1.2, 1.3, 2.2, 3.3) need no rules. The puzzle screens themselves are not built yet.
+Fixed-order levels (1.2, 1.3, 2.2, 3.3) need no rules.
 
-**Not built yet (planned next):** puzzle screens, zombie encounters when
+**Puzzle screen (Stage 3):** in a story level, a room with a puzzle shows `PUZZLE` and the command `solve` opens the
+puzzle screen (`core/puzzle_states.py`, drawn by `ui/text_ui.py`). It shows the scene, the instructions, the clues that
+matter, and the attempts left. Type the answer and press Enter. Three wrong answers lock the puzzle and add 3 minutes;
+`reset` gives the attempts back; `clues` lists every clue; `back` leaves (progress is kept). A puzzle is locked until its
+clues are found. In the real game a level cannot be finished until every puzzle is solved
+(`puzzles_required`, switched on by `main.py`), and the goal room stays sealed until then. What happens in the story when
+a puzzle is solved (radio calls, discoveries) is the puzzle's `story` list in `data/story/puzzles.json`; a room's
+`on_arrive` lines only describe what the crew sees on entering, never the result of its puzzle.
+
+**Not built yet (planned next):** zombie encounters when
 a puzzle goes wrong, an inventory of cards and documents, checkpoints after dying, and the 3D environment.
 
 ## How to play the classic game (quick start)
