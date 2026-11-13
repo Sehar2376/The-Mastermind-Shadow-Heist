@@ -417,3 +417,8 @@ flashback scenes (`"kind": "flashback"` in `data/story/campaign.json`, with a `s
 * A level's or mission's `intro_then` / `outro_then` list holds the scenes that follow it (a memory, then the return to
   the present), so a memory never interrupts a level that is being played. The text screen draws a memory with a wavy frame;
   a Panda3D screen can read the same fields.
+
+**Closing callbacks.** The four introductory memories stay where they are. In the last scenes the finale is split so each
+character gets one short callback at the moment they die (`outro_then` of Mission 3): Sophia (the weight of her lost team),
+Ryan (used), Daniel (regret) and Emma (betrayed). A callback only replays lines the player already heard. Then "The File"
+shows Voss reducing the four people to Subject 41-A to 41-D, and the ending screen follows.
