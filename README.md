@@ -87,7 +87,18 @@ GOAL, submit, and compare your route with BFS, Dijkstra and A*. Each level's che
 (maps, and the notes and radio lines under `on_arrive`). `{lead}` in text becomes the name of the character you chose.
 The loader checks every file, including that each level can be done by that mission's crew.
 
-**Not built yet (planned next):** the puzzles themselves (keypads, wires, symbols, chemicals), zombie encounters when
+**Puzzles (Stage 2, logic done):** the `puzzles/` package has the base class (3 attempts, lockout, free retry on a typo),
+eight puzzle types (keypad, password, wires, symbols, chemicals, ordering, cipher, gears), the clue chain
+(`puzzles/chain.py`: a room's puzzle needs clues and gives clues) and a loader. All 31 puzzles of the nine levels are in
+`data/story/puzzles.json`. Tests check that every level can be finished and that the needed clues contain each answer.
+
+**Planner rules (Stage 2b):** the route planner now understands ORDER RULES (`RouteRequest.before`). If room B's puzzle
+needs a clue from room A, then A must come before B, and a room only counts when it is reached AFTER its clue rooms.
+Free-clue side rooms (Service Yard, Service Ladder, Observation Gallery) become required stops. The rules are built
+from `data/story/puzzles.json` (`puzzles/rules.py`, `story/rules.py`) and shown on the briefing as `RULE` lines.
+Fixed-order levels (1.2, 1.3, 2.2, 3.3) need no rules. The puzzle screens themselves are not built yet.
+
+**Not built yet (planned next):** puzzle screens, zombie encounters when
 a puzzle goes wrong, an inventory of cards and documents, checkpoints after dying, and the 3D environment.
 
 ## How to play the classic game (quick start)

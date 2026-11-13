@@ -39,6 +39,7 @@ CHARACTERS_FILE: Final[Path] = DATA_DIR / "characters.json"
 DEFAULT_MISSION_PATH: Final[Path] = MISSIONS_DIR / "mission1.json"
 STORY_DIR: Final[Path] = DATA_DIR / "story"
 CAMPAIGN_FILE: Final[Path] = STORY_DIR / "campaign.json"
+PUZZLE_FILE: Final[Path] = STORY_DIR / "puzzles.json"
 PROFILE_FILE: Final[Path] = PROJECT_ROOT / "save" / "profile.json"  # "played before" + seen tips (not the game save)
 
 # --- Data structures ------------------------------------------------------------------------
@@ -149,3 +150,9 @@ TEXT_STORY_INSTRUCTIONS: Final[tuple[str, ...]] = (
     "   * Notes and radio calls appear the first time you enter a room.",
     "   * Not everything you are told is true. Pay attention.",
 )
+
+# --- Puzzles ---
+PUZZLE_MAX_ATTEMPTS: Final[int] = 3  # wrong answers allowed before the puzzle locks out
+PUZZLE_DEFAULT_MINUTES: Final[int] = 2  # game minutes a puzzle costs the crew
+PUZZLE_LOCKOUT_PENALTY_MINUTES: Final[int] = 3  # extra game minutes after a lockout
+PUZZLE_MAX_TEXT: Final[int] = 200  # longest title or hint in a puzzle definition
