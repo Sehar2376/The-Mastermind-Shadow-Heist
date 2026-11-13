@@ -103,9 +103,7 @@ puzzle screen (`core/puzzle_states.py`, drawn by `ui/text_ui.py`). It shows the 
 matter, and the attempts left. Type the answer and press Enter. Three wrong answers lock the puzzle and add 3 minutes;
 `reset` gives the attempts back; `clues` lists every clue; `back` leaves (progress is kept). A puzzle is locked until its
 clues are found. In the real game a level cannot be finished until every puzzle is solved
-(`puzzles_required`, switched on by `main.py`), and the goal room stays sealed until then. What happens in the story when
-a puzzle is solved (radio calls, discoveries) is the puzzle's `story` list in `data/story/puzzles.json`; a room's
-`on_arrive` lines only describe what the crew sees on entering, never the result of its puzzle.
+(`puzzles_required`, switched on by `main.py`). Puzzle text lives in `data/story/puzzles.json`.
 
 **Not built yet (planned next):** zombie encounters when
 a puzzle goes wrong, an inventory of cards and documents, checkpoints after dying, and the 3D environment.
