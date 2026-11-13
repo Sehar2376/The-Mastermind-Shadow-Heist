@@ -1,8 +1,8 @@
-# Mastermind: Shadow Heist
+# Mastermind: The Shadow Heist
 
 *Plan. Strategize. Escape.*
 
-A single-player strategy and puzzle game set in the story *The Last Formula*. In the story you play Emma or Ryan
+A single-player strategy and puzzle game set in the story of the same name. In the story you play Emma or Ryan
 (the classic mode, `--classic`, lets you play the Professor and pick a team). You plan a route through a building, solve puzzles and handle surprises.
 It is a university project that shows data structures and algorithms (graphs, BFS,
 DFS, Dijkstra, A*, stacks, queues, priority queues, hash maps, trees) and a
@@ -55,7 +55,7 @@ python main.py --mission data/missions/mission3.json
 | `--seed N` | Random seed (default 1337). Same seed, same game. |
 | `--log-level LEVEL` / `--no-log` / `--log-file PATH` | Logging control. |
 
-## The story: The Last Formula
+## The story
 
 ```bash
 python main.py                 # the story (default)
@@ -106,7 +106,8 @@ matter, and the attempts left. Type the answer and press Enter. Three wrong answ
 `reset` gives the attempts back; `clues` lists every clue; `back` leaves (progress is kept). A puzzle is locked until its
 clues are found. In the real game a level cannot be finished until every puzzle is solved
 (`puzzles_required`, switched on by `main.py`), and the goal room stays sealed until then. What happens in the story when
-a puzzle is solved (radio calls, discoveries) is the puzzle's `story` list in `data/story/puzzles.json`; a room's
+a puzzle is solved (radio calls, discoveries) is the puzzle's `story` list in `data/story/puzzles.json`, and what the building does
+when a puzzle locks out is its `lockout` list; a room's
 `on_arrive` lines only describe what the crew sees on entering, never the result of its puzzle.
 
 **Not built yet (planned next):** zombie encounters when

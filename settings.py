@@ -1,4 +1,4 @@
-"""Central configuration for Mastermind: Shadow Heist.
+"""Central configuration for Mastermind: The Shadow Heist.
 
 Every tunable number or string lives here so that no "magic numbers" are
 scattered through the code. This module must stay free of engine imports
@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Final
 
 # --- Game ---------------------------------------------------------------------
-TITLE: Final[str] = "Mastermind: Shadow Heist"
+TITLE: Final[str] = "Mastermind: The Shadow Heist"
 TAGLINE: Final[str] = "Plan. Strategize. Escape."
 
 # --- Timing (fixed timestep, used by the 3D loop from Phase 4B) ------------------
@@ -83,6 +83,8 @@ SCORE_RATINGS: Final[tuple[tuple[int, str], ...]] = (  # (minimum points, title)
 
 # --- Text screen (the 4A demo UI, also the planned last-resort fallback) -----------------------------------
 TEXT_UI_WIDTH: Final[int] = 74
+TITLE_STORY_HEADER: Final[str] = "MASTERMIND: THE SHADOW HEIST"  # top line of every cutscene record
+TEXT_UI_TYPING_DELAY: Final[float] = 0.012  # seconds per character when a cutscene is typed out on a real terminal
 TEXT_UI_PROMPT: Final[str] = "> "
 TEXT_UI_MAX_COMMAND_SUGGESTIONS: Final[int] = 2  # "Did you mean ...?" offers at most this many
 
