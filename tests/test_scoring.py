@@ -73,3 +73,22 @@ def test_bad_input_is_refused() -> None:
         score_route(9, 9, -1, 0)
     with pytest.raises(ValueError):
         score_route(9, 9, 0, -5)
+
+
+# --- The score must be explainable (bug report: "0/100, hard to understand") ---------------------------
+def test_the_score_exposes_the_arithmetic() -> None:
+    score = score_route(14, 9, 1, settings.SCORE_PER_NEXT_ROOM_HINT)
+    assert score.raw_points == settings.SCORE_MAX - score.time_penalty - score.hint_penalty == 75
+    assert score.points == score.raw_points and not score.was_capped
+
+
+def test_a_score_that_hits_zero_says_it_was_capped_and_by_how_much() -> None:
+    score = score_route(40, 9, 2, 2 * settings.SCORE_PER_ROUTE_HINT)      # 31 extra minutes and two big hints
+    assert score.points == 0 and score.was_capped
+    assert score.raw_points == settings.SCORE_MAX - score.time_penalty - score.hint_penalty < 0
+    assert score.rating == "Rookie"
+
+
+def test_exactly_zero_points_is_not_called_capped() -> None:
+    score = score_route(34, 9, 0, 0)                                      # 25 extra minutes x 4 = 100
+    assert score.raw_points == 0 and score.points == 0 and not score.was_capped

@@ -40,7 +40,7 @@ def at_planning():
 def test_game_starts_at_headquarters() -> None:
     manager = new_state_manager(paths=PATHS)
     assert manager.current.state_id is StateId.HEADQUARTERS and manager.depth == 1
-    assert [o.label for o in manager.current.options] == ["New Game", "Instructions", "Exit"]
+    assert [o.label for o in manager.current.options] == ["New Game", "How to Play", "Exit"]
 
 
 def test_menu_selection_wraps_and_exit_quits() -> None:

@@ -125,7 +125,7 @@ def parse_mission(data: object, source: Path | str = "<memory>") -> Mission:
     root = check.obj(data, "mission")
     _warn_unknown_keys(check, root, "mission", {
         "id", "title", "briefing", "team_size", "start", "goal", "checkpoints",
-        "checkpoint_order", "required_skills", "locations", "connections"})
+        "checkpoint_order", "required_skills", "locations", "connections", "difficulty", "on_arrive"})
 
     mission_id = check.identifier(root, "id", "mission")
     title = check.text(root, "title", "mission", max_length=_MAX_NAME_LENGTH)
@@ -136,6 +136,8 @@ def parse_mission(data: object, source: Path | str = "<memory>") -> Mission:
     if order not in (settings.CHECKPOINT_ORDER_ANY, settings.CHECKPOINT_ORDER_FIXED):
         raise check.fail("mission.checkpoint_order",
                          f"must be '{settings.CHECKPOINT_ORDER_ANY}' or '{settings.CHECKPOINT_ORDER_FIXED}'")
+
+    difficulty = _parse_difficulty(check, root)
 
     locations = _parse_locations(check, root)
     ids = [location.id for location in locations]
@@ -152,11 +154,48 @@ def parse_mission(data: object, source: Path | str = "<memory>") -> Mission:
     checkpoints = _parse_checkpoints(check, root, id_set, start, goal)
     required = _parse_required_skills(check, root)
     connections = _parse_connections(check, root, id_set)
+    on_arrive = _parse_on_arrive(check, root, id_set)
 
     mission = Mission(mission_id, title, briefing, team_size, start, goal, tuple(checkpoints), order,
-                      required, tuple(locations), tuple(connections), source)
+                      required, tuple(locations), tuple(connections), source, difficulty, on_arrive)
     _check_solvable(check, mission)
     return mission
+
+
+_MAX_ARRIVAL_LINES = 6
+_MAX_ARRIVAL_LINE_LENGTH = 300
+
+
+def _parse_on_arrive(check: _Checker, root: dict[str, object],
+                     ids: set[str]) -> tuple[tuple[str, tuple[str, ...]], ...]:
+    """The optional "on_arrive": {room id: [story lines]}. Story lines are plain text shown once per room."""
+    raw = root.get("on_arrive")
+    if raw is None:
+        return ()
+    if not isinstance(raw, dict):
+        raise check.fail("mission.on_arrive", "must be an object of room id -> list of text lines")
+    parsed = []
+    for room, lines in raw.items():
+        if room not in ids:
+            raise check.fail("mission.on_arrive", f"names an unknown location '{room}'")
+        if (not isinstance(lines, list) or not 1 <= len(lines) <= _MAX_ARRIVAL_LINES
+                or not all(isinstance(line, str) and 0 < len(line.strip()) <= _MAX_ARRIVAL_LINE_LENGTH for line in lines)):
+            raise check.fail(f"mission.on_arrive.{room}",
+                             f"must be 1 to {_MAX_ARRIVAL_LINES} text lines of at most {_MAX_ARRIVAL_LINE_LENGTH} characters")
+        parsed.append((room, tuple(line.strip() for line in lines)))
+    return tuple(parsed)
+
+
+def _parse_difficulty(check: _Checker, root: dict[str, object]) -> str:
+    """The optional "difficulty" (Easy, Medium or Hard; case does not matter)."""
+    text = check.text(root, "difficulty", "mission", max_length=20, required=False,
+                      default=settings.MISSION_DEFAULT_DIFFICULTY)
+    for allowed in settings.MISSION_DIFFICULTIES:
+        if text.strip().lower() == allowed.lower():
+            return allowed
+    if text == settings.MISSION_DEFAULT_DIFFICULTY:
+        return text
+    raise check.fail("mission.difficulty", "must be " + ", ".join(f"'{d}'" for d in settings.MISSION_DIFFICULTIES))
 
 
 def _warn_unknown_keys(check: _Checker, container: dict[str, object], where: str, known: set[str]) -> None:
@@ -271,7 +310,7 @@ def _parse_connections(check: _Checker, root: dict[str, object], id_set: set[str
 def _check_solvable(check: _Checker, mission: Mission) -> None:
     """Prove a route exists that visits every checkpoint and reaches the goal."""
     graph = MissionGraph(mission)
-    request = RouteRequest(mission.start, mission.goal, mission.checkpoints, mission.checkpoint_order)
+    request = RouteRequest(mission.start, mission.goal, mission.checkpoints, mission.checkpoint_order, mission.before)
     try:
         plan = plan_route(graph, request, RouteAlgorithm.DIJKSTRA)
     except RoutePlanError as exc:  # pragma: no cover - the checks above already catch these

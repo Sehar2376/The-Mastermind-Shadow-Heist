@@ -1,3 +1,4 @@
+
 """Central configuration for Mastermind: The Shadow Heist.
 
 Every tunable number or string lives here so that no "magic numbers" are
@@ -41,6 +42,10 @@ STORY_DIR: Final[Path] = DATA_DIR / "story"
 CAMPAIGN_FILE: Final[Path] = STORY_DIR / "campaign.json"
 PUZZLE_FILE: Final[Path] = STORY_DIR / "puzzles.json"
 PROFILE_FILE: Final[Path] = PROJECT_ROOT / "save" / "profile.json"  # "played before" + seen tips (not the game save)
+SAVE_FILE: Final[Path] = PROJECT_ROOT / "save" / "campaign.json"  # story progress: the lead and the next level
+SYNDROME_FILE: Final[Path] = STORY_DIR / "syndrome.json"  # the stages of Hollow Syndrome (one source for every screen)
+BRIEFINGS_FILE: Final[Path] = STORY_DIR / "briefings.json"  # level briefing tabs
+TECH_CHART_FILE: Final[Path] = DATA_DIR / "tech_chart.json"  # the Logic and Technology chart (project demonstration)
 
 # --- Data structures ------------------------------------------------------------------------
 QUEUE_INITIAL_CAPACITY: Final[int] = 16  # starting size of our circular-array Queue
@@ -81,6 +86,33 @@ SCORE_TOP_RATING_MAX_HINTS: Final[int] = 0  # the top rating needs this few hint
 SCORE_RATINGS: Final[tuple[tuple[int, str], ...]] = (  # (minimum points, title), best first
     (90, "Mastermind"), (70, "Professional"), (40, "Amateur"), (0, "Rookie"))
 
+# --- Field mode: the grid world, the player and the infected (world/) --------------------------------------------
+FIELD_STEP: Final[float] = 1.0 / 30.0  # fixed simulation step in seconds (the game loop feeds whole steps)
+FIELD_PLAYER_RADIUS: Final[float] = 0.3  # tiles
+FIELD_MAX_SUBSTEP: Final[float] = 0.2  # tiles: no single collision step is longer, so nothing tunnels through a wall
+FIELD_SPEEDS: Final[dict[str, float]] = {"sneak": 1.5, "walk": 3.0, "run": 5.0}  # tiles per second
+FIELD_NOISE: Final[dict[str, float]] = {"sneak": 0.0, "walk": 4.0, "run": 10.0}  # loudness at the source (sound map cost units)
+FIELD_NOISE_INTERVAL: Final[float] = 0.5  # seconds between two noise events from a moving player
+FIELD_HEARING_THRESHOLD: Final[float] = 2.0  # an infected hears a noise if its loudness on that tile is at least this
+FIELD_INTERACT_REACH: Final[float] = 1.3  # tiles: how close the player must be to use a terminal or the exit
+ENEMY_RADIUS: Final[float] = 0.3
+ENEMY_SPEEDS: Final[dict[str, float]] = {"patrol": 1.6, "investigate": 2.4, "search": 2.0, "chase": 3.6, "attack": 0.0}
+ENEMY_SIGHT_RANGE: Final[float] = 7.0  # tiles (halved when the player sneaks)
+ENEMY_FOV_DEGREES: Final[float] = 110.0
+ENEMY_CLOSE_SENSE: Final[float] = 1.2  # tiles: an infected this close notices you even behind its back
+ENEMY_ATTACK_RANGE: Final[float] = 0.9
+ENEMY_ATTACK_TIME: Final[float] = 0.5  # seconds in contact before the player is caught
+ENEMY_LOSE_SIGHT_TIME: Final[float] = 3.0  # seconds without seeing you before a chase becomes a search
+ENEMY_SEARCH_TIME: Final[float] = 8.0
+ENEMY_REPLAN_INTERVAL: Final[float] = 0.4
+ENEMY_PATH_BUDGET_PER_STEP: Final[int] = 3  # A* calls allowed per simulation step for all enemies together
+ENEMY_PATH_MAX_EXPANSIONS: Final[int] = 4000
+ENEMY_STUCK_TIME: Final[float] = 1.5
+
+# --- Puzzle hints (three levels, on request only) -------------------------------------------------------------
+PUZZLE_HINT_LEVELS: Final[int] = 3
+PUZZLE_HINT_COSTS: Final[tuple[int, int, int]] = (2, 5, 10)  # score points: gentle direction, stronger guidance, near-solution
+
 # --- Text screen (the 4A demo UI, also the planned last-resort fallback) -----------------------------------
 TEXT_UI_WIDTH: Final[int] = 74
 TITLE_STORY_HEADER: Final[str] = "MASTERMIND: THE SHADOW HEIST"  # top line of every cutscene record
@@ -90,18 +122,26 @@ TEXT_UI_MAX_COMMAND_SUGGESTIONS: Final[int] = 2  # "Did you mean ...?" offers at
 
 # --- UI text ---------------------------------------------------------------------------------------------------
 TEXT_MENU_NEW_GAME: Final[str] = "New Game"
+TEXT_MENU_CONTINUE: Final[str] = "Continue"
+TEXT_MENU_LEVEL_SELECT: Final[str] = "Level Select [TESTING / DEVELOPER]"
+TEXT_MENU_FIELD: Final[str] = "Walk a Level on the Map [FIELD MODE, TESTING]"
+TEXT_MENU_TRAINING: Final[str] = "Field Training (short practice course)"
+TEXT_MENU_TECH_CHART: Final[str] = "Logic and Technology Chart"
 TEXT_MENU_INSTRUCTIONS: Final[str] = "How to Play"
 TEXT_MENU_EXIT: Final[str] = "Exit"
+
 TEXT_WELCOME_LINES: Final[tuple[str, ...]] = (
     "You are the Professor.",
     "Your crew is waiting for a plan.",
     "Choose your team. Plan the route. Do not waste a minute.",
 )
+
 TEXT_STORY_WELCOME_LINES: Final[tuple[str, ...]] = (
     "A deadly disease is spreading across the world.",
     "One scientist says he is close to a cure.",
     "He needs a small team brave enough to go where no one came back from.",
 )
+
 TEXT_FIRST_TIME_TITLE_STORY: Final[str] = "Welcome"
 TEXT_WELCOME_PROMPT: Final[str] = "Press Enter to begin."
 TEXT_FIRST_TIME_TITLE: Final[str] = "Welcome, Professor"
@@ -109,6 +149,7 @@ TEXT_FIRST_TIME_QUESTION: Final[str] = "Have you played before?"
 TEXT_FIRST_TIME_NEW: Final[str] = "First time - show me how it works"
 TEXT_FIRST_TIME_RETURNING: Final[str] = "I have played before"
 TEXT_LOAD_FAILED: Final[str] = "Could not load the game data"
+
 TEXT_INSTRUCTIONS: Final[tuple[str, ...]] = (
     "  You are the Professor. Plan the route for your crew through a building.",
     "",
@@ -133,7 +174,7 @@ TEXT_TIPS: Final[dict[str, str]] = {
              "hint asks the assistant for the next room and costs points.",
     "route_map": "The map shows the building and where the team is. Type map to see it again.",
     "review": "This is your result. Type compare to see how BFS, Dijkstra and A* did on this map.",
-    "puzzle": "Read the clues, then type your answer and press Enter. Three wrong answers lock the puzzle. "
+    "puzzle": "Read the clues, then type your answer and press Enter. Stuck? Type hint: it gives help one level at a time. Three wrong answers lock the puzzle. "
               "Type clues to read every clue you have, or back to leave.",
 }
 
@@ -152,8 +193,11 @@ TEXT_STORY_INSTRUCTIONS: Final[tuple[str, ...]] = (
     "   * Type a number to choose. Type 'help' to see the commands.",
     "   * 'undo' takes back a step for free. Every hint costs points.",
     "   * Notes and radio calls appear the first time you enter a room.",
-    "   * Some rooms hold a PUZZLE. Type 'solve' there, read the clues and type",
-    "     your answer. Three wrong answers lock it (and cost minutes).",
+    "   * Some rooms hold an interactive PUZZLE. Type 'inspect' to look at it,",
+    "     then 'start' to work on it and enter your answer. Three wrong answers",
+    "     lock it (and cost minutes). Type 'hint' inside a puzzle for 3 levels",
+    "     of help, one at a time, only when you ask (each costs points).",
+    "   * 'syndrome' shows the Hollow Syndrome file.",
     "   * Solve every puzzle, then reach the GOAL. 'clues' lists your clues.",
     "   * Not everything you are told is true. Pay attention.",
 )

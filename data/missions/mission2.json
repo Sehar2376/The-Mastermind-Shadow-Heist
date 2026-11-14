@@ -1,6 +1,7 @@
 {
   "id": "mission2",
   "title": "The Midnight Gala",
+  "difficulty": "Medium",
   "briefing": "A charity gala fills the old observatory tonight. The crew must reach the control room first, then the ballroom, in that order, before heading for the rooftop. One path is one-way only.",
   "team_size": 3,
   "start": "service_gate",

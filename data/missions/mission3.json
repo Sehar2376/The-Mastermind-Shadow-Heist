@@ -1,6 +1,7 @@
 {
   "id": "mission3",
   "title": "The Final Protocol",
+  "difficulty": "Hard",
   "briefing": "The last mission. Three stops hold the pieces of the final code: the Records Room, the Maintenance Shaft and the Workshop. Visit them in whatever order is fastest, then reach the Command Centre. The only way into the Command Centre from the Records Room is one-way.",
   "team_size": 3,
   "start": "dock",

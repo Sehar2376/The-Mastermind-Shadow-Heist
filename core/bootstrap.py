@@ -5,12 +5,25 @@ from __future__ import annotations
 import settings
 from core.rng import GameRandom
 from core.state_manager import StateManager
-from core.states import DataPaths, HeadquartersState
+from core.states import DataPaths, HeadquartersState, WelcomeState
+from persistence.campaign_save import CampaignSave
+from persistence.profile import PlayerProfile
+from story.campaign import Campaign
 
 
-def new_state_manager(seed: int = settings.DEFAULT_SEED, paths: DataPaths | None = None) -> StateManager:
-    """Create a state manager showing the Headquarters menu."""
-    manager = StateManager(GameRandom(seed))
-    manager.reset(HeadquartersState(manager, paths or DataPaths()))
+def new_state_manager(seed: int = settings.DEFAULT_SEED, paths: DataPaths | None = None,
+                      profile: PlayerProfile | None = None, show_intro: bool = False,
+                      campaign: Campaign | None = None, puzzles_required: bool = False,
+                      campaign_save: CampaignSave | None = None) -> StateManager:
+    """Create a state manager.
+
+    It starts at the main menu, or at the welcome screen if `show_intro` is True (what the real
+    game uses). `profile` remembers the player between runs; None keeps it in memory only.
+    `campaign` switches New Game from the classic mission to the story.
+    `puzzles_required` makes the story's puzzles mandatory: a level cannot be finished until they are solved.
+    """
+    manager = StateManager(GameRandom(seed), profile, campaign, puzzles_required, campaign_save)
+    start = WelcomeState if show_intro else HeadquartersState
+    manager.reset(start(manager, paths or DataPaths()))
     manager.apply_pending()
     return manager

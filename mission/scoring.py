@@ -5,7 +5,7 @@ Rules (all numbers live in settings.py):
     minus SCORE_PER_EXTRA_MINUTE for every minute slower than the best route
     minus the price of EVERY hint the player asked the assistant for (a next-room
       hint is cheap, a whole-route hint is expensive)
-    never below 0
+    never below 0 (when the sum would be negative the score simply stops at 0)
     the top rating needs zero hints
 
 So a perfect route with no hints scores the maximum. Asking for help always costs
@@ -31,6 +31,16 @@ class RouteScore:
     hint_penalty: int
     points: int
     rating: str
+
+    @property
+    def raw_points(self) -> int:
+        """Start points minus every penalty, BEFORE the score is stopped at 0 (can be negative)."""
+        return settings.SCORE_MAX - self.time_penalty - self.hint_penalty
+
+    @property
+    def was_capped(self) -> bool:
+        """True if the penalties added up to more than the start points, so the score stopped at 0."""
+        return self.raw_points < 0
 
     @property
     def is_best_route(self) -> bool:

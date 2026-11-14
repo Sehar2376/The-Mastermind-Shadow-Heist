@@ -1,0 +1,35 @@
+{
+  "title": "HOLLOW SYNDROME - PROGRESSION",
+  "source": "Public medical summary, 2049",
+  "note": "Four stages, in the order they appear. Not everyone reaches the last.",
+  "stages": [
+    {
+      "number": 1,
+      "name": "Fog",
+      "symptoms": "Names and words slip away. Memory has holes.",
+      "behaviour": "The person leans on memory journals and name tags to get through the day.",
+      "consequences": "Often the first sign families notice. A diagnosis follows."
+    },
+    {
+      "number": 2,
+      "name": "Flat",
+      "symptoms": "Emotions fade. Grief, joy and fear feel like weather happening to someone else.",
+      "behaviour": "Withdrawn and quiet. Little reaction to good news or bad.",
+      "consequences": "The person is still themselves, but at a distance from their own life."
+    },
+    {
+      "number": 3,
+      "name": "Drift",
+      "symptoms": "The person stops making decisions.",
+      "behaviour": "They obey the nearest confident voice, or simply wait. Families say: the lights are on and nobody is home.",
+      "consequences": "Patients are kept in the fenced districts called Quiet Lines."
+    },
+    {
+      "number": 4,
+      "name": "Hollowing",
+      "symptoms": "Only in some people. The brain collapses.",
+      "behaviour": "Violent, fast and terrifyingly strong. They follow sound.",
+      "consequences": "These are the infected. They are the reason the night is dangerous."
+    }
+  ]
+}

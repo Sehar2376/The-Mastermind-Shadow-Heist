@@ -1,0 +1,129 @@
+{
+  "id": "level_2_1",
+  "title": "The Underground Entrance",
+  "difficulty": "Medium",
+  "briefing": "The second facility is sealed by a heavy mechanical door. Search for a mechanical key, solve the rotating gear puzzle and find Sophia's missing rescue badge. Then reach the elevator.",
+  "team_size": 2,
+  "start": "hatch",
+  "goal": "elevator",
+  "checkpoints": [
+    "storage",
+    "barracks",
+    "gears"
+  ],
+  "checkpoint_order": "any",
+  "required_skills": {
+    "observation": 7,
+    "technology": 6
+  },
+  "locations": [
+    {
+      "id": "hatch",
+      "name": "Rusted Hatch",
+      "description": "The only way down into the second facility.",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "storage",
+      "name": "Storage Rooms",
+      "description": "Shelves of rotted supplies. A mechanical key could be here.",
+      "x": 5,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "gears",
+      "name": "Gear Chamber",
+      "description": "Huge brass gears wait to be aligned.",
+      "x": 10,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "ladder",
+      "name": "Service Ladder",
+      "description": "A narrow ladder to the lower level.",
+      "x": 0,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "barracks",
+      "name": "Old Barracks",
+      "description": "Bunks and lockers of the rescue unit that vanished.",
+      "x": 5,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "shaft",
+      "name": "Elevator Shaft",
+      "description": "A dark shaft with cables swinging.",
+      "x": 10,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "elevator",
+      "name": "Working Elevator",
+      "description": "An old elevator that may still run.",
+      "x": 15,
+      "y": 5,
+      "z": 0
+    }
+  ],
+  "connections": [
+    {
+      "from": "hatch",
+      "to": "storage",
+      "minutes": 3
+    },
+    {
+      "from": "storage",
+      "to": "gears",
+      "minutes": 3
+    },
+    {
+      "from": "hatch",
+      "to": "ladder",
+      "minutes": 3
+    },
+    {
+      "from": "ladder",
+      "to": "barracks",
+      "minutes": 3
+    },
+    {
+      "from": "storage",
+      "to": "barracks",
+      "minutes": 3
+    },
+    {
+      "from": "gears",
+      "to": "shaft",
+      "minutes": 3
+    },
+    {
+      "from": "barracks",
+      "to": "shaft",
+      "minutes": 6
+    },
+    {
+      "from": "shaft",
+      "to": "elevator",
+      "minutes": 3
+    }
+  ],
+  "on_arrive": {
+    "barracks": [
+      "The barracks was built for support staff. Bunks are stacked against the door. Three sleeping bags lie rolled and empty. A staff board lists sixteen names, each stamped TRANSFERRED in the same handwriting.",
+      "Emma: \"Nobody transfers sixteen people on the same day.\"",
+      "On the wall, scratched with something sharp: It isn't the sick ones you need to fear. Somebody opens the doors."
+    ],
+    "gears": [
+      "When Ryan turns the crank the noise travels down the elevator shaft. Something hits the shaft wall above them and begins to climb. They finish the gears with infected claws scraping the ceiling."
+    ]
+  }
+}

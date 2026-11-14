@@ -29,3 +29,11 @@ class MissionDataError(GameError):
 
 class RoutePlanError(GameError):
     """A route request is malformed (for example it names an unknown location)."""
+
+
+class CampaignDataError(GameError):
+    """The story (campaign) file is missing, unreadable or invalid."""
+
+
+class PuzzleDataError(GameError):
+    """A puzzle definition (answer, attempts, kind) is missing or invalid."""

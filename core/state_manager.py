@@ -28,6 +28,10 @@ from core.logging_config import get_logger
 from core.rng import GameRandom
 from ds.queue import Queue
 from ds.stack import Stack
+from persistence.campaign_save import CampaignSave
+from persistence.profile import PlayerProfile
+from story.campaign import Campaign
+from story.session import CampaignSession
 
 logger = get_logger("state")
 
@@ -35,11 +39,21 @@ logger = get_logger("state")
 class StateId(Enum):
     """Identifier for each kind of game state."""
 
+    WELCOME = auto()  # the title screen shown at launch
+    LEAD_SELECTION = auto()  # story: choose Emma or Ryan
+    FIELD = auto()  # moving on the grid map with infected enemies (field mode)
+    LEVEL_SELECT = auto()  # TESTING: pick any level and start there
+    TEST_LEVEL_DONE = auto()  # TESTING: a test level was completed; replay, next or back to the list
+    SYNDROME_FILE = auto()  # the Hollow Syndrome progression panel
+    TECH_CHART = auto()  # the Logic and Technology chart (optional, for the project demonstration)
+    CUTSCENE = auto()  # story: a scene of narration and dialogue
+    FIRST_TIME = auto()  # "have you played before?" (asked once ever)
     HEADQUARTERS = auto()  # main menu
     INSTRUCTIONS = auto()
     TEAM_SELECTION = auto()
     MISSION_BRIEFING = auto()
     ROUTE_PLANNING = auto()  # the player builds their own route
+    PUZZLE = auto()  # a puzzle in a room (story levels)
     ROUTE_REVIEW = auto()  # the player's route compared with the assistant's best
     PLAN_CONFIRMED = auto()  # temporary end of Phase 4; the mission itself arrives in Phase 5
 
@@ -85,9 +99,19 @@ class _Command:
 class StateManager:
     """Owns the state stack and applies queued changes safely."""
 
-    def __init__(self, rng: GameRandom | None = None) -> None:
+    def __init__(self, rng: GameRandom | None = None, profile: PlayerProfile | None = None,
+                 campaign: Campaign | None = None, puzzles_required: bool = False,
+                 campaign_save: CampaignSave | None = None) -> None:
         # One seeded random source shared by every system, so a run is reproducible.
         self.rng = rng if rng is not None else GameRandom(settings.DEFAULT_SEED)
+        self.campaign = campaign  # the story, or None for the classic game
+        # True: a story level cannot be finished until its puzzles are solved (the real game). False: the
+        # puzzles can be played but the route may be finished without them (the older behaviour, kept for tests).
+        self.puzzles_required = puzzles_required
+        self.campaign_save = campaign_save if campaign_save is not None else CampaignSave()  # story progress (memory only by default)
+        self.session: CampaignSession | None = None  # the current playthrough of the story
+        self.story_finished = False  # True once a playthrough has reached THE END
+        self.profile = profile if profile is not None else PlayerProfile()  # welcome + one-time tips (memory only by default)
         self._stack: Stack[State] = Stack()
         self._pending: Queue[_Command] = Queue()
         self._quit_requested = False

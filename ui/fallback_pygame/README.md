@@ -1,6 +1,6 @@
 # Parked pygame code (Phases 1-3)
 
-These four files drew the old 2D "Shadow Heist" screens with pygame. They are
+These four files drew the old 2D stealth-prototype screens with pygame. They are
 PARKED: their extension is `.py.parked`, nothing imports them, and the tests skip
 them. They were written for the old game's states, so they will not run as they are.
 

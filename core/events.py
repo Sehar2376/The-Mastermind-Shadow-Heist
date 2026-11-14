@@ -29,4 +29,13 @@ class Action(Enum):
     FINISH_ROUTE = auto()  # submit the route the player has built
     ASK_HINT = auto()  # ask the assistant for the next room (counts as a hint)
     ASK_ROUTE = auto()  # ask the assistant for the whole remaining route (counts as a hint)
+    INSPECT_PUZZLE = auto()  # take a closer look at the puzzle object in this room (opens nothing)
+    OPEN_PUZZLE = auto()  # start the puzzle in the room the team stands in (opens the puzzle screen)
+    PUZZLE_HINT = auto()  # ask for the next hint of the open puzzle (one level at a time, costs points)
+    INTERACT = auto()  # FIELD MODE: use the terminal or exit the player stands next to
+    PAUSE = auto()  # FIELD MODE: pause or resume
+    FIELD_RESTART = auto()  # FIELD MODE: restart the level
+    TEST_RESTART = auto()  # TESTING: restart the selected level
+    TEST_LEVELS = auto()  # TESTING: back to the level selection screen
+    RESET_PUZZLE = auto()  # end a puzzle lockout (the penalty has already been charged)
     QUIT_WINDOW = auto()  # the window's close button

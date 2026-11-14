@@ -26,6 +26,12 @@ Time: O((k + 1) * search + k! * k) worst case, usually far less because of pruni
 Space: O(k^2) for the table plus the search structures.
 
 Routes may revisit a location (for example a dead-end checkpoint: go in, come out).
+
+ORDER RULES (`before`): in an ANY-order request some checkpoints can depend on others, as pairs
+(first, second): "visit `first` before `second`" (for example, the room that gives a clue comes
+before the room whose puzzle needs it). A checkpoint only COUNTS once all of its "first" rooms
+have counted; walking through it too early does not count, so the crew must come back. The
+backtracking above simply skips a checkpoint until its predecessors are already chosen.
 """
 
 from __future__ import annotations
@@ -74,6 +80,16 @@ class RouteRequest:
     goal: str
     checkpoints: tuple[str, ...] = ()
     order: str = settings.CHECKPOINT_ORDER_ANY
+    before: tuple[tuple[str, str], ...] = ()  # (first, second): first must count before second (any-order only)
+
+    def continue_from(self, current: str, remaining: tuple[str, ...]) -> RouteRequest:
+        """The same request, restarted from `current` with only the checkpoints still to do.
+
+        Rules between rooms that are still to do are kept; rules about finished rooms are dropped.
+        """
+        left = set(remaining)
+        keep = tuple(pair for pair in self.before if pair[0] in left and pair[1] in left)
+        return RouteRequest(current, self.goal, remaining, self.order, keep)
 
 
 @dataclass(frozen=True)
@@ -173,7 +189,7 @@ def replan_from(graph: MissionGraph, current: str, request: RouteRequest, visite
     Checkpoints already visited are dropped from the request.
     """
     remaining = tuple(c for c in request.checkpoints if c not in visited and c != current)
-    return plan_route(graph, RouteRequest(current, request.goal, remaining, request.order), algorithm)
+    return plan_route(graph, request.continue_from(current, remaining), algorithm)
 
 
 def verify_route(graph: MissionGraph, path: tuple[str, ...], request: RouteRequest) -> tuple[bool, str]:
@@ -193,19 +209,44 @@ def verify_route(graph: MissionGraph, path: tuple[str, ...], request: RouteReque
         if not graph.is_step_open(a, b):
             return False, f"No open path from {graph.name(a)} to {graph.name(b)}."
 
+    done = completed_checkpoints(path, request)
+    if len(done) < len(request.checkpoints):
+        visited = set(path)
+        waiting = [c for c in request.checkpoints if c not in done]
+        first = waiting[0]
+        if request.order == settings.CHECKPOINT_ORDER_FIXED:
+            return False, f"Checkpoint {graph.name(first)} is missed or out of order."
+        if first not in visited:
+            return False, f"Checkpoint {graph.name(first)} is never visited."
+        unmet = [graph.name(a) for a, b in request.before if b == first and a not in done]
+        return False, f"Checkpoint {graph.name(first)} was reached too early. Visit {', '.join(unmet)} first, then come back."
+    return True, ""
+
+
+def completed_checkpoints(path: tuple[str, ...], request: RouteRequest) -> tuple[str, ...]:
+    """The checkpoints that COUNT for this walk, in mission order.
+
+    FIXED order: the next checkpoint in the list counts when reached, one after another.
+    ANY order: a checkpoint counts when reached AFTER every checkpoint that must come before it
+    (see `before`). One pass over the path, marking early never hurts, so the greedy result is exact.
+    Time O(length + k).
+    """
+    checkpoints = request.checkpoints
     if request.order == settings.CHECKPOINT_ORDER_FIXED:
         wanted = 0
         for location in path:
-            if wanted < len(request.checkpoints) and location == request.checkpoints[wanted]:
+            if wanted < len(checkpoints) and location == checkpoints[wanted]:
                 wanted += 1
-        if wanted < len(request.checkpoints):
-            return False, f"Checkpoint {graph.name(request.checkpoints[wanted])} is missed or out of order."
-    else:
-        visited = set(path)
-        for checkpoint in request.checkpoints:
-            if checkpoint not in visited:
-                return False, f"Checkpoint {graph.name(checkpoint)} is never visited."
-    return True, ""
+        return checkpoints[:wanted]
+    needs: dict[str, set[str]] = {c: set() for c in checkpoints}
+    for first, second in request.before:
+        if second in needs:
+            needs[second].add(first)
+    done: set[str] = set()
+    for location in path:
+        if location in needs and location not in done and needs[location] <= done:
+            done.add(location)
+    return tuple(c for c in checkpoints if c in done)
 
 
 # --- Internals ----------------------------------------------------------------------------------
@@ -220,6 +261,22 @@ def _validate_request(graph: MissionGraph, request: RouteRequest) -> None:
         raise RoutePlanError("A checkpoint is listed twice.")
     if len(request.checkpoints) > settings.MISSION_MAX_CHECKPOINTS:
         raise RoutePlanError(f"At most {settings.MISSION_MAX_CHECKPOINTS} checkpoints are supported.")
+    _validate_rules(request)
+
+
+def _validate_rules(request: RouteRequest) -> None:
+    """Order rules must name checkpoints of the request, not point at themselves, and have no loop."""
+    waiting = {c: set() for c in request.checkpoints}  # type: dict[str, set[str]]
+    for first, second in request.before:
+        if first not in waiting or second not in waiting or first == second:
+            raise RoutePlanError(f"Order rule ({first!r}, {second!r}) must name two different checkpoints.")
+        waiting[second].add(first)
+    cleared: set[str] = set()
+    while len(cleared) < len(waiting):  # peel off checkpoints whose predecessors are all cleared
+        ready = [c for c, needs in waiting.items() if c not in cleared and needs <= cleared]
+        if not ready:
+            raise RoutePlanError("The order rules contain a loop.")
+        cleared.update(ready)
 
 
 def _search(graph: MissionGraph, algorithm: RouteAlgorithm, origin: str, destination: str) -> PathResult[str]:
@@ -267,6 +324,9 @@ def _best_checkpoint_order(graph: MissionGraph, request: RouteRequest,
     best_cost = math.inf
     best_order: list[str] | None = None
     chosen: list[str] = []
+    needs: dict[str, set[str]] = {c: set() for c in checkpoints}
+    for first, second in request.before:
+        needs[second].add(first)
 
     def extend(current: str, remaining: list[str], cost_so_far: float) -> None:
         nonlocal best_cost, best_order
@@ -278,6 +338,8 @@ def _best_checkpoint_order(graph: MissionGraph, request: RouteRequest,
                 best_cost, best_order = total, list(chosen)
             return
         for index, checkpoint in enumerate(remaining):
+            if not needs[checkpoint] <= set(chosen):
+                continue  # a room it depends on has not been done yet
             step = cost(current, checkpoint)
             if step == math.inf:
                 continue

@@ -1,2 +1,5 @@
-# Phase 4A needs no third-party packages: everything uses the Python standard library.
-# The 3D front end (from Phase 4B) installs from requirements-3d.txt.
+# The text game needs nothing but Python 3.11+ (standard library only).
+# Tests:
+pytest>=7
+# Optional: the 3D window (python main.py --graphical). The game runs without it.
+panda3d>=1.10.14

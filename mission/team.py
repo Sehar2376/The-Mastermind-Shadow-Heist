@@ -60,10 +60,10 @@ class CoverageReport:
 class TeamSelection:
     """The player's current choice of specialists."""
 
-    def __init__(self, roster: Roster, team_size: int) -> None:
-        if not settings.TEAM_SIZE_MIN <= team_size <= settings.TEAM_SIZE_MAX:
-            raise ValueError(
-                f"Team size must be {settings.TEAM_SIZE_MIN} to {settings.TEAM_SIZE_MAX}, got {team_size}.")
+    def __init__(self, roster: Roster, team_size: int, min_size: int = settings.TEAM_SIZE_MIN) -> None:
+        # `min_size` lets story levels use a smaller crew (Mission 1 has just two people in all).
+        if not min_size <= team_size <= settings.TEAM_SIZE_MAX:
+            raise ValueError(f"Team size must be {min_size} to {settings.TEAM_SIZE_MAX}, got {team_size}.")
         if team_size > len(roster.specialists):
             raise ValueError(f"The roster has only {len(roster.specialists)} specialists, need {team_size}.")
         self.roster = roster

@@ -1,0 +1,24 @@
+{
+  "id": "training",
+  "title": "Field Training",
+  "difficulty": "Easy",
+  "briefing": "A short practice course. Walk, use a terminal, ask for a hint, solve a puzzle and reach the exit. Nothing here counts for your score or your story.",
+  "team_size": 2,
+  "start": "yard",
+  "goal": "gate",
+  "checkpoints": ["workshop"],
+  "checkpoint_order": "any",
+  "required_skills": {"logic": 1},
+  "locations": [
+    {"id": "yard", "name": "Training Yard", "description": "A calm practice yard with painted lines on the floor.", "x": 0, "y": 0, "z": 0},
+    {"id": "workshop", "name": "Practice Workshop", "description": "A tidy workshop with one terminal.", "x": 8, "y": 0, "z": 0},
+    {"id": "gate", "name": "Practice Gate", "description": "A gate with a green light.", "x": 16, "y": 0, "z": 0}
+  ],
+  "connections": [
+    {"from": "yard", "to": "workshop", "minutes": 1},
+    {"from": "workshop", "to": "gate", "minutes": 1}
+  ],
+  "on_arrive": {
+    "workshop": ["A note is pinned above the terminal: the practice code is one, two, three."]
+  }
+}

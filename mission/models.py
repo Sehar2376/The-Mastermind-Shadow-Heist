@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+import settings
 from ds.hash_map import HashMap
 
 Position = tuple[float, float, float]  # x, y, z in map units (used by A* and the 3D scene)
@@ -52,6 +53,9 @@ class Mission:
     locations: tuple[Location, ...]
     connections: tuple[Connection, ...]
     source: Path | str = "<memory>"
+    difficulty: str = settings.MISSION_DEFAULT_DIFFICULTY  # "Easy", "Medium", "Hard" (or "Normal" if unset)
+    on_arrive: tuple[tuple[str, tuple[str, ...]], ...] = ()  # story lines told the FIRST time a room is entered
+    before: tuple[tuple[str, str], ...] = ()  # order rules (first, second) for an any-order mission, from the puzzle clues
 
     def get_location(self, location_id: str) -> Location:
         """Find a location by id. Raises KeyError if unknown. O(V) (maps are small)."""
@@ -66,3 +70,27 @@ class Mission:
             return self.get_location(location_id).name
         except KeyError:
             return location_id
+
+    def objective_text(self) -> str:
+        """The main objective in one plain sentence, built from the mission data."""
+        goal = self.name_of(self.goal)
+        if not self.checkpoints:
+            return f"Travel from {self.name_of(self.start)} to {goal}."
+        names = [self.name_of(c) for c in self.checkpoints]
+        listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+        if len(names) == 1:
+            how = ""
+        elif self.checkpoint_order == settings.CHECKPOINT_ORDER_FIXED:
+            how = " in that order"
+        elif self.before:
+            how = " (follow the clue rules)"
+        else:
+            how = " in any order"
+        return f"Visit {listed}{how}, then reach {goal}."
+
+    def arrival_lines(self, location_id: str) -> tuple[str, ...]:
+        """The story lines (a found note, a radio call) for entering this room, or () if there are none."""
+        for room, lines in self.on_arrive:
+            if room == location_id:
+                return lines
+        return ()

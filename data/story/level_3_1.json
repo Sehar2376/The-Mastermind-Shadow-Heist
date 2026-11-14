@@ -1,0 +1,139 @@
+{
+  "id": "level_3_1",
+  "title": "The Forgotten Archives",
+  "difficulty": "Hard",
+  "briefing": "The final facility hides the access key to the central vault. Decode the encrypted message, reshelve the books in the three stacks to collect the access words, enter them on the index terminal and find the hidden laboratory entrance.",
+  "team_size": 2,
+  "start": "entry",
+  "goal": "hidden_lab",
+  "checkpoints": [
+    "cipher",
+    "stacks_a",
+    "stacks_b",
+    "stacks_c",
+    "index"
+  ],
+  "checkpoint_order": "any",
+  "required_skills": {
+    "analysis": 8,
+    "observation": 7,
+    "technology": 6
+  },
+  "locations": [
+    {
+      "id": "entry",
+      "name": "Archive Entrance",
+      "description": "A tall door into a hall of forgotten files.",
+      "x": 0,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "cipher",
+      "name": "Cipher Room",
+      "description": "An encrypted message waits to be decoded.",
+      "x": 5,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "stacks_a",
+      "name": "Stacks A",
+      "description": "Towering shelves. An access card is tucked in a folder.",
+      "x": 5,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "stacks_b",
+      "name": "Stacks B",
+      "description": "Dust and silence. A second access card lies here.",
+      "x": 10,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "stacks_c",
+      "name": "Stacks C",
+      "description": "The last aisle holds the third access card.",
+      "x": 15,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "index",
+      "name": "Index Terminal",
+      "description": "A computer waiting for a sequence.",
+      "x": 10,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "hidden_lab",
+      "name": "Hidden Lab Entrance",
+      "description": "A door that should not exist.",
+      "x": 15,
+      "y": 5,
+      "z": 0
+    }
+  ],
+  "connections": [
+    {
+      "from": "entry",
+      "to": "cipher",
+      "minutes": 3
+    },
+    {
+      "from": "cipher",
+      "to": "stacks_a",
+      "minutes": 3
+    },
+    {
+      "from": "stacks_a",
+      "to": "stacks_b",
+      "minutes": 3
+    },
+    {
+      "from": "stacks_b",
+      "to": "stacks_c",
+      "minutes": 3
+    },
+    {
+      "from": "cipher",
+      "to": "index",
+      "minutes": 3
+    },
+    {
+      "from": "stacks_b",
+      "to": "index",
+      "minutes": 3
+    },
+    {
+      "from": "index",
+      "to": "hidden_lab",
+      "minutes": 3
+    },
+    {
+      "from": "stacks_c",
+      "to": "hidden_lab",
+      "minutes": 3
+    }
+  ],
+  "on_arrive": {
+    "entry": [
+      "Level 7 is a cathedral of paper. Shelves rise into the dark. The air smells of dust and old glue. A plaque at the entrance says the shelf code is a Caesar cipher, shift 3."
+    ],
+    "cipher": [
+      "Daniel recognizes the shift at once. Daniel: \"Three. Always three. She encoded everything in threes. Her husband's habit.\""
+    ],
+    "stacks_a": [
+      "Handwritten notes cover the shelves, each with the same tiny signature: R. She did not file by date or subject. She filed in order of what hurts."
+    ],
+    "stacks_b": [
+      "The dangerous aisle. Infected move toward the sound of every falling book. Daniel knows the layout from three days of hiding and guides them in whispers. One shelf collapses. An infected librarian passes within an arm's length."
+    ],
+    "stacks_c": [
+      "At the end of the stack a folded paper crane sits on a shelf, left by someone with steady hands."
+    ]
+  }
+}

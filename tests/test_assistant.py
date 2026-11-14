@@ -75,13 +75,62 @@ def test_fixed_order_advice_respects_the_order() -> None:
     assert path[0] == "ballroom" and path[-1] == "rooftop"
 
 
-def test_when_the_route_is_already_complete_the_hint_says_so_and_is_still_counted() -> None:
+def test_when_the_route_is_already_complete_the_hint_says_so_and_is_free() -> None:
+    """Bug fix: the assistant used to say "already complete" and still charge 5 points."""
     route, assistant, log = setup()
-    for room in ("corridor", "lab", "vault"):
+    for room in ("corridor", "lab", "archive", "vault"):
         route.step_to(room)
     hint = assistant.ask_next_room(route)
-    assert "already complete" in hint.text and hint.next_location is None and hint.plan is None
-    assert log.count == 1 and log.total_cost == settings.SCORE_PER_NEXT_ROOM_HINT   # a useless question still costs
+    assert "already complete" in hint.text and "No points were charged" in hint.text
+    assert hint.next_location is None and hint.plan is None
+    assert hint.charged is False and hint.cost == 0 and hint.number == 0
+    assert log.count == 0 and log.total_cost == 0 and log.hints == ()          # nothing counted, nothing charged
+
+
+def test_the_whole_route_request_is_also_free_when_the_route_is_complete() -> None:
+    route, assistant, log = setup()
+    for room in ("corridor", "lab", "archive", "vault"):
+        route.step_to(room)
+    hint = assistant.ask_remaining_route(route)
+    assert hint.charged is False and log.count == 0 and log.total_cost == 0
+
+
+def test_a_free_answer_does_not_change_what_earlier_hints_cost() -> None:
+    route, assistant, log = setup()
+    assistant.ask_next_room(route)                         # a real hint at the start: counted and charged
+    for room in ("corridor", "lab", "archive", "vault"):
+        route.step_to(room)
+    for _ in range(3):
+        assistant.ask_next_room(route)                     # three free answers
+    assert log.count == 1 and log.total_cost == settings.SCORE_PER_NEXT_ROOM_HINT
+    assert log.hints[0].charged and log.hints[0].number == 1
+
+
+def test_the_free_answer_does_not_run_a_search() -> None:
+    """Nothing is worked out for a free answer, so it cannot leak advice either."""
+    route, assistant, _ = setup()
+    for room in ("corridor", "lab", "archive", "vault"):
+        route.step_to(room)
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("a search ran")
+
+    import ai.assistant as module
+    original = module.plan_route
+    module.plan_route = forbidden
+    try:
+        assert assistant.ask_next_room(route).charged is False
+    finally:
+        module.plan_route = original
+
+
+def test_the_log_counts_hints_by_kind() -> None:
+    route, assistant, log = setup()
+    assistant.ask_next_room(route)
+    assistant.ask_next_room(route)
+    assistant.ask_remaining_route(route)
+    assert log.count_of(HintKind.NEXT_ROOM) == 2 and log.count_of(HintKind.REMAINING_ROUTE) == 1
+    assert log.total_cost == 2 * settings.SCORE_PER_NEXT_ROOM_HINT + settings.SCORE_PER_ROUTE_HINT
 
 
 def test_a_dead_end_is_explained_and_still_counted() -> None:

@@ -8,7 +8,7 @@ import pytest
 import settings
 from core.errors import MissionDataError
 from mission.loader import load_mission, load_roster, parse_mission, parse_roster
-from tests.mission_helpers import base_data, bundled_mission_paths
+from tests.mission_helpers import base_data, base_mission, bundled_mission_paths
 
 
 @pytest.mark.parametrize("path", bundled_mission_paths(), ids=lambda p: p.name)
@@ -185,3 +185,32 @@ def test_bad_rosters_are_rejected(label, change, message) -> None:
 def test_roster_root_must_be_an_object() -> None:
     with pytest.raises(MissionDataError):
         parse_roster([], "characters.json")
+
+
+# --- difficulty and the plain-language objective (added with the UX pass) -----------------------------
+def test_the_bundled_missions_have_a_difficulty() -> None:
+    levels = {path.name: load_mission(path).difficulty for path in bundled_mission_paths()}
+    assert levels == {"mission1.json": "Easy", "mission2.json": "Medium", "mission3.json": "Hard"}
+
+
+def test_a_mission_without_difficulty_still_loads() -> None:
+    assert base_mission().difficulty == settings.MISSION_DEFAULT_DIFFICULTY
+
+
+@pytest.mark.parametrize("typed, expected", [("easy", "Easy"), ("HARD", "Hard"), ("Medium", "Medium")])
+def test_difficulty_is_case_insensitive(typed, expected) -> None:
+    assert base_mission(difficulty=typed).difficulty == expected
+
+
+@pytest.mark.parametrize("bad", ["", "impossible", 3, ["Easy"]])
+def test_a_bad_difficulty_is_explained(bad) -> None:
+    with pytest.raises(MissionDataError, match="mission.difficulty"):
+        base_mission(difficulty=bad)
+
+
+def test_objective_sentences_read_naturally() -> None:
+    sentences = {path.name: load_mission(path).objective_text() for path in bundled_mission_paths()}
+    assert sentences["mission1.json"] == "Visit Prototype Lab, then reach The Vault."
+    assert sentences["mission2.json"] == "Visit Control Room and Ballroom in that order, then reach Rooftop."
+    assert "in any order, then reach Command Centre." in sentences["mission3.json"]
+    assert base_mission().objective_text() == "Travel from A to E."

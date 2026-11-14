@@ -113,3 +113,70 @@ def test_a_random_walk_is_complete_exactly_when_the_rules_say_so(number) -> None
         assert route.is_complete == rules_say_done
         completed += route.is_complete
     assert completed > 0                                   # the walk really did finish routes now and then
+
+
+# --- The goal locks a finished route (bug fix: the team used to wander on past the goal) -------------
+BEST = {1: ("corridor", "lab", "archive", "vault")}
+
+
+def test_a_complete_route_accepts_no_more_steps() -> None:
+    route = route_for(1)
+    walk(route, *BEST[1])
+    assert route.is_complete and route.current == "vault"
+    before = (route.path, route.total_minutes)
+    for room in ("archive", "tower", "lab", "vault"):
+        assert route.step_to(room) is StepResult.ROUTE_COMPLETE
+    assert (route.path, route.total_minutes) == before          # nothing was added, no minutes were wasted
+    assert route.options() == []                                # nowhere to go: submit instead
+
+
+def test_undo_unlocks_a_complete_route_so_the_player_can_still_change_it() -> None:
+    route = route_for(1)
+    walk(route, *BEST[1])
+    assert route.undo() and not route.is_complete
+    assert [room for room, _ in route.options()] == ["lab", "library", "vault"]
+    walk(route, "library")                                      # a different way: the route is not complete yet
+    assert not route.is_complete
+
+
+def test_passing_through_the_goal_too_early_is_allowed_and_does_not_lock() -> None:
+    route = route_for(1)
+    walk(route, "gallery", "tower", "vault")                    # the goal, but the lab was never visited
+    assert route.current == "vault" and not route.is_complete
+    assert route.remaining_checkpoints() == ("lab",)
+    walk(route, "lab")                                          # still walking: that is the point of the rule
+    assert route.current == "lab"
+    walk(route, "vault")                                        # now the lab counts and the vault completes it
+    assert route.is_complete and route.step_to("lab") is StepResult.ROUTE_COMPLETE
+
+
+@pytest.mark.parametrize("number", [1, 2, 3])
+def test_random_walks_never_continue_after_the_route_is_complete(number) -> None:
+    rng = random.Random(number)
+    completed = 0
+    for _ in range(60):
+        route = route_for(number)
+        for _ in range(settings.PLAYER_ROUTE_MAX_STEPS - 5):
+            options = route.options()
+            if not options:
+                break
+            was_complete = route.is_complete
+            result = route.step_to(rng.choice(options)[0])
+            assert result is StepResult.MOVED and not was_complete
+        if route.is_complete:
+            completed += 1
+            snapshot = route.path
+            assert all(route.step_to(room) is StepResult.ROUTE_COMPLETE for room in route.graph.locations())
+            assert route.path == snapshot
+    assert completed > 5                                        # the walks really did reach complete routes
+
+
+def test_visited_checkpoints_follow_the_rules_for_both_orders() -> None:
+    free = route_for(3)                                         # any order
+    walk(free, "tunnel", "cold_storage", "office", "records")
+    assert free.visited_checkpoints() == ("records",)
+    fixed = route_for(2)                                        # control room THEN ballroom
+    walk(fixed, "loading_bay", "kitchen", "ballroom")
+    assert fixed.visited_checkpoints() == ()                    # the ballroom came too early: it does not count
+    walk(fixed, "control_room")
+    assert fixed.visited_checkpoints() == ("control_room",)

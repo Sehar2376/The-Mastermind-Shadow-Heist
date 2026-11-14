@@ -28,24 +28,34 @@ def screen(manager) -> str:
     return render_state(manager.current)
 
 
+def flat(manager) -> str:
+    """The screen with all runs of spaces and line breaks squeezed to one space (so column widths and
+    line wrapping do not matter to a test)."""
+    return " ".join(screen(manager).split())
+
+
 def test_headquarters_screen() -> None:
     manager, _, _ = make_ui()
     text = screen(manager)
-    assert settings.TITLE.upper() in text and "> 1. New Game" in text and "2. Instructions" in text
+    assert settings.TITLE.upper() in text and "> 1. New Game" in text and "2. How to Play" in text
 
 
 def test_instructions_screen() -> None:
     manager, ui, _ = make_ui()
     ui.handle_command("down"); ui.handle_command("ok")
-    assert "HOW TO PLAY" in screen(manager) and "Choose your team" in screen(manager)
+    text = screen(manager)
+    assert "HOW TO PLAY" in text and "TEAM" in text and "CHECKPOINT" in text and "GOAL" in text
+    assert "Every hint costs points" in text and "submit the route" in text
 
 
 def test_team_screen_shows_choices_skills_and_coverage() -> None:
     manager, ui, _ = make_ui()
     ui.handle_command("ok")
     text = screen(manager)
-    assert "[ ] Alex" in text and "technology 9" in text and "Always on the team: The Professor" in text
-    assert "[MISSING] technology" in text and "2 left to choose" in text
+    assert "STEP 1 OF 4 - CHOOSE YOUR TEAM" in text and "Difficulty: Easy" in text
+    assert "1. [ ] Alex" in text and "technology 9" in text and "The Professor: logic 8" in text
+    assert "[MISSING] technology" in text and "2 left to pick" in text
+    assert "analysis" not in text and "observation" not in text          # only the skills this mission needs
     ui.handle_command("select")
     assert "[x] Alex" in screen(manager) and "[OK     ] technology" in screen(manager)
 
@@ -60,33 +70,37 @@ def test_briefing_screen() -> None:
     for command in ("ok", "select", "down", "select", "ok"):
         ui.handle_command(command)
     briefing = screen(manager)
-    assert "MISSION BRIEFING" in briefing and "Prototype Lab" in briefing and "in any order" in briefing
-    assert "Your team: The Professor, Alex, Sarah" in briefing
+    assert "STEP 2 OF 4 - MISSION BRIEFING" in briefing and "The Clockwork Archive  |  Difficulty: Easy" in briefing
+    squeezed = " ".join(briefing.split())
+    assert "OBJECTIVE Visit Prototype Lab, then reach The Vault." in squeezed
+    assert "START Atrium CHECKPOINT Prototype Lab GOAL The Vault" in squeezed
+    assert "YOUR TEAM (skills this mission needs) The Professor logic 8 | technology 4" in squeezed
+    assert "Alex logic 6 | technology 9" in squeezed and "Sarah logic 9 | technology 4" in squeezed
 
 
-def test_planning_screen_shows_the_map_but_no_advice_until_asked() -> None:
+def test_planning_screen_shows_the_objectives_and_the_options_but_no_advice_until_asked() -> None:
     manager, ui, _ = make_ui()
     to_planning(ui)
-    planning = screen(manager)
-    assert "ROUTE PLANNING" in planning and "[START]" in planning and "[GOAL]" in planning
-    assert "[CHECKPOINT]" in planning and "Your route: Atrium" in planning
-    assert "Still to visit (any order): Prototype Lab" in planning
-    assert "You are in: Atrium. Where next?" in planning and "> 1. Grand Gallery (2 min)" in planning
-    assert "Hints used: 0" in planning
-    assert "Assistant" not in planning and "Suggested" not in planning     # nothing is suggested by itself
-    assert "Total:" not in planning and "Algorithm" not in planning
+    planning = flat(manager)
+    assert "STEP 3 OF 4 - PLAN YOUR ROUTE" in planning and "Visit Prototype Lab, then reach The Vault." in planning
+    assert "[x] START Atrium you began here" in planning and "[ ] CHECKPOINT Prototype Lab still to visit" in planning
+    assert "[ ] GOAL The Vault after the checkpoints" in planning
+    assert "Atrium [START]" in planning and "YOU ARE IN: Atrium." in planning
+    assert "> 1. Grand Gallery 2 min 2. Service Corridor 2 min" in planning
+    assert "Hints used" not in planning and "ASSISTANT" not in planning     # nothing about the assistant until it is used
+    assert "Assistant (" not in planning and "Try " not in planning        # nothing is suggested by itself
+    assert "Algorithm" not in planning and "FINAL SCORE" not in planning
 
 
 def test_the_player_walks_with_ok_and_the_screen_follows() -> None:
     manager, ui, _ = make_ui()
     to_planning(ui)
     ui.handle_command("down"); ui.handle_command("ok")                     # Service Corridor
-    planning = screen(manager)
-    assert "Your route: Atrium -> Service Corridor" in planning and "So far: 1 steps, 2 minutes." in planning
+    planning = flat(manager)
+    assert "Atrium [START] -> Service Corridor" in planning and "(1 step, 2 min)" in planning
     ui.handle_command("undo")
-    after_undo = screen(manager)
-    assert "Your route: Atrium" in after_undo and "Your route: Atrium -> Service Corridor" not in after_undo
-    assert "So far: 0 steps, 0 minutes." in after_undo
+    after_undo = flat(manager)
+    assert "YOUR ROUTE SO FAR (0 steps, 0 min) Atrium [START] YOU ARE IN: Atrium." in after_undo
 
 
 def test_a_hint_appears_only_after_it_is_asked_and_is_counted_on_screen() -> None:
@@ -94,10 +108,11 @@ def test_a_hint_appears_only_after_it_is_asked_and_is_counted_on_screen() -> Non
     to_planning(ui)
     ui.handle_command("hint")
     planning = screen(manager)
-    assert "Assistant (hint 1): Try Service Corridor next" in planning and "Hints used: 1" in planning
+    assert "Assistant (hint 1, -5 points): Try Service Corridor next" in planning
+    assert "Hints used: 1 (-5 points so far)" in planning
     ui.handle_command("route")
-    assert "Assistant (hint 2): Best route from here: Atrium -> Service Corridor" in screen(manager)
-    assert "Hints used: 2 (cost so far: 30 points" in screen(manager)
+    assert "Assistant (hint 2, -25 points): Best route from here: Atrium -> Service Corridor" in flat(manager)
+    assert "Hints used: 2 (-30 points so far)" in screen(manager)
     ui.handle_command("down"); ui.handle_command("ok")                     # moving clears the old hint text...
     assert "Assistant (hint" not in screen(manager) and "Hints used: 2" in screen(manager)   # ...not the count
 
@@ -106,7 +121,7 @@ def test_finishing_too_early_is_refused_with_a_reason() -> None:
     manager, ui, _ = make_ui()
     to_planning(ui)
     ui.handle_command("finish")
-    assert "ROUTE PLANNING" in screen(manager) and "must end at The Vault" in screen(manager)
+    assert "PLAN YOUR ROUTE" in screen(manager) and "!! The route must end at The Vault" in screen(manager)
 
 
 def test_review_screen_compares_the_players_route_with_the_best_and_shows_the_score() -> None:
@@ -114,24 +129,28 @@ def test_review_screen_compares_the_players_route_with_the_best_and_shows_the_sc
     to_planning(ui)
     for command in ("down", "ok",            # Service Corridor
                     "down", "ok",            # Prototype Lab
-                    "down", "down", "ok",    # The Vault (the slow 10-minute door)
-                    "finish"):
+                    "down", "down", "ok"):   # The Vault (the slow 10-minute door)
         ui.handle_command(command)
-    review = screen(manager)
-    assert "ROUTE REVIEW" in review and "YOUR route:" in review and "Total: 3 steps, 14 minutes." in review
-    assert "The assistant's route by A* (least time):" in review and "Total: 4 hops, 9 minutes." in review
-    assert "Your route takes 5 minutes longer than the best route." in review
-    assert "Hints used: 0" in review and "Score: 80 / 100 (Professional)" in review
-    assert "time penalty -20, hint penalty -0" in review and "Algorithm" not in review
+    assert "ROUTE IS COMPLETE" in screen(manager)
+    ui.handle_command("finish")
+    review = flat(manager)
+    assert "STEP 4 OF 4 - ROUTE REVIEW" in review and "YOUR ROUTE (3 steps, 14 min)" in review
+    assert "BEST ROUTE BY A* (least time)" in review and "4 steps, 9 min" in review
+    # the score is shown as plain arithmetic: start - time penalty - hint penalty = final
+    assert "Start 100 Time penalty -20 5 min slower than the best route x 4 points" in review
+    assert "Hint penalty 0 no hints used" in review
+    assert "FINAL SCORE 80 / 100 Professional" in review and "Algorithm" not in review
+    assert "COMPARISON" not in review
     ui.handle_command("compare")
-    table = screen(manager)
-    assert "locations examined" in table and "Your route" in table and "Dijkstra" in table and "BFS" in table
+    table = flat(manager)
+    assert "Rooms checked" in table and "Your route" in table and "Dijkstra" in table and "BFS" in table
+    assert "WHAT THIS MEANS" in table and "fewest rooms is not always fastest" in table
     ui.handle_command("algo")
-    assert "route by BFS (fewest hops)" in screen(manager)
+    assert "BEST ROUTE BY BFS (fewest hops)" in screen(manager)
     ui.handle_command("back")
-    assert "cannot be changed" in screen(manager) and "ROUTE REVIEW" in screen(manager)
+    assert "!! Your route is submitted and cannot be changed." in screen(manager) and "ROUTE REVIEW" in screen(manager)
     ui.handle_command("ok")
-    assert "PLAN CONFIRMED" in screen(manager) and "Score: 80 / 100 (Professional)" in screen(manager)
+    assert "ROUTE CONFIRMED" in screen(manager) and "FINAL SCORE 80 / 100 Professional" in flat(manager)
 
 
 def test_missing_skill_warning_on_the_briefing() -> None:
@@ -148,9 +167,9 @@ def test_commands_map_to_actions_and_unknown_commands_are_explained() -> None:
     ui.handle_command("up")
     assert manager.current.selected_index == 0
     ui.handle_command("dance")
-    assert "Unknown command 'dance'" in output[-1]
+    assert "I do not know the command 'dance'" in ui.last_message and "Type help" in ui.last_message
     ui.handle_command("help")
-    assert "select" in output[-1] and "quit" in output[-1]
+    assert "Choose that option" in ui.last_message and "quit" in ui.last_message
     ui.handle_command("")                           # Enter alone = ok
     assert manager.current.state_id.name == "TEAM_SELECTION"
 
@@ -174,11 +193,11 @@ def test_the_demo_plays_every_mission_to_the_end_and_exits(number, minutes) -> N
     ui.run_demo()
     text = "\n".join(output)
     assert manager.should_quit
-    for expected in ("AUTOMATIC DEMO", "CHOOSE YOUR TEAM", "MISSION BRIEFING", "ROUTE PLANNING", "ROUTE REVIEW",
-                     "PLAN CONFIRMED", "locations examined", "> ok", f"{minutes} minutes.",
-                     "Your route is as fast as the best route.", "Hints used: 0",
-                     "Score: 100 / 100 (Mastermind)"):
-        assert expected in text, expected
+    for expected in ("AUTOMATIC DEMO", "CHOOSE YOUR TEAM", "MISSION BRIEFING", "PLAN YOUR ROUTE", "ROUTE REVIEW",
+                     "ROUTE CONFIRMED", "Rooms checked", "> ok", f"{minutes} min", "ROUTE IS COMPLETE",
+                     "your route is as fast as the best route", "no hints used",
+                     "FINAL SCORE 100 / 100 Mastermind"):
+        assert expected in " ".join(text.split()), expected
     assert "Assistant (hint" not in text                       # the demo asks for no hints at all
 
 
@@ -186,8 +205,9 @@ def test_the_demo_picks_a_team_that_covers_the_mission() -> None:
     manager, ui, output = make_ui(paths=DataPaths(mission=settings.MISSIONS_DIR / "mission2.json"))
     ui.run_demo()
     text = "\n".join(output)
-    assert "Your team: The Professor, Alex, Sarah, Nina" in text      # Nina is the only one with observation 7+
-    briefing = text.split("MISSION BRIEFING")[1].split("ROUTE PLANNING")[0]
+    briefing = text.split("STEP 2 OF 4")[1].split("STEP 3 OF 4")[0]
+    for name in ("The Professor", "Alex", "Sarah", "Nina"):           # Nina is the only one with observation 7+
+        assert name in briefing
     assert "MISSING" not in briefing
 
 
@@ -212,7 +232,7 @@ def test_text_ui_reads_real_piped_input(monkeypatch, capsys) -> None:
     manager = new_state_manager()
     TextUI(manager).run()
     out = capsys.readouterr().out
-    assert settings.TITLE.upper() in out and "> 2. Instructions" in out and manager.should_quit
+    assert settings.TITLE.upper() in out and "> 2. How to Play" in out and manager.should_quit
 
 
 def test_text_ui_ends_cleanly_when_piped_input_runs_out(monkeypatch, capsys) -> None:
@@ -224,13 +244,13 @@ def test_text_ui_ends_cleanly_when_piped_input_runs_out(monkeypatch, capsys) -> 
 
 # --- main.py ------------------------------------------------------------------------------------------
 def test_main_demo_runs_to_the_end(capsys) -> None:
-    assert main.main(["--demo", "--no-log"]) == 0
+    assert main.main(["--demo", "--no-log", "--classic"]) == 0
     out = capsys.readouterr().out
-    assert "PLAN CONFIRMED" in out and "Leg 1:" in out
+    assert "ROUTE CONFIRMED" in out and "Leg 1:" in out
 
 
 def test_main_with_a_broken_mission_explains_in_the_menu(capsys) -> None:
-    assert main.main(["--demo", "--no-log", "--mission", "does_not_exist.json"]) == 0
+    assert main.main(["--demo", "--no-log", "--classic", "--mission", "does_not_exist.json"]) == 0
     assert settings.TEXT_LOAD_FAILED in capsys.readouterr().out
 
 
