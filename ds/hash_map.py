@@ -24,7 +24,7 @@ Complexity (n = entries, b = buckets; load factor n / b stays at or below 0.75):
     keys, values, items, clear   Time O(n + b).
     Space                        O(n + b).
 
-Used in Mastermind: The Shadow Heist for character skills, mission requirements, inventory
+Used in Mastermind: Shadow Heist for character skills, mission requirements, inventory
 and clues, and as the adjacency table inside ds.Graph.
 """
 
