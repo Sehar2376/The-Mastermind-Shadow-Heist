@@ -30,7 +30,7 @@ _KEY_VECTORS = {"w": (0.0, -1.0), "s": (0.0, 1.0), "a": (-1.0, 0.0), "d": (1.0, 
 
 
 def _configure(headless: bool, size: tuple[int, int]) -> None:
-    loadPrcFileData("", f"win-size {size[0]} {size[1]}\nwindow-title Mastermind: The Shadow Heist\naudio-library-name null")
+    loadPrcFileData("", f"win-size {size[0]} {size[1]}\nwindow-title Mastermind: Shadow Heist\naudio-library-name null")
     if headless:
         loadPrcFileData("", "window-type offscreen\nload-display p3tinydisplay")
 

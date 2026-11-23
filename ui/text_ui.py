@@ -529,7 +529,8 @@ def _cutscene_screen(state: CutsceneState) -> list[str]:
 def _welcome_screen(state: WelcomeState) -> list[str]:
     width = settings.TEXT_UI_WIDTH
     tagline = textwrap.wrap(state.tagline, width - 10) or [""]
-    lines = [_rule(), "", state.title.upper().center(width).rstrip(), *(t.center(width).rstrip() for t in tagline),
+    subtitle = [state.subtitle.center(width).rstrip()] if getattr(state, "subtitle", "") else []
+    lines = [_rule(), "", state.title.upper().center(width).rstrip(), *subtitle, *(t.center(width).rstrip() for t in tagline),
              "", _rule(), ""]
     lines += [f"   {line}" for line in state.lines]
     lines += ["", f"   {state.prompt}"]
@@ -948,15 +949,21 @@ def _puzzle_panel(view: PuzzleView, asked: list[tuple[int, str]] | None = None) 
     if view.diagram:
         lines += ["", *_indent([theme.paint("title", "THE PANEL")]), *_indent(list(view.diagram))]
     lines.append(panels.footer(role))
-    lines += ["", panels.header("document", "CLUES FOR THIS PUZZLE")]
-    if view.relevant_clues:
+    lines += ["", panels.header("document", "CLUES FOR THIS PUZZLE" if view.clues_shown else "CLUE FILE")]
+    if view.clues_shown:
         for clue in view.relevant_clues:
             lines += _indent(panels.wrap(f"- {clue}", W - 4, "", "  "))
+    elif view.clue_count:
+        word = "clue" if view.clue_count == 1 else "clues"
+        lines += _indent(panels.wrap(f"You have found {view.clue_count} {word}. Type clues to read them, "
+                                     "then work out which ones matter here.", W - 4))
+    else:
+        lines.append("  You have not found any clues yet.")
     if view.locked_by_clues:
         word = "clue" if view.missing_clues == 1 else "clues"
         lines += _indent(panels.wrap(f"You have not found {view.missing_clues} {word} this puzzle needs. "
                                                       "Explore other rooms, then come back.", W - 4))
-    elif not view.relevant_clues:
+    elif view.clues_shown and not view.relevant_clues:
         lines.append("  This puzzle needs no clue. Look at the panel.")
     lines.append(panels.footer("document"))
     if asked:  # only hints the player explicitly asked for
