@@ -181,11 +181,12 @@ def test_the_note_puts_the_incinerator_where_the_finale_does() -> None:
 
 
 # ----- 6. the documents -------------------------------------------------------------------------------------------------------------------------
-def test_the_graphical_requirement_is_recorded_and_not_claimed_as_built() -> None:
+def test_the_graphical_requirement_is_recorded_and_does_not_overclaim_the_3d_mode() -> None:
     text = (ROOT / "docs" / "graphical_interaction_requirements.md").read_text(encoding="utf-8")
     for need in ("Inspect photographs", "Interact with objects", "Open a dedicated puzzle interface"):
         assert need in text
-    assert "No graphical, 3D or Panda3D gameplay is implemented" in text
+    assert "BASIC Panda3D field mode" in text and "OFFSCREEN" in text and "a visible window was not verified" in text
+    assert "These are still NOT built: inspecting photographs" in text
 
 
 def test_the_continuity_audit_lists_its_fixes_and_open_questions() -> None:
@@ -292,3 +293,36 @@ def test_every_level_can_still_be_finished_in_normal_play(code: str) -> None:
         ui.handle_command(player.next_command(manager.current))
     assert isinstance(manager.current, RouteReviewState)
     assert board.all_solved and board.goal_open and planning.route.check() == (True, "")
+
+
+# ----- the merged field mode follows the same normal-play rule ----------------------------------------------------------------------
+def field_clue_lines(assist: bool) -> list[str]:
+    """Start field mode on level 1.1: entering the start room finds the notice board clue."""
+    from core.extra_states import begin_field_level
+    from core.field_states import FieldState
+    from core.states import DataPaths
+    from core.story_states import CutsceneState
+    from persistence.campaign_save import CampaignSave
+    from ui.text_ui import TextUI
+    paths = DataPaths(settings.DEFAULT_MISSION_PATH, settings.CHARACTERS_FILE)
+    manager = new_state_manager(profile=PlayerProfile(), campaign=load_campaign(), puzzles_required=True,
+                                campaign_save=CampaignSave(), puzzle_assist=assist)
+    ui = TextUI(manager, input_fn=lambda prompt: "", output_fn=lambda text: None)
+    begin_field_level(manager, paths, "emma", "1.1")
+    manager.apply_pending()
+    while isinstance(manager.current, CutsceneState):
+        ui.handle_command("")
+    state = manager.current
+    assert isinstance(state, FieldState)
+    return list(state.clue_lines)
+
+
+def test_field_mode_announces_a_clue_by_title_in_normal_play() -> None:
+    lines = field_clue_lines(assist=False)
+    assert len(lines) == 1 and lines[0] == "#1 Notice board at the gate. Type clues to read it."
+    assert "4, 7 and 2" not in lines[0]
+
+
+def test_field_mode_shows_the_clue_text_in_assist_mode() -> None:
+    lines = field_clue_lines(assist=True)
+    assert len(lines) == 1 and "Notice board at the gate" in lines[0] and "4, 7 and 2" in lines[0]

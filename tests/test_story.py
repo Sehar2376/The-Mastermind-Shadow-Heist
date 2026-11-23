@@ -1,5 +1,5 @@
 """Tests for the story mode: the campaign file, the session, the cutscene screens and a full playthrough
-of Mastermind: The Shadow Heist (3 missions, 9 levels, the Professor's betrayal)."""
+of Mastermind: Shadow Heist (3 missions, 9 levels, the Professor's betrayal)."""
 
 import copy
 import json
@@ -69,7 +69,7 @@ def play_level(manager, ui) -> None:
 
 # --- The campaign file ---------------------------------------------------------------------------------
 def test_the_campaign_has_three_missions_of_three_levels(campaign) -> None:
-    assert campaign.title == "Mastermind: The Shadow Heist"
+    assert campaign.title == "Mastermind: Shadow Heist"
     assert [m.title for m in campaign.missions] == ["The Forgotten Facility", "The Hidden Identity", "The Truth Behind Erebos"]
     assert [level.code for m in campaign.missions for level in m.levels] == LEVELS
     assert campaign.level_count == 9 and campaign.leads == ("emma", "ryan")
@@ -116,12 +116,12 @@ def test_the_story_levels_show_off_the_route_rules(campaign) -> None:
     assert graph.is_step_open("chute", "cells") and not graph.is_step_open("cells", "chute")
 
 
-def test_the_professor_is_kind_in_mission_one_and_evasive_in_mission_two(campaign) -> None:
+def test_the_professor_is_warm_and_practical_and_never_slips_before_the_reveal(campaign) -> None:
     def radio(code):
         level = next(l for m in campaign.missions for l in m.levels if l.code == code)
         return " ".join(line for _, lines in load_mission(level.path).on_arrive for line in lines)
-    assert "I don't want to lose either of you" in radio("1.3") and "Your lives are more important" in radio("1.1")
-    assert "Yellow to the fourth terminal" in radio("1.2") and "oddly specific" in radio("1.2")      # a small, believable slip
+    assert "Your lives are worth more" in radio("1.1") and "Read me the first page" in radio("1.3")
+    assert "Yellow to the fourth terminal" in radio("1.2") and "oddly specific" not in radio("1.2")   # no author's wink
     assert "He baited it" not in radio("2.3")                                              # told only when the recordings are played
     for code in LEVELS:                                                                    # the name Voss never appears in a level's radio or notes
         assert "Voss" not in radio(code), code
@@ -236,10 +236,9 @@ def test_finishing_a_mission_shows_its_outro_result_and_the_next_mission(campaig
     session.finish_level(80, "Professional", 12, 1)
     step = session.finish_level(70, "Professional", 12, 2)
     assert [s.title for s in step.scenes] == ["The Service Lift", "The Message", "Back at the Lift", "The Wall",
-                                              "Before the Gate", "The Lay-by", "The Lift Doors", "MISSION 01 COMPLETED",
-                                              "MISSION 02 - THE HIDDEN IDENTITY", "A New Teammate", "Unit 9",
-                                              "Back in the Corridor"]
-    card = " ".join(line.text for line in step.scenes[7].lines)
+                                              "Before the Gate", "The Lay-by", "The Lift Doors", "Going Down", "MISSION 01 COMPLETED",
+                                              "MISSION 02 - THE HIDDEN IDENTITY", "A New Teammate", "The Corridor"]
+    card = " ".join(line.text for line in step.scenes[8].lines)
     assert "Mission result:" in card and "MISSION 02 UNLOCKED: THE HIDDEN IDENTITY" in card
     assert session.level_code == "2.1" and [c.id for c in session.team] == ["ryan", "emma", "sophia"]
     assert not step.finished
@@ -254,7 +253,7 @@ def test_the_last_level_ends_the_story_with_the_betrayal_and_the_ending(campaign
     assert step.finished and session.finished
     assert [s.title for s in step.scenes] == ["The Professor Arrives", "The Release", "Ten Minutes", "Holding the Door",
                                               "The Drawing", "The Wheel", "The Month I Waited", "The Recorder",
-                                              "Is It Raining?", "The Door Gives Way", "The File", "Project Erebos"]
+                                              "The Kindest Voice", "The Door Gives Way", "The File", "Project Erebos"]
     text = " ".join(line.text for s in step.scenes for line in s.lines)
     assert "HUMANITY HAS FALLEN" in text and "Let the new world begin" in text
     assert len(session.results) == 9
@@ -369,7 +368,7 @@ def test_new_game_in_the_story_asks_who_you_play() -> None:
 def test_story_screens_use_the_stories_name_and_words() -> None:
     manager, ui, output = story_game()
     welcome = render_state(manager.current, compact=True)
-    assert "MASTERMIND: THE SHADOW HEIST" in welcome and "Who really wants to save humanity?" in welcome
+    assert "MASTERMIND: SHADOW HEIST" in welcome.upper() and "Who really wants to save humanity?" in welcome
     assert "A deadly disease is spreading" in welcome and "The Mastermind" not in welcome
     ui.handle_command("")
     assert "WELCOME" in render_state(manager.current, compact=True) and "PROFESSOR" not in render_state(manager.current)
@@ -506,7 +505,7 @@ def test_main_runs_the_whole_story_demo_by_default(capsys) -> None:
     assert out.isascii() and max(len(line) for line in out.splitlines()) <= settings.TEXT_UI_WIDTH
     for code in LEVELS:
         assert f"LEVEL {code} - PLAN YOUR ROUTE" in out
-    for expected in ("MASTERMIND: THE SHADOW HEIST", "CHOOSE YOUR CHARACTER", "MISSION 01 COMPLETED", "MISSION 02 COMPLETED",
+    for expected in ("MASTERMIND: SHADOW HEIST", "CHOOSE YOUR CHARACTER", "MISSION 01 COMPLETED", "MISSION 02 COMPLETED",
                      "PROJECT EREBOS", "MISSION SUCCESSFUL", "HUMANITY HAS FALLEN", "THE END."):
         assert expected in out, expected
     assert out.index("MISSION 01 COMPLETED") < out.index("MISSION 02 COMPLETED") < out.index("HUMANITY HAS FALLEN")
@@ -516,4 +515,4 @@ def test_main_classic_still_plays_the_original_mission(capsys) -> None:
     import main
     assert main.main(["--demo", "--no-log", "--classic"]) == 0
     out = capsys.readouterr().out
-    assert "MASTERMIND: THE SHADOW HEIST" in out.upper() and "CHOOSE YOUR TEAM" in out and "CLASSIFIED RECORD" not in out
+    assert "MASTERMIND: SHADOW HEIST" in out.upper() and "CHOOSE YOUR TEAM" in out and "CLASSIFIED RECORD" not in out

@@ -110,7 +110,9 @@ def test_every_level_can_be_started_directly_with_its_own_scene_team_objectives_
     level = manager.campaign.find_level(code)[1]
     expected = [s.scene_id or s.title for s in level.intro_scenes]
     if expected:
-        assert [s.scene_id or s.title for s in seen][-len(expected):] == expected          # the level's own intro played
+        names = [s.scene_id or s.title for s in seen]                                      # one entry per scene, not per page
+        names = [n for i, n in enumerate(names) if i == 0 or n != names[i - 1]]
+        assert names[-len(expected):] == expected                                          # the level's own intro played
 
 
 def test_starting_a_mission_first_level_plays_its_mission_card_and_intro_with_flashbacks():
@@ -121,7 +123,7 @@ def test_starting_a_mission_first_level_plays_its_mission_card_and_intro_with_fl
     while isinstance(manager.current, CutsceneState):
         kinds.append((manager.current.scene.kind, manager.current.scene.scene_id))
         ui.handle_command("")
-    assert ("flashback", "fb_sophia") in kinds and kinds[0][0] == "card"
+    assert ("scene", "m2_arrival") in kinds and kinds[0][0] == "card"           # Sophia arrives; her memory waits for 3.1
     manager, ui = game()
     begin_test_level(manager, PATHS, "emma", "3.1")
     manager.apply_pending()
@@ -129,7 +131,7 @@ def test_starting_a_mission_first_level_plays_its_mission_card_and_intro_with_fl
     while isinstance(manager.current, CutsceneState):
         ids.append(manager.current.scene.scene_id)
         ui.handle_command("")
-    assert "fb_daniel" in ids
+    assert "fb_daniel" in ids and "fb_sophia" not in ids                 # Unit 9 is remembered at the END of 3.1
     assert manager.session.lead.id == "emma" and "daniel" in {c.id for c in manager.current.selection.team}
 
 
@@ -141,7 +143,7 @@ def test_a_mid_mission_level_does_not_replay_the_mission_intro():
     while isinstance(manager.current, CutsceneState):
         ids.append(manager.current.scene.scene_id)
         ui.handle_command("")
-    assert "fb_sophia" not in ids and isinstance(manager.current, MissionBriefingState)
+    assert "m2_arrival" not in ids and "fb_ryan_wall" in ids and isinstance(manager.current, MissionBriefingState)
 
 
 def test_typing_a_level_code_a_number_or_a_mission_starts_it():

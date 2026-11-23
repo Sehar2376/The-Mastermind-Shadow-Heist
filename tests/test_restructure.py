@@ -56,9 +56,10 @@ def at_level(code, lead="emma"):
 def test_flashbacks_appear_in_the_planned_places(campaign):
     order = campaign.play_order()
     where = {s.scene_id: w for w, s in order if s.scene_id}
-    assert [where[f] for f in FLASHBACKS] == ["m1.outro"] * 3 + ["m2.intro", "m3.intro"]
+    assert [where[f] for f in FLASHBACKS] == ["m1.outro"] * 3 + ["3.1.outro", "m3.intro"]
     ids = [s.scene_id for _, s in order if s.scene_id in FLASHBACKS]
-    assert ids == FLASHBACKS                                            # recruitment, then meeting, then Sophia, then Daniel
+    assert ids == ["fb_emma_recruit", "fb_ryan_recruit", "fb_first_meeting", "fb_daniel", "fb_sophia"]
+    assert where["fb_ryan_wall"] == "2.2.intro"                         # Ryan's loss is told by the radio, then remembered
 
 
 def test_nothing_about_the_recruitment_is_told_before_the_first_suspicion(campaign):
@@ -67,7 +68,7 @@ def test_nothing_about_the_recruitment_is_told_before_the_first_suspicion(campai
     for giveaway in ("audio-only", "records of work on memory", "bolt pattern", "old mine survey", "leah mitchell", "care home"):
         assert giveaway not in early
     suspicion = next(s for _, s in campaign.play_order() if s.scene_id == "m1_lift_suspicion")
-    assert "why did we trust him" in text_of(suspicion).lower()      # the trigger the flashbacks answer
+    assert "remind me why we said yes" in text_of(suspicion).lower()      # the trigger the flashbacks answer
 
 
 def test_each_flashback_is_a_separate_scene_with_its_own_dialogue(campaign):
@@ -104,10 +105,12 @@ def test_the_opening_is_limited_and_shows_both_protagonists_in_action(campaign):
 
 def test_sophia_and_daniel_are_asked_about_themselves_before_their_memory(campaign):
     scenes = [s for _, s in campaign.play_order()]
-    for arrival, memory in (("m2_arrival", "fb_sophia"), ("m3_arrival", "fb_daniel")):
+    for arrival, memory in (("l31_late_shift", "fb_sophia"), ("m3_arrival", "fb_daniel")):
         a, m = (next(s for s in scenes if s.scene_id == x) for x in (arrival, memory))
         assert scenes.index(m) == scenes.index(a) + 1 and a.kind == "scene"
-        assert text_of(a).count("?") >= 3                                  # the team asks how, why and what happened
+    assert text_of(next(s for s in scenes if s.scene_id == "m3_arrival")).count("?") >= 3     # how, why and what
+    camp = text_of(next(s for s in scenes if s.scene_id == "l31_late_shift"))
+    assert "I want to." in camp and "You don't have to tell us." in camp       # she chooses to tell, once they are friends
     sophia = text_of(next(s for s in scenes if s.scene_id == "fb_sophia")).lower()
     assert "rescue unit 9" in sophia and "security work" in sophia and "beacon" in sophia and "bring them home" in sophia
     daniel = text_of(next(s for s in scenes if s.scene_id == "fb_daniel")).lower()
@@ -135,7 +138,7 @@ def test_the_professors_identity_is_only_revealed_in_the_final_vault(campaign):
                 assert not re.search(pattern, line.text.lower()), (scene.scene_id, line.text)
     final = " ".join(text_of(sc) for w, sc in order if w == "3.3.outro")
     assert "My name is Alexander Voss" in final and "Let the new world begin." in text_of(campaign.ending)
-    assert "Rourke's recording" in final                                       # Emma points back at the recording
+    assert "Every time you listened" in final and "I never told you his name" in final       # sound, then the slip
 
 
 def test_the_recording_names_voss_but_never_the_professor(campaign):
@@ -315,7 +318,7 @@ def test_inspect_looks_start_opens_and_return_comes_back():
     ui.handle_command("start")
     assert isinstance(manager.current, PuzzleState)
     screen = render_state(manager.current, compact=True)
-    assert "PUZZLE INTERFACE" in screen and "WHAT TO DO" in screen and "CLUES FOR THIS PUZZLE" in screen
+    assert "PUZZLE INTERFACE" in screen and "WHAT TO DO" in screen and "CLUE FILE" in screen  # normal play: clues are read with `clues`
     ui.handle_command("return")
     assert isinstance(manager.current, RoutePlanningState)
 
