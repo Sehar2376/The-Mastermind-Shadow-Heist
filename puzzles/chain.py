@@ -111,6 +111,24 @@ class PuzzleBoard:
     def new_clue_texts(self, clue_ids: tuple[str, ...]) -> tuple[str, ...]:
         return tuple(self._clue_text[clue] for clue in clue_ids)
 
+    def clue_number(self, clue_id: str) -> int:
+        """The number a held clue has in the clue file (the order it was found in)."""
+        return self._held.index(clue_id) + 1
+
+    def clue_title(self, clue_id: str) -> str:
+        """A short name for a clue: the words before the first colon, or else the first few words."""
+        text = self._clue_text[clue_id]
+        head, colon, _ = text.partition(":")
+        if colon and len(head) <= 40:
+            return head.strip()
+        return " ".join(text.split()[:5]).rstrip(".,;")
+
+    def describe_new_clues(self, clue_ids: tuple[str, ...], show_text: bool) -> tuple[str, ...]:
+        """What to tell the player about clues just found: the text (assist mode) or only a numbered title."""
+        if show_text:
+            return self.new_clue_texts(clue_ids)
+        return tuple(f"#{self.clue_number(clue)} {self.clue_title(clue)}. Type clues to read it." for clue in clue_ids)
+
     @property
     def goal_open(self) -> bool:
         return all(clue in self._held for clue in self.goal_needs)

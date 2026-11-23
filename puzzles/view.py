@@ -29,6 +29,8 @@ class PuzzleView:
     attempts_left: int
     max_attempts: int
     penalty_minutes: int  # the lockout penalty that applies (shown on the lockout screen)
+    clues_shown: bool = True  # False in normal play: the screen does not list the clues; the player reads the clue file
+    clue_count: int = 0  # how many clues the crew holds in all
     diagram: tuple[str, ...] = ()  # a text picture of the panel (gears ...)
     practice_commands: tuple[tuple[str, str], ...] = ()  # free test-rig commands, if the puzzle has a rig
     hints_available: int = 0  # how many hint levels exist (0: this puzzle has none)
