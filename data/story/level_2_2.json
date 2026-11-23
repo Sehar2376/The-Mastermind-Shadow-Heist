@@ -105,6 +105,7 @@
     "chambers": [
       "A screen flashes: WARNING: CONTAINMENT BREACH DETECTED.",
       "These are the Sleepers: stable subjects, clean, calm and quiet. When the airlock opens, all their heads turn together. Sleepers (in unison): \"Do you need anything?\"",
+      "Professor (radio, low): \"Look at their faces, Emma. Nobody in there is frightened. I have spent a long time wondering whether that should horrify me.\"",
       "Emma (softly): \"They look like Noah.\"",
       "Ryan, nervous: \"Stay back!\" The Sleepers step back as one.",
       "Emma: \"They obey the nearest voice. Ryan, they do what you tell them. This is not a disease. It is an instruction set.\""
@@ -116,7 +117,7 @@
       "A red tag on the panel reads EXHAUST 4 - FAULT - DO NOT RESTORE. Ryan reads it twice. Ryan: \"This is the shaft that vented the bad air. This is where it started.\""
     ],
     "terminal": [
-      "The terminal belonged to Dr. Samuel Whitlock. An unsent message waits on the screen: Priya - don't go back for the sample. He is waiting by the door. Run."
+      "The terminal belonged to Dr. Samuel Whitlock. An unsent message waits on the screen: Priya - don't go back to cold storage for the sample. He is waiting by the door. Run."
     ]
   }
 }

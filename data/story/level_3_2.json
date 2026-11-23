@@ -120,16 +120,18 @@
   "on_arrive": {
     "stair": [
       "At the first step the radio dies. The Experiment Cells block is lead-lined, built to keep every signal in or out.",
-      "Daniel (looking at his dead receiver): \"Well. That's convenient.\" Sophia: \"For who?\""
+      "Daniel (looking at his dead receiver): \"Well. That's the radio gone.\" Sophia: \"Then we're on our own down here.\""
     ],
     "cells": [
       "Twelve cells with narrow windows, a small bed and a lamp in each. The doors lock from the outside.",
-      "Cell 419 is different. Tally marks in groups of five cover the wall, 311 of them. A folded blanket. A tin of pencil stubs. A coat on a chair. A photograph pinned beside the bed of a woman and a man laughing on a lake shore.",
+      "Cell 419 is different. Tally marks in groups of five cover the wall, 311 of them, the first three hundred in an older, softer pencil: a count carried over from somewhere else. A folded blanket. A tin of pencil stubs. A coat on a chair.",
+      "A photograph pinned beside the bed of a woman and a man laughing on a lake shore.",
       "Daniel (very quietly): \"She sent me this photograph.\""
     ],
     "docs": [
-      "Each file is date-stamped. Sorted oldest first they show the team's vote to shut the project down, and a typed, unsigned reply from the Director: Please do not act in haste. I will be in my office. Let us speak first. It is dated the day the lockdown began.",
-      "An authorization list for the Central Vault: ROURKE. WHITLOCK. RAMAN. KESSLER. Beside it, in a different font: DIRECTOR: NOT AUTHORIZED. Every file is signed The Director, or A.V."
+      "Each file is date-stamped. Sorted oldest first they show the team's vote to shut the project down, and a typed, unsigned reply from the Director: Please do not act in haste. I will be in my office. Let us speak first. It is time-stamped 21:40, the night the lockdown began.",
+      "An authorization list for the Central Vault: ROURKE. WHITLOCK. RAMAN. KESSLER. Beside it, in a different font: DIRECTOR: NOT AUTHORIZED. Every file is signed The Director, or A.V.",
+      "A transfer order from July 2045 lists sixteen support staff, R. AMES among them: Reassigned to Holding Ring B. Signed A.V."
     ],
     "chute": [
       "The one-way chute drops into the Cells block, among the infected nearest the drop. Two more linger in the gallery, drawn by the sound of the lift."

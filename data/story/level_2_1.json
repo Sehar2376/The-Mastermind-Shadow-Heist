@@ -52,7 +52,7 @@
     {
       "id": "barracks",
       "name": "Old Barracks",
-      "description": "Bunks and lockers of the rescue unit that vanished.",
+      "description": "Bunks and lockers. Some of the gear is much newer than the rest.",
       "x": 5,
       "y": 5,
       "z": 0
@@ -118,7 +118,7 @@
   ],
   "on_arrive": {
     "barracks": [
-      "The barracks was built for support staff. Bunks are stacked against the door. Three sleeping bags lie rolled and empty. A staff board lists sixteen names, each stamped TRANSFERRED in the same handwriting.",
+      "The barracks was built for support staff. Bunks are stacked against the door. Three sleeping bags lie rolled and empty. A staff board lists sixteen names, each stamped TRANSFERRED in the same handwriting. One of them is R. AMES.",
       "Emma: \"Nobody transfers sixteen people on the same day.\"",
       "On the wall, scratched with something sharp: It isn't the sick ones you need to fear. Somebody opens the doors."
     ],

@@ -121,19 +121,37 @@
   ],
   "on_arrive": {
     "entry": [
-      "Level 7 is a cathedral of paper. Shelves rise into the dark. The air smells of dust and old glue. A plaque at the entrance says the shelf code is a Caesar cipher, shift 3."
+      "Level 7 is a cathedral of paper. Shelves rise into the dark. The air smells of dust and old glue. A plaque at the entrance says the shelf code is a Caesar cipher, shift 3.",
+      "A ledger lies open on the front desk: VENTILATION, CALDER SERVICES, monthly, every month since 2045. Paid by the Halden-Marsh Foundation. On time.",
+      "Daniel: \"Four years of paperwork and somebody is still paying for the air.\" Ryan (slowly): \"Halden-Marsh. They paint the names on the wall at Sector 6. Every spring. There's a little plaque.\"",
+      "Emma: \"Then whoever the Director is, he's sentimental.\" Sophia: \"Or he likes his dead looked after.\" Professor (radio): \"Money hides in the kindest places. Ask any journalist.\""
     ],
     "cipher": [
       "Daniel recognizes the shift at once. Daniel: \"Three. Always three. She encoded everything in threes. Her husband's habit.\""
     ],
     "stacks_a": [
-      "Handwritten notes cover the shelves, each with the same tiny signature: R. She did not file by date or subject. She filed in order of what hurts."
+      "Handwritten notes cover the shelves, each with the same tiny signature: R. She did not file by date or subject. She filed in order of what hurts.",
+      "Emma lifts a folder, reads the last line, puts it back. Daniel watches her do it.",
+      "Daniel: \"Last line first. You read like I do, to find out whether the rest is worth the trouble.\"",
+      "Emma: \"Habit. My paper had a footnote on page eleven. Nobody got that far.\"",
+      "Daniel: \"Mine was line forty of a charity audit. Same readership: four people, and two of them were lawyers.\"",
+      "Emma: \"Did it help? Being right?\" Daniel: \"Ask me when somebody reads it.\""
     ],
     "stacks_b": [
       "The dangerous aisle. Infected move toward the sound of every falling book. Daniel knows the layout from three days of hiding and guides them in whispers. One shelf collapses. An infected librarian passes within an arm's length."
     ],
     "stacks_c": [
       "At the end of the stack a folded paper crane sits on a shelf, left by someone with steady hands."
+    ],
+    "index": [
+      "A tray beside the terminal holds a hospital transfer list: LOWFIELD COMMUNITY HOSPITAL, March 2044. A long column of names, each one sent on to a care home or a ward down the valley. Clipped to the top, in tiny handwriting signed R.: \"The ones I could trace.\"",
+      "Beside every name is a column headed ONSET. Every cell holds the same two words: not recorded.",
+      "Emma reads the column twice. She does not say why. Ryan looks at her, then at the list, and says nothing."
+    ],
+    "hidden_lab": [
+      "A door that should not exist, in a wall that has no right to a door. The frame is cold. Nothing hums behind it.",
+      "Professor (radio): \"Whatever is behind it, I am one voice away. I will be here when you come back up.\"",
+      "Emma: \"You always are.\""
     ]
   }
 }

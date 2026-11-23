@@ -1,7 +1,11 @@
 # Future graphical interaction requirements
 
-**Status today:** the game is a terminal (text) prototype. No graphical, 3D or Panda3D gameplay is implemented. Everything
-below is a requirement for LATER, recorded so the text prototype keeps the right shape.
+**Status today (honest):** the game has a text front end and a BASIC Panda3D field mode (`--graphical`, `world/`, `ui/panda_app.py`).
+In the field mode the player walks a connected map built from simple Panda3D built-in shapes and generated textures (there is no
+artwork), enters rooms (which give clues and story lines) and uses terminals, which open the real puzzle screen. It was tested
+OFFSCREEN with the software renderer only; a visible window was not verified. These are still NOT built: inspecting photographs,
+interacting with objects other than terminals, doors and room transitions, and dedicated graphical puzzle interfaces. Those are the
+requirements below.
 
 ## What the graphical version must let the player do
 

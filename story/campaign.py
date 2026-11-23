@@ -26,7 +26,7 @@ logger = get_logger("campaign")
 
 _MAX_TITLE = 80
 _MAX_TEXT = 500
-_MAX_SCENE_LINES = 40
+_MAX_SCENE_LINES = 60
 
 
 @dataclass(frozen=True)

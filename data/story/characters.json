@@ -28,7 +28,7 @@
       "id": "ryan",
       "name": "Ryan Mitchell",
       "role": "The Engineer",
-      "bio": "A 34-year-old structural engineer. Practical, clever, sarcastic. He jokes when he is frightened.",
+      "bio": "A 34-year-old structural engineer. Practical, clever, sarcastic. He jokes most when things are worst.",
       "skills": {
         "logic": 6,
         "technology": 9,
@@ -40,7 +40,7 @@
       "id": "sophia",
       "name": "Sophia Reed",
       "role": "The Security Specialist",
-      "bio": "A former member of Northern Rescue Unit 9. Her partner, Captain Marcus Hale, never came back from Erebos, and she has followed the beacon logs for a year. Brave, independent, protective.",
+      "bio": "A former rescue officer. Calm under fire, a very good shot, and keeps her reasons to herself. Brave, independent, protective.",
       "skills": {
         "logic": 5,
         "technology": 3,

@@ -157,7 +157,7 @@
           "description": "A heavy desk with a keypad lock on the top drawer.",
           "story": [
             "The code is accepted. A distant lock turns.",
-            "Professor (radio): \"You're doing well. Take your time, and watch each other's backs.\""
+            "Professor (radio): \"Good. Take your time with the next one. Whoever laid this out wanted the building read, not just crossed.\""
           ],
           "lockout": [
             "TAMPER DETECTED - RELEASE CONTAINMENT RING. Behind you the Containment Door grinds open, and the cells begin to scratch and knock."
@@ -263,7 +263,8 @@
           "story": [
             "Inside is a document: FORMULA X-17. It describes memory restoration in dementia patients. For a moment Emma is thrilled. This is real. It could help someone.",
             "The later pages read: Subject Ellery: highly cooperative. Subject 14: unstable. Trials suspended pending review. The page about the 2044 incident has been torn out.",
-            "Emma starts to read the next pages aloud. Professor (radio): \"Leave the documents. Take the drive. The drive is the priority.\" A moment later he adds that they should take the service lift down. Nobody has told him there is a lift."
+            "Emma starts to read the next pages aloud. Professor (radio): \"Imagine a mother who knows her son again for one afternoon. That is what that first page is. Keep it in your head.\"",
+            "Professor (radio): \"Now leave the rest. The drive has all of it, and the infected will have heard you by now.\" He adds that the service lift is the fastest way down."
           ],
           "hints": [
             "Your mixture changed something in the lab. Look at the beaker again.",
@@ -298,7 +299,7 @@
     "2.1": {
       "clues": {
         "c_hatch": "Hatch tag: storage locker code 6, 0, 3.",
-        "c_ladder": "Ladder plate: the Barracks door password is ash. Sophia knows it at once: it is Captain Hale's call sign.",
+        "c_ladder": "Ladder plate: the Barracks door password is ash. Sophia goes very still at the word and types it herself. It is a call sign; she does not say whose.",
         "c_wrench": "Storage find: a wrench that fits the gears.",
         "c_note": "Barracks note: gears turn the other way when they mesh.",
         "c_shaft": "The gears lock into place. The Elevator Shaft is open."
@@ -351,7 +352,7 @@
           ],
           "description": "A bunk room with a door that wants a short name typed on a pad.",
           "story": [
-            "Sophia finds Captain Hale's identification badge beside a sleeping bag.",
+            "Beside a sleeping bag Sophia finds a rescue patch, burned at one edge. She puts it in her pocket without a word. Emma sees, and does not ask. Not yet.",
             "Sophia: \"He wasn't supposed to be the one who didn't come back.\" Emma rests a hand on her shoulder. Sophia lets her. For a second."
           ],
           "hints": [
@@ -462,6 +463,11 @@
             "The chamber panel you just opened shows more than lights. Check it.",
             "It lists the valves in the sequence they must be opened. The order is not the order of their numbers.",
             "Type all three valve names in exactly the order the panel gives, with spaces between."
+          ],
+          "story": [
+            "Professor (radio): \"The lights are on. That's something. Mr. Mitchell, how is the sarcasm holding up?\"",
+            "Ryan: \"In reserve. It is cold in here and I am saving it.\"",
+            "Professor (radio): \"I will tell you when it is needed.\""
           ]
         },
         {
@@ -604,7 +610,7 @@
             "Raman: \"We can't keep it in Central Storage. He'll look there first.\" Rourke: \"Then we put it where he would never look. With the things we couldn't bear to forget.\"",
             "Whitlock: \"And if he finds out we moved it?\" Rourke: \"Then it stays inside Erebos, where only we can open it. Nobody takes it out. Nobody.\" The voices call him only he and the Director.",
             "In the security log Sophia finds an entry from January 2048: Distress beacon reactivated. Director credential. Sophia: \"The beacon that brought my unit here. It was turned on from inside.\"",
-            "Professor (radio, quietly): \"Yes. He baited it. He needed someone to open the doors he could not open. Your unit was not the first he tried, Sophia. I am so sorry.\""
+            "Sophia asks Ryan to scroll the log back and reads the line again. Then once more. Professor (radio, quietly): \"Yes. He baited it. He needed someone to open the doors he could not open. I am so sorry, Sophia.\" Sophia does not answer. She checks the battery on her flashlight, twice."
           ],
           "hints": [
             "You hold two separate pieces of evidence about these recordings. Compare them.",
@@ -753,9 +759,10 @@
           "story": [
             "The index opens a file in two parts: the research team record, with photographs and short biographies of Rourke, Whitlock, Raman and Kessler, and the Shaft 4 incident report. An aerosol carrier for X-17 escaped in March 2044. Notification to authorities delayed by order of the Director. Eleven days. The report ends: HUMAN NEURAL CONTROL - RESTRICTED.",
             "Emma: \"He waited. People were getting sick and he waited.\"",
-            "Professor (radio, soft): \"I told you what he was. I am sorry you had to read it.\"",
-            "Daniel (quietly, to Sophia): \"He answers fast when we mention the Director. Slower when we mention her.\" Sophia: \"Her?\"",
-            "Daniel: \"Rourke. Eight times now. He never says her name first.\" Sophia says nothing. She files it away with everything else."
+            "Professor (radio, soft): \"I told you what he was. He called it mercy. I have never been able to decide which was worse: that he lied, or that he meant it.\"",
+            "Biographies. Dr. Nadia Rourke, biochemist: eighteen years at Erebos, filed everything in threes, her husband's habit, drank her tea cold. Dr. Samuel Whitlock, neuroscientist: measured what the serum did to a choice, and wrote that a world without free will is not a world.",
+            "Dr. Priya Raman, systems and security: wrote passwords nobody could guess and everyone who loved her could. Tomas Kessler, engineer: built the power, and kept a child's drawing in every panel he ever closed.",
+            "Daniel (quietly): \"That's her. That's the first time I've seen her face.\" Nobody answers. Sophia puts a hand on the back of his chair."
           ],
           "hints": [
             "The three stacks each gave you a slip of paper.",
@@ -862,7 +869,7 @@
       "clues": {
         "c_hall": "Vault plaque: final formula X-17 is alpha 3 and omega 1.",
         "c_wiring": "Panel colours: red goes to a, blue goes to b, green goes to c, yellow goes to d, white goes to e, black goes to f.",
-        "c_power": "Power restored. Memory Room card order is m2, m1, m3.",
+        "c_power": "Power restored. Memory Room photograph order is m2, m1, m3.",
         "c_memory": "Memory wall: three words the team swore to one another: hollow, lazarus, remember. Type them in that order.",
         "c_vault": "The vault door is released."
       },
@@ -894,7 +901,7 @@
           "gives": [
             "c_wiring"
           ],
-          "description": "The final chemical bay. A mixing station waits for the last formula.",
+          "description": "The final chemical bay. A mixing station waits for the final formula.",
           "story": [
             "The mixture settles clear. The first indicator light above the vault door turns green. The station prints a chart: the wire colors for the power junction.",
             "Daniel (very quietly): \"She drank her tea cold. She told me once.\""
@@ -953,16 +960,17 @@
             "c_memory"
           ],
           "description": "The Memory Room. Three photographs lie scrambled on the table: the team intact, Ellery's choice, Lowfield's first patient. They must go back in the order we lost them.",
-          "success": "The cards click into place. The wall lights up.",
+          "success": "The photographs settle into order. The wall lights up.",
           "story": [
             "The photographs click into place. The third indicator turns green. The wall behind them lights up: HOLLOW. LAZARUS. REMEMBER.",
             "The first photograph is the team on the mountain path, 2031: the uncut copy. Alexander Voss stands beside Rourke, tall, silver at the temples, one hand on her shoulder, smiling at the camera. It is the first time they see his face.",
+            "On the back, in Whitlock's neat hand: Erebos, opening day, 2031. N.R., S.W., P.R., T.K., A.V. The tall man stands exactly where the figure was cut out of the photograph in the Director's Office.",
             "Daniel studies it a long moment. He does not say what he is thinking: so that is the man who sat with them."
           ],
           "hints": [
             "When the power came back, a message appeared. It was not only good news.",
-            "It names the order of the memory cards. Remember what the room asks for: the order we lost them.",
-            "Place the cards in the order the power message lists them, names separated by spaces."
+            "It names the order of the photographs. Remember what the room asks for: the order we lost them.",
+            "Place the photographs in the order the power message lists them, names separated by spaces."
           ]
         },
         {
@@ -985,6 +993,7 @@
           "description": "The vault console. One last password, made from what you have seen.",
           "story": [
             "Emma types HOLLOW LAZARUS REMEMBER. The console thinks.",
+            "A card is taped under the console: PRIYA'S RULE: never write the password where a thief would look. Write it where a friend would remember.",
             "The final password is accepted. The vault door opens.",
             "VAULT RELEASED. The fourth light turns green and the round door unlocks with a long, deep sound."
           ],

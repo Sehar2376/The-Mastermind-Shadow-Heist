@@ -1,0 +1,418 @@
+{
+  "about": "Every planted clue: where it is first met, where it pays off, what players first take it to mean, and what it really means. Checked against the story text by tests/test_clue_ledger.py.",
+  "clues": [
+    {
+      "id": "take_your_time",
+      "clue": "The Professor's phrase, 'Take your time'",
+      "misread_as": "an old man's kindness",
+      "meaning": "Voss's tic, which Rourke described as 'a kindness like a key in a lock'",
+      "plants": [
+        {
+          "where": "scene:fb_emma_recruit",
+          "text": "Take your time"
+        },
+        {
+          "where": "puzzle:p12_desk",
+          "text": "Take your time"
+        }
+      ],
+      "payoff": {
+        "where": "scene:l33_final_vault",
+        "text": "Please. Take your time."
+      }
+    },
+    {
+      "id": "the_credential",
+      "clue": "A Director-level credential in use 'this month'",
+      "misread_as": "the Director hunting the Professor",
+      "meaning": "the Professor and the Director are the same man",
+      "plants": [
+        {
+          "where": "arrive:1.2:control",
+          "text": "credential"
+        },
+        {
+          "where": "puzzle:p23_recordings",
+          "text": "credential"
+        }
+      ],
+      "payoff": {
+        "where": "scene:l33_final_vault",
+        "text": "sending bait"
+      }
+    },
+    {
+      "id": "whitlock_unsent",
+      "clue": "Whitlock's message was unsent, yet the Professor calls it 'the last thing Samuel ever gave me'",
+      "misread_as": "an old man's grief",
+      "meaning": "he read it on Whitlock's terminal; he was never given it",
+      "plants": [
+        {
+          "where": "arrive:2.2:terminal",
+          "text": "Run."
+        },
+        {
+          "where": "scene:l22_professor_story",
+          "text": "last thing Samuel ever gave me"
+        }
+      ],
+      "payoff": {
+        "where": "scene:l33_final_vault",
+        "text": "Samuel told me to run"
+      }
+    },
+    {
+      "id": "no_consultant",
+      "clue": "The recording names the whole team and no consultant",
+      "misread_as": "Rourke did not know everyone",
+      "meaning": "there was no consultant: the 'hunted consultant' is Voss's cover story",
+      "plants": [
+        {
+          "where": "scene:l22_professor_story",
+          "text": "clinical consultant"
+        }
+      ],
+      "payoff": {
+        "where": "scene:rec_log_311",
+        "text": "Tomas"
+      }
+    },
+    {
+      "id": "halden_marsh",
+      "clue": "The Halden-Marsh Foundation: it paints the names on Ryan's wall and pays for the air in Erebos",
+      "misread_as": "a cold front company for the Director",
+      "meaning": "it is Voss's grief and his money at once: 'the paint was mine'",
+      "plants": [
+        {
+          "where": "scene:fb_ryan_recruit",
+          "text": "Halden-Marsh Foundation"
+        },
+        {
+          "where": "scene:fb_daniel",
+          "text": "Halden-Marsh"
+        },
+        {
+          "where": "arrive:3.1:entry",
+          "text": "paint the names"
+        }
+      ],
+      "payoff": {
+        "where": "scene:l33_final_vault",
+        "text": "You paid for the paint"
+      }
+    },
+    {
+      "id": "drift_is_stable",
+      "clue": "Drift: patients who 'obey the nearest confident voice'; Sleepers who ask 'Do you need anything?'",
+      "misread_as": "a tragic stage on the way to Hollowing",
+      "meaning": "Drift is Voss's stable state, kept safe in the Quiet Lines, waiting for a voice",
+      "plants": [
+        {
+          "where": "syndrome",
+          "text": "nearest confident voice"
+        },
+        {
+          "where": "arrive:2.2:chambers",
+          "text": "Do you need anything?"
+        },
+        {
+          "where": "scene:rec_log_311",
+          "text": "stable"
+        }
+      ],
+      "payoff": {
+        "where": "scene:l33_final_vault",
+        "text": "Waiting."
+      }
+    },
+    {
+      "id": "tidy_scans",
+      "clue": "Emma's footnote: the scans are 'too tidy for a disease'; 'It is not a disease. It is an instruction set.'",
+      "misread_as": "a scientist's obsession",
+      "meaning": "she read the work correctly: written, not burned",
+      "plants": [
+        {
+          "where": "scene:fb_emma_recruit",
+          "text": "too tidy for a disease"
+        },
+        {
+          "where": "arrive:2.2:chambers",
+          "text": "instruction set"
+        }
+      ],
+      "payoff": {
+        "where": "scene:l33_final_vault",
+        "text": "Written, not burned"
+      }
+    },
+    {
+      "id": "noah_lowfield",
+      "clue": "Noah's papers: transferred from Lowfield, March 2044, onset 'not recorded'",
+      "misread_as": "paperwork",
+      "meaning": "a question Emma now cannot stop asking; the story does NOT say how Noah became ill",
+      "plants": [
+        {
+          "where": "scene:fb_emma_recruit",
+          "text": "Lowfield Community Hospital"
+        },
+        {
+          "where": "scene:rec_log_311",
+          "text": "Lowfield"
+        },
+        {
+          "where": "scene:l33_after_testimony",
+          "text": "Lowfield. March 2044."
+        }
+      ],
+      "payoff": {
+        "where": "scene:l33_final_vault",
+        "text": "I cannot tell you"
+      },
+      "open_on_purpose": true
+    },
+    {
+      "id": "is_it_raining",
+      "clue": "'Is it raining?': the question Noah asks every evening",
+      "misread_as": "a symptom",
+      "meaning": "it was never about rain: it asks whether he is safe. The Sleepers ask what you need instead.",
+      "plants": [
+        {
+          "where": "scene:fb_emma_recruit",
+          "text": "Is it raining?"
+        }
+      ],
+      "payoff": {
+        "where": "ending",
+        "text": "Now he asks what you need"
+      }
+    },
+    {
+      "id": "rourke_311",
+      "clue": "Rourke's 311 days and her tally marks",
+      "misread_as": "she was imprisoned in the cells",
+      "meaning": "she counted from the day the doors closed and lived in the ventilation room, where one cable still ran out to a reporter",
+      "plants": [
+        {
+          "where": "scene:fb_daniel",
+          "text": "ventilation"
+        },
+        {
+          "where": "arrive:3.2:cells",
+          "text": "older, softer pencil"
+        }
+      ],
+      "payoff": {
+        "where": "scene:rec_log_311",
+        "text": "since the doors closed"
+      }
+    },
+    {
+      "id": "caesar_three",
+      "clue": "Rourke's messages are shifted by three",
+      "misread_as": "a reporter's private code",
+      "meaning": "her husband's habit of threes, and the cipher on the archive plaque",
+      "plants": [
+        {
+          "where": "scene:fb_daniel",
+          "text": "shifted by three"
+        }
+      ],
+      "payoff": {
+        "where": "clue:3.1:c_entry",
+        "text": "Caesar cipher, shift 3"
+      }
+    },
+    {
+      "id": "twenty_missing",
+      "clue": "Twenty missing from Erebos; sixteen names TRANSFERRED",
+      "misread_as": "an inflated press number",
+      "meaning": "four researchers and sixteen support staff, the first subjects",
+      "plants": [
+        {
+          "where": "scene:fb_sophia",
+          "text": "twenty"
+        },
+        {
+          "where": "arrive:2.1:barracks",
+          "text": "sixteen"
+        }
+      ],
+      "payoff": {
+        "where": "arrive:3.2:docs",
+        "text": "sixteen support staff"
+      }
+    },
+    {
+      "id": "ames_badge",
+      "clue": "R. Ames, Technician: a badge in the freezer, a name on the barracks board, a transfer order",
+      "misread_as": "a nameless victim",
+      "meaning": "one of the sixteen reassigned to Holding Ring B by A.V.",
+      "plants": [
+        {
+          "where": "arrive:1.3:cold",
+          "text": "R. Ames"
+        },
+        {
+          "where": "arrive:2.1:barracks",
+          "text": "R. AMES"
+        }
+      ],
+      "payoff": {
+        "where": "arrive:3.2:docs",
+        "text": "Holding Ring B"
+      }
+    },
+    {
+      "id": "stopped_clock",
+      "clue": "A clock stopped at 9:40 in August 2045",
+      "misread_as": "set dressing",
+      "meaning": "the minute of the lockdown: the file is time-stamped 21:40",
+      "plants": [
+        {
+          "where": "scene:l11_inside",
+          "text": "9:40"
+        }
+      ],
+      "payoff": {
+        "where": "arrive:3.2:docs",
+        "text": "21:40"
+      }
+    },
+    {
+      "id": "mias_drawing",
+      "clue": "A child's drawing, signed with a wobbly M",
+      "misread_as": "a guard's family photo",
+      "meaning": "Mia Kessler's rainbow house: the colours of the vault's wiring",
+      "plants": [
+        {
+          "where": "arrive:1.1:guard_post",
+          "text": "wobbly M"
+        }
+      ],
+      "payoff": {
+        "where": "puzzle:p33_circuit",
+        "text": "Mia"
+      }
+    },
+    {
+      "id": "password_words",
+      "clue": "Hollow, Lazarus, Remember: three passwords from three missions",
+      "misread_as": "unrelated puzzle answers",
+      "meaning": "the vault password was walked through by the player",
+      "plants": [
+        {
+          "where": "clue:1.1:c_card",
+          "text": "Hollow"
+        },
+        {
+          "where": "clue:1.3:c_doc",
+          "text": "lazarus"
+        },
+        {
+          "where": "clue:2.2:c_log",
+          "text": "member"
+        }
+      ],
+      "payoff": {
+        "where": "clue:3.3:c_memory",
+        "text": "hollow, lazarus, remember"
+      }
+    },
+    {
+      "id": "hales_call_sign",
+      "clue": "Ash, Captain Hale's call sign",
+      "misread_as": "a barracks password",
+      "meaning": "Hale's last word to Sophia; the patch at the welded door; her last line",
+      "plants": [
+        {
+          "where": "clue:2.1:c_ladder",
+          "text": "call sign"
+        },
+        {
+          "where": "arrive:3.3:vault_hall",
+          "text": "NORTHERN RESCUE UNIT 9"
+        }
+      ],
+      "payoff": {
+        "where": "scene:cb_sophia_hale",
+        "text": "Ash"
+      }
+    },
+    {
+      "id": "the_knot",
+      "clue": "Sophia teaches Ryan the bowline",
+      "misread_as": "a funny moment",
+      "meaning": "the knot that holds the vault door shut against the infected",
+      "plants": [
+        {
+          "where": "scene:l21_knot",
+          "text": "rabbit comes out of the hole"
+        }
+      ],
+      "payoff": {
+        "where": "scene:m3_the_wheel",
+        "text": "round the tree"
+      }
+    },
+    {
+      "id": "the_missing_photograph",
+      "clue": "A photograph with a figure cut out",
+      "misread_as": "a defaced staff photo",
+      "meaning": "the uncut copy shows Voss's face",
+      "plants": [
+        {
+          "where": "arrive:2.3:office",
+          "text": "cut out"
+        }
+      ],
+      "payoff": {
+        "where": "puzzle:p33_memory",
+        "text": "uncut copy"
+      }
+    },
+    {
+      "id": "two_taps",
+      "clue": "Two soft taps under the Professor's static whenever he waits for an answer",
+      "misread_as": "an old man drumming his fingers",
+      "meaning": "Voss's listening habit (Rourke: 'he tapped two fingers on whatever was nearest'); Emma recognises the sound in the vault",
+      "plants": [
+        {
+          "where": "scene:l11_radio",
+          "text": "two soft taps"
+        },
+        {
+          "where": "scene:m2_sophia_return",
+          "text": "Two soft taps"
+        },
+        {
+          "where": "scene:l22_radio_back",
+          "text": "Two soft taps"
+        },
+        {
+          "where": "scene:rec_log_311",
+          "text": "tapped two fingers"
+        }
+      ],
+      "payoff": {
+        "where": "scene:l33_final_vault",
+        "text": "Every time you listened"
+      }
+    },
+    {
+      "id": "the_slip",
+      "clue": "The Professor says 'Captain Hale' though Sophia never said the name",
+      "misread_as": "sympathy",
+      "meaning": "he knew the rescue team because he had used them as bait",
+      "plants": [
+        {
+          "where": "scene:m2_sophia_return",
+          "text": "Captain Hale"
+        }
+      ],
+      "payoff": {
+        "where": "scene:l33_final_vault",
+        "text": "I never told you his name"
+      }
+    }
+  ]
+}

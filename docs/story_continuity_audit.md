@@ -21,16 +21,38 @@ Dr. Samuel Whitlock (one name everywhere); Thomas Ellery (71, retired teacher, f
 the first Sleeper, left in the Memory Room by Whitlock); Lowfield (March 2044, nine thousand people, the Eleven Days); the four
 researchers' names and locks; the lockdown in August 2045; Rourke's 311 days; the beacon in January 2048; the 2045 "mine collapse".
 
-## Unresolved questions (not changed; please decide)
+## Unresolved questions (all eight now decided)
 
-1. **Support staff.** The story document says twelve; the build's barracks board says sixteen (sixteen plus four researchers equals the
-   twenty in Hale's briefing). The build is treated as canon.
-2. **The uplink.** Rourke's messages leave Erebos through the ventilation monitor. This is new lore, added to fix the timeline.
-3. **Raman's badge in the Director's desk (Level 2.3).** It reads as Voss keeping a trophy. Keep, or give it a reason?
-4. **Whitlock's unsent message** ("Priya, don't go back for the sample") when Rourke had already taken the sample: should it say
-   *cold storage*?
-5. **"Waited four years."** Ellery and Rourke's note say "four years"; Whitlock died in March 2046, about three years before 2049.
-6. **The incinerator's "two authorizations".** The recording says two of the team must authorize it; the finale uses "two panels, two
-   hands". Why can any two people do it now that the four are dead?
-7. **Halden-Marsh Foundation** (Daniel's invoice) versus "the consortium that funded Erebos" (Voss): the same body?
-8. **The story document** (the Artifact) is out of date: it shows the recruitment call at the start, no flashbacks and no callbacks.
+All eight questions were decided in the final pre-documentation review. Nothing in this list is open.
+
+1. **Support staff.** Decided: **sixteen**. Sixteen transferred staff plus four researchers equals the twenty in Hale's briefing. The older
+   story document said twelve; that figure was outdated and is not canon.
+2. **The uplink.** Decided: keep. Rourke's messages leave Erebos through the ventilation monitor. No room is added.
+3. **Raman's badge in the Director's desk (Level 2.3).** Decided: keep it implied (Voss kept it). No extra lore is added.
+4. **Whitlock's unsent message** (Level 2.2 terminal). Decided: it now reads "Priya - don't go back to cold storage for the sample. He is
+   waiting by the door. Run." It is consistent with the chronology: the original sample was kept cold (the vault is a cold room), and the
+   message names no one who had already taken it.
+5. **"Waited four years."** Decided: the Level 3.3 vault line now reads "That note waited four years for someone to read it." The earlier claim
+   that Whitlock died in March 2046 had no source in the game data and is removed.
+6. **The incinerator's "two authorizations".** Decided: Rourke's log now says the incinerator "needs two of us, one at each authorization
+   panel, to authorize it. The lockdown had cut its power." This matches the finale's "two panels, two hands".
+7. **Halden-Marsh Foundation** (Daniel's invoice) and "the consortium that funded Erebos" (Voss) are two distinct bodies. No change.
+8. **The story document** (the Artifact) was out of date (recruitment call at the start, no flashbacks, no callbacks). It is superseded by
+   the final game documentation and is not to be used as a source.
+
+Also decided: Noah's admission date is given as **March 2044** only (no day), and nothing says where or how he became ill.
+
+## Second merge: story-audit decisions that differ from earlier instructions (please confirm)
+
+The second upload (`the_last_formula_story_audit.zip`) rewrote parts of the story and was merged in. Three of its choices differ from what you asked
+earlier. They were kept, because you sent that file to continue from, but they are your decision:
+
+1. **First suspicion.** You asked for Emma's and Ryan's recruitment memories to play when they first begin to *suspect the Professor*. The upload
+   changed the end of Mission 1: the two wonder why they said yes (gratitude, fear), not whether to distrust him, and the trigger is now `first-doubt`.
+2. **Level 3.2 and 3.3.** You asked that after the recording the team begin to question whether the Professor's story was fabricated. The upload removed
+   the lie to the Professor and the distrust talk (and two pointer sentences in the recording), so the vault reveal can surprise the player.
+3. **The title.** The upload renamed the game THE LAST FORMULA. That was wrong and is corrected everywhere to **Mastermind: Shadow Heist**
+   (settings, campaign data, screen header, window title, README, docs and tests).
+
+Where my continuity fixes and the upload overlapped (the finale), both were kept: the corridor geometry, "nobody has burned anything", Emma's alcove,
+and the upload's rewritten dialogue and callbacks.

@@ -119,14 +119,14 @@
   "on_arrive": {
     "guard_post": [
       "Behind the desk you find a dusty security card.",
-      "Above the desk a child's drawing is taped: a stick-figure man with a lunch box and the words Daddy's mountain. A guard's radio still blinks on its charger. The shift board lists the night shift: 4, 7, 2."
+      "Above the desk a child's drawing is taped: a rainbow over a stick-figure man with a lunch box, the words Daddy's mountain, and a wobbly M in the corner. A guard's radio still blinks on its charger. The shift board lists the night shift: 4, 7, 2."
     ],
     "yard": [
       "Three vehicles stand in the yard with their keys in the ignition. A former guard stumbles across the concrete toward the sound of the generator, head tilted as if listening to a voice only it can hear.",
       "Emma and Ryan hide until it passes. The rule is clear: the infected follow noise."
     ],
     "generator": [
-      "Professor (radio): \"Good work. Stay together. Your lives are more important than the research.\""
+      "Professor (radio): \"Good work. Stay together. Your lives are worth more than anything in this building.\""
     ],
     "keypad": [
       "A decoy keypad is wired to the alarm. Ryan: \"Whoever built this didn't want visitors. They wanted to know who tried.\""
