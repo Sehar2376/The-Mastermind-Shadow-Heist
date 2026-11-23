@@ -70,13 +70,13 @@ def test_noahs_papers_say_lowfield_march_2044_and_nothing_about_how_he_became_il
     assert not re.search(r"Lowfield[^.]{0,80}(Noah)[^.]{0,60}(caught|contracted|infected)", story)
     reaction = text("l33_after_testimony")
     assert "It doesn't say why. It doesn't say when it started." in reaction and "doesn't have to mean anything" in reaction
-    final = text("l33_final_vault")
+    final = text("l33_final_vault") + " " + text("l33_the_tablet")
     assert "Whether he reached that window by my hand or by the wind, I cannot tell you" in final      # still a mystery
     assert "I never met your brother" in final
 
 
 # ---- ordinary, human scenes ---------------------------------------------------------------------------------------------------
-NEW_SCENES = ["m1_going_down", "l21_knot", "l22_quiet_room", "l31_after_unit9", "l33_way_down"]
+NEW_SCENES = ["m1_going_down", "l21_knot", "l22_quiet_room", "l31_late_shift_crackers", "fb_if_we_get_out"]
 
 
 def test_every_approved_scene_exists_in_the_right_place():
@@ -84,10 +84,10 @@ def test_every_approved_scene_exists_in_the_right_place():
         assert scene_id in SCENES
     where = {i: SCENES[i][0] for i in NEW_SCENES}
     assert where == {"m1_going_down": "m1.outro", "l21_knot": "2.1.outro", "l22_quiet_room": "2.2.outro",
-                     "l31_after_unit9": "3.1.outro", "l33_way_down": "3.3.intro"}
-    assert ORDER.index("m1_going_down") == ORDER.index("m1_decision") + 1                    # after the memories, in the lift
-    assert ORDER.index("l22_quiet_room") > ORDER.index("l22_professor_story")
-    assert ORDER.index("l33_way_down") > ORDER.index("l33_after_testimony") and ORDER.index("l33_way_down") < ORDER.index("l33_final_vault")
+                     "l31_late_shift_crackers": "3.1.outro", "fb_if_we_get_out": "m3.outro"}
+    assert ORDER.index("m1_going_down") == ORDER.index("m1_lift_suspicion") + 1              # after the suspicion, in the lift
+    assert ORDER.index("l22_quiet_room") == ORDER.index("l22_professor_story") + 1          # they confront him, then they sit
+    assert ORDER.index("fb_if_we_get_out") == ORDER.index("m3_door_gives_way") + 1          # the promise is shown when it is lost
 
 
 @pytest.mark.parametrize("scene_id", NEW_SCENES)
@@ -103,16 +103,20 @@ def test_the_new_scenes_are_ordinary_people_not_exposition(scene_id):
 
 
 def test_the_scenes_contain_humour_silence_and_small_kindnesses():
-    assert "Define eat." in text("m1_going_down") and "gloves" in text("m1_going_down") and "complain about something else" in text("m1_going_down")
+    going = text("m1_going_down")
+    assert "I looked at a sandwich very hard" in going and "gloves" in going and "complain about something else" in going
+    assert "Define" not in everything()                                                         # the joke nobody understood is gone
     assert "reef" in text("l21_knot") and "rabbit comes out of the hole" in text("l21_knot") and "It's Tuesday somewhere." in text("l21_knot")
     quiet = text("l22_quiet_room")
     assert "not saying anything wise" in quiet and "pours water" in quiet and "Structural dog." in quiet
-    late = text("l31_after_unit9")
+    late = text("l31_late_shift_crackers")
     assert "Things I have eaten in Erebos" in late and "You get better at carrying it up stairs." in late and "That should be on a mug." in late
     assert "last cracker" in late
-    assert "Half. It's gone a bit soft." in text("l33_after_testimony") and "chewing" in text("l33_after_testimony")
-    way = text("l33_way_down")
-    assert "I'll carry the snacks" in way and "You'd eat them." in way and "sleep for a week" in way
+    assert "Half. It has gone a bit soft." in text("l33_after_testimony") and "Daniel takes it" not in text("l33_after_testimony")
+    rations = text("m3_daniel_return")
+    assert "I am fading" in rations and "Take some before you faint on my evidence" in rations and "batteries" in rations
+    promise = text("fb_if_we_get_out")
+    assert "I will carry the snacks" in promise and "You would eat them." in promise and "sleep for a week" in promise
 
 
 def test_noahs_question_is_asked_once_and_never_explained_again():
@@ -123,7 +127,7 @@ def test_noahs_question_is_asked_once_and_never_explained_again():
 
 
 def test_danielle_and_sophias_guilt_does_not_state_hales_fate():
-    late = text("l31_after_unit9")
+    late = text("l31_after_unit9") + " " + text("l31_late_shift_crackers")
     assert "I never told anyone the true version." in late and "carrying it up stairs" in late
     assert not re.search(r"Hale (is|was) dead|Hale died|killed Hale|Marcus (is|was) dead", everything())
 
@@ -141,7 +145,7 @@ def test_the_professor_proves_useful_in_mission_one_before_anyone_questions_him(
     junction = resolve("arrive:1.2:junction", CAMPAIGN)
     assert "Don't open it, Ryan" in junction and "Page six of the schematics" in junction
     first_question = next(i for i, s in enumerate(ORDER) if s == "l22_professor_story")
-    assert ORDER.index("m1_decision") < first_question
+    assert ORDER.index("m1_lift_suspicion") < first_question
 
 
 def test_no_line_warns_the_player_about_the_professor():
@@ -162,7 +166,7 @@ def test_the_new_clues_are_evidence_not_commentary():
 
 # ---- one larger revelation ---------------------------------------------------------------------------------------------------------
 def test_the_vault_connects_erebos_the_syndrome_the_walls_and_noah_in_one_reframing():
-    final = text("l33_final_vault")
+    final = text("l33_final_vault") + " " + text("l33_the_tablet")
     for beat in ("Drift. The Quiet Lines. Forty-one million people behind fences.", "an instruction set. You stopped one sentence short",
                  "kept my work fed and warm and safe", "the paint was mine. I never missed a name", "You paid for the paint",
                  "They named it after the one in three I failed", "They sit at their windows and wait to be told what they need",

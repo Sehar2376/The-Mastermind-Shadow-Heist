@@ -62,19 +62,27 @@
       }
     },
     {
-      "id": "no_consultant",
-      "clue": "The recording names the whole team and no consultant",
-      "misread_as": "Rourke did not know everyone",
-      "meaning": "there was no consultant: the 'hunted consultant' is Voss's cover story",
+      "id": "dead_consultant",
+      "clue": "The Professor says he was the clinical consultant Samuel pushed into a service shaft; Rourke names that consultant, Julian Mercer; Daniel found a man at the bottom of a shaft and never read his badge",
+      "misread_as": "proof that the Professor's story is true: he is Mercer, and he escaped",
+      "meaning": "Mercer died at the bottom of the shaft. Voss took a dead man's true story and wore it, like a wolf in a sheep's coat",
       "plants": [
         {
           "where": "scene:l22_professor_story",
           "text": "clinical consultant"
+        },
+        {
+          "where": "scene:m3_arrival",
+          "text": "never got out"
+        },
+        {
+          "where": "scene:rec_log_311",
+          "text": "Julian Mercer"
         }
       ],
       "payoff": {
-        "where": "scene:rec_log_311",
-        "text": "Tomas"
+        "where": "scene:l33_final_vault",
+        "text": "DR. J. MERCER"
       }
     },
     {
@@ -141,7 +149,7 @@
         }
       ],
       "payoff": {
-        "where": "scene:l33_final_vault",
+        "where": "scene:l33_the_tablet",
         "text": "Written, not burned"
       }
     },
@@ -165,7 +173,7 @@
         }
       ],
       "payoff": {
-        "where": "scene:l33_final_vault",
+        "where": "scene:l33_the_tablet",
         "text": "I cannot tell you"
       },
       "open_on_purpose": true
@@ -213,7 +221,7 @@
       "meaning": "her husband's habit of threes, and the cipher on the archive plaque",
       "plants": [
         {
-          "where": "scene:fb_daniel",
+          "where": "scene:m3_daniel_return",
           "text": "shifted by three"
         }
       ],
@@ -372,21 +380,21 @@
     },
     {
       "id": "two_taps",
-      "clue": "Two soft taps under the Professor's static whenever he waits for an answer",
-      "misread_as": "an old man drumming his fingers",
+      "clue": "Something ticking twice under the Professor's static whenever he waits for an answer",
+      "misread_as": "noise on an old radio",
       "meaning": "Voss's listening habit (Rourke: 'he tapped two fingers on whatever was nearest'); Emma recognises the sound in the vault",
       "plants": [
         {
           "where": "scene:l11_radio",
-          "text": "two soft taps"
+          "text": "ticks twice"
         },
         {
           "where": "scene:m2_sophia_return",
-          "text": "Two soft taps"
+          "text": "ticks twice"
         },
         {
           "where": "scene:l22_radio_back",
-          "text": "Two soft taps"
+          "text": "ticks twice"
         },
         {
           "where": "scene:rec_log_311",
@@ -412,6 +420,42 @@
       "payoff": {
         "where": "scene:l33_final_vault",
         "text": "I never told you his name"
+      }
+    },
+    {
+      "id": "not_a_cure",
+      "clue": "The Professor calls the original sample 'the beginning of' a cure for people like Noah",
+      "misread_as": "an honest, careful hope",
+      "meaning": "Rourke says it is the carrier of Hollow Syndrome and there is no cure in it; he needed Emma to want it",
+      "plants": [
+        {
+          "where": "scene:fb_emma_recruit",
+          "text": "the beginning of one"
+        },
+        {
+          "where": "scene:rec_log_311",
+          "text": "It is the carrier"
+        }
+      ],
+      "payoff": {
+        "where": "scene:l33_the_tablet",
+        "text": "Give me the sample"
+      }
+    },
+    {
+      "id": "the_fifth_stage",
+      "clue": "The medical file lists four stages of Hollow Syndrome, and the infected in Erebos never touch the man who built them",
+      "misread_as": "a complete medical description",
+      "meaning": "there is a fifth stage: a fully hollowed mind answers only Voss's tone, which is how he walks among them",
+      "plants": [
+        {
+          "where": "scene:opening_syndrome_file",
+          "text": "Four stages"
+        }
+      ],
+      "payoff": {
+        "where": "scene:m3_release",
+        "text": "There is a fifth"
       }
     }
   ]

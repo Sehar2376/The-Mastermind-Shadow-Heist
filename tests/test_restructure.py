@@ -56,19 +56,20 @@ def at_level(code, lead="emma"):
 def test_flashbacks_appear_in_the_planned_places(campaign):
     order = campaign.play_order()
     where = {s.scene_id: w for w, s in order if s.scene_id}
-    assert [where[f] for f in FLASHBACKS] == ["m1.outro"] * 3 + ["3.1.outro", "m3.intro"]
+    assert [where[f] for f in FLASHBACKS] == ["1.1.outro", "1.2.outro", "1.3.outro", "3.1.outro", "m3.intro"]
     ids = [s.scene_id for _, s in order if s.scene_id in FLASHBACKS]
     assert ids == ["fb_emma_recruit", "fb_ryan_recruit", "fb_first_meeting", "fb_daniel", "fb_sophia"]
     assert where["fb_ryan_wall"] == "2.2.intro"                         # Ryan's loss is told by the radio, then remembered
+    assert where["fb_daniel_letters"] == "3.1.outro"                     # Daniel tells the rest only after Sophia does
 
 
 def test_nothing_about_the_recruitment_is_told_before_the_first_suspicion(campaign):
     first_flashback = next(i for i, (_, s) in enumerate(campaign.play_order()) if s.scene_id == "fb_emma_recruit")
     early = " ".join(text_of(s) for _, s in campaign.play_order()[:first_flashback]).lower()
-    for giveaway in ("audio-only", "records of work on memory", "bolt pattern", "old mine survey", "leah mitchell", "care home"):
+    for giveaway in ("audio-only", "give memory back", "bolt pattern", "old mine survey", "leah mitchell", "care home"):
         assert giveaway not in early
-    suspicion = next(s for _, s in campaign.play_order() if s.scene_id == "m1_lift_suspicion")
-    assert "remind me why we said yes" in text_of(suspicion).lower()      # the trigger the flashbacks answer
+    lead_in = next(s for _, s in campaign.play_order() if s.scene_id == "l11_guard_post")
+    assert "not recorded" in text_of(lead_in).lower()                    # the form that sends Emma back to Noah's bedside
 
 
 def test_each_flashback_is_a_separate_scene_with_its_own_dialogue(campaign):
@@ -80,8 +81,8 @@ def test_each_flashback_is_a_separate_scene_with_its_own_dialogue(campaign):
     assert "Emma" not in speakers["fb_ryan_recruit"]
     assert {"Emma", "Ryan"} <= speakers["fb_first_meeting"] and not any("Professor" in w for w in speakers["fb_first_meeting"])
     assert any("Professor" in w for w in speakers["fb_emma_recruit"]) and any("Professor" in w for w in speakers["fb_ryan_recruit"])
-    present = [s for _, s in campaign.play_order() if s.scene_id in ("m1_back_at_lift", "m1_before_meeting")]
-    assert len(present) == 2 and all(not s.is_flashback for s in present)           # a present-day beat before the next memory
+    present = [s for _, s in campaign.play_order() if s.scene_id in ("l11_next_door", "l12_short_version", "l13_seventy_minutes")]
+    assert len(present) == 3 and all(not s.is_flashback for s in present)           # a present-day beat after each memory
 
 
 def test_the_professor_is_trustworthy_in_the_memories_and_never_called_voss(campaign):
@@ -90,7 +91,7 @@ def test_the_professor_is_trustworthy_in_the_memories_and_never_called_voss(camp
             low = text_of(scene).lower()
             assert "voss" not in low and "alexander" not in low and "director" not in low.split("professor")[0]
     emma = text_of(next(s for _, s in campaign.play_order() if s.scene_id == "fb_emma_recruit")).lower()
-    assert "records" in emma and "cannot promise a cure" in emma and "noah" in emma
+    assert "give memory back" in emma and "beginning of one" in emma and "noah" in emma
 
 
 def test_the_opening_is_limited_and_shows_both_protagonists_in_action(campaign):
@@ -114,14 +115,20 @@ def test_sophia_and_daniel_are_asked_about_themselves_before_their_memory(campai
     sophia = text_of(next(s for s in scenes if s.scene_id == "fb_sophia")).lower()
     assert "rescue unit 9" in sophia and "security work" in sophia and "beacon" in sophia and "bring them home" in sophia
     daniel = text_of(next(s for s in scenes if s.scene_id == "fb_daniel")).lower()
-    assert "calder services" in daniel and "nadia rourke" in daniel and "look for the archive" in daniel and "ventilation shaft" in daniel
+    assert "calder services" in daniel and "nadia rourke" not in daniel          # at first, only what he can prove
+    letters = text_of(next(s for s in scenes if s.scene_id == "fb_daniel_letters")).lower()
+    assert "nadia rourke" in letters and "look for the archive" in letters and "ventilation shaft" in letters
+    assert scenes.index(next(s for s in scenes if s.scene_id == "fb_daniel_letters")) > scenes.index(
+        next(s for s in scenes if s.scene_id == "fb_sophia"))                    # he answers her true version with his
 
 
 def test_mission_two_false_backstory_comes_after_the_recruitment_memories(campaign):
     ids = [s.scene_id for _, s in campaign.play_order() if s.scene_id]
     assert ids.index("l22_professor_story") > ids.index("fb_ryan_recruit")
+    assert ids.index("l22_the_question") + 1 == ids.index("l22_professor_story")   # the question comes back, then he answers
     story = text_of(next(s for _, s in campaign.play_order() if s.scene_id == "l22_professor_story")).lower()
     assert "clinical consultant" in story and "director" in story and "serum" in story
+    assert "why are you not down here yourself" in story and "that is why i chose you" in story
     assert "voss" not in story and "alexander" not in story
 
 

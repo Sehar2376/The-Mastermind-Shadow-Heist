@@ -96,26 +96,29 @@ def test_lead_placeholder_is_filled_in_transitions_too(campaign) -> None:
 # ----- where the four memories are, and nowhere else --------------------------------------------------------------
 def test_there_are_four_introductory_memories_and_four_closing_callbacks(campaign) -> None:
     m1, m2, m3 = campaign.missions
-    assert [s.subtitle for s in flashbacks(m1.outro_then)] == [
+    assert [s.subtitle for level in m1.levels for s in flashbacks(level.outro_then)] == [
         "Emma Carter - fourteen days earlier", "Ryan Mitchell - twelve days earlier",
         "Emma Carter and Ryan Mitchell - the night of the descent"]
+    assert not flashbacks(m1.outro_then)                                   # mission 1 ends on the suspicion, not on memories
     assert not flashbacks(m2.intro_then)                                   # Sophia keeps her story to herself at first
     assert [s.subtitle for s in flashbacks(m2.levels[1].intro_then)] == ["Ryan Mitchell - Sector 6, three years earlier"]
     assert [s.subtitle for s in flashbacks(m3.intro_then)] == ["Daniel Hayes - four years earlier"]
-    assert [s.subtitle for s in flashbacks(m3.levels[0].outro_then)] == ["Sophia Reed - January 2048"]
-    assert [s.title for s in flashbacks(m3.outro_then)] == ["Ten Minutes", "The Drawing", "The Month I Waited", "The Kindest Voice"]
-    assert len(flashbacks(all_story_scenes(campaign))) == 10   # nine memories and the first meeting
+    assert [s.subtitle for s in flashbacks(m3.levels[0].outro_then)] == ["Sophia Reed - January 2048",
+                                                                         "Daniel Hayes - three months after the invoice"]
+    assert [s.title for s in flashbacks(m3.outro_then)] == ["Ten Minutes", "The Drawing", "The Month I Waited", "The Kindest Voice",
+                                                            "If We Get Out"]
+    assert len(flashbacks(all_story_scenes(campaign))) == 12
 
 
 def test_only_two_levels_hold_a_memory_and_never_the_opening_or_ending(campaign) -> None:
-    """Ryan's wall (2.2) and Sophia's Unit 9 (3.1) are told later, inside the levels, once the team has earned them."""
+    """Memories are spread through the levels, one at a time, so the player is never handed them all at once."""
     assert not campaign.opening.is_flashback and not campaign.ending.is_flashback
     holders = [f"{mi + 1}.{li + 1}" for mi, mission in enumerate(campaign.missions) for li, level in enumerate(mission.levels)
                if flashbacks([level.intro, level.outro, *level.intro_then, *level.outro_then])]
-    assert holders == ["2.2", "3.1"]
+    assert holders == ["1.1", "1.2", "1.3", "2.2", "3.1"]
     assert sorted(s.trigger for s in flashbacks(all_story_scenes(campaign))) == sorted([
-        "first-doubt", "first-doubt", "first-doubt", "sophia-snaps", "meeting-daniel", "the-badge",
-        "final-moment-sophia", "final-moment-ryan", "final-moment-daniel", "final-moment-emma"])
+        "the-clipboard", "the-crack", "rule-two", "sophia-snaps", "meeting-daniel", "the-badge", "the-true-version",
+        "final-moment-sophia", "final-moment-ryan", "final-moment-daniel", "final-moment-emma", "the-notebook-falls"])
 
 
 def test_every_flashback_sits_between_two_present_day_scenes(campaign) -> None:
@@ -132,11 +135,16 @@ def test_every_flashback_sits_between_two_present_day_scenes(campaign) -> None:
 
 def test_the_lead_in_scenes_ask_the_questions_that_trigger_each_memory(campaign) -> None:
     m1, m2, m3 = campaign.missions
+    l11, l12, l13 = m1.levels
+    assert "not recorded" in text_of([l11.outro_then[0]])                 # the roster that looks like Noah's form
+    assert "crack" in text_of([l12.outro])                                # the wall Ryan cannot leave alone
+    assert "Rule two" in text_of([l13.outro])                             # the granola bar from the lay-by
     suspicion = text_of([m1.outro])
-    assert "remind me why we said yes" in suspicion.lower() and "He was right about the lift" in suspicion
+    assert "He was right about the lift" in suspicion and "Then we ask him" in suspicion
     sophia = text_of([m2.intro])
-    for beat in ("They follow noise", "Three shots", "Who are you?", "That is all you need."):
+    for beat in ("They follow noise", "Three shots", "Who are you?", "That is all you need to know.", "I don't know you."):
         assert beat in sophia                                       # she saves them first, and explains nothing
+    assert "there is something we need to ask you" in sophia      # the question the corridor interrupts
     daniel = text_of([m3.intro])
     for question in ("How long have you been in here?", "How did you even get in?", "What are you after?"):
         assert question in daniel
@@ -152,18 +160,21 @@ def play_levels(campaign, count, lead="emma"):
 
 
 def test_nothing_is_remembered_before_the_first_suspicion(campaign) -> None:
-    _, steps = play_levels(campaign, 2)  # the opening, then the ends of 1.1 and 1.2
-    assert not [scene for step in steps for scene in flashbacks(step)]
+    """The opening has no memory; then each level of mission 1 gives exactly one."""
+    _, steps = play_levels(campaign, 3)
+    assert not flashbacks(steps[0])
+    assert [len(flashbacks(step)) for step in steps[1:4]] == [1, 1, 1]
+    assert [flashbacks(step)[0].subtitle.split(" - ")[0] for step in steps[1:4]] == [
+        "Emma Carter", "Ryan Mitchell", "Emma Carter and Ryan Mitchell"]
 
 
 def test_emma_then_ryan_remember_when_level_1_3_ends(campaign) -> None:
     session, steps = play_levels(campaign, 3)
     titles = [scene.title for scene in steps[3]]
-    assert titles[:9] == ["The Service Lift", "The Message", "Back at the Lift", "The Wall", "Before the Gate", "The Lay-by",
-                          "The Lift Doors", "Going Down", "MISSION 01 COMPLETED"]
-    before_the_result_card = steps[3][:7]
-    assert [s.subtitle.split(" - ")[0] for s in flashbacks(before_the_result_card)] == [
-        "Emma Carter", "Ryan Mitchell", "Emma Carter and Ryan Mitchell"]
+    assert titles[:6] == ["The Last Granola Bar", "The Lay-by", "Seventy Minutes", "The Service Lift", "Going Down",
+                          "MISSION 01 COMPLETED"]
+    assert [scene.title for scene in steps[1]][:4] == ["Inside", "The Guard Post", "The Message", "The Next Door"]
+    assert [scene.title for scene in steps[2]][:3] == ["The Crack", "The Wall", "The Short Version"]
 
 
 def test_sophia_remembers_right_after_she_appears_and_not_before(campaign) -> None:
@@ -177,7 +188,7 @@ def test_sophia_remembers_right_after_she_appears_and_not_before(campaign) -> No
 def test_sophia_remembers_unit_9_only_when_daniel_hands_her_the_badge(campaign) -> None:
     session, steps = play_levels(campaign, 7)       # the end of 3.1
     titles = [scene.title for scene in steps[7]]
-    assert titles[:3] == ["The Camp", "Unit 9", "Late Shift"]
+    assert titles[:5] == ["The Camp", "Unit 9", "The True Version", "The Letters", "Late Shift"]
     camp = text_of([steps[7][0]])
     assert "CAPT. M. HALE" in camp and "ASH" in camp and "I want to." in camp
 
@@ -185,17 +196,20 @@ def test_sophia_remembers_unit_9_only_when_daniel_hands_her_the_badge(campaign) 
 def test_daniel_remembers_right_after_he_appears_and_not_before(campaign) -> None:
     session, steps = play_levels(campaign, 6)
     titles = [scene.title for scene in steps[6]]
-    assert titles[-3:] == ["The Fourth Member", "The Invoice", "Three Days in the Stacks"]
+    assert titles[-3:] == ["The Fourth Member", "The Invoice", "Rations"]
     before_daniel = [scene for step in steps[:6] for scene in step]
     assert "daniel" not in text_of(before_daniel).lower()
 
 
 def test_the_professors_false_backstory_comes_after_both_recruitment_memories(campaign) -> None:
     m1, m2, _ = campaign.missions
-    assert len(flashbacks(m1.outro_then)) == 3  # mission 1: both recruitments and the first meeting
-    story = campaign.missions[1].levels[1].outro  # mission 2, level 2.2
+    assert sum(len(flashbacks(level.outro_then)) for level in m1.levels) == 3  # both recruitments and the first meeting
+    level = m2.levels[1]                                                       # mission 2, level 2.2
+    assert level.outro.title == "The Question"                                 # something brings the question back
+    story = level.outro_then[0]
     assert story.title == "The Professor's Story"
     assert "clinical consultant" in text_of([story])
+    assert level.outro_then[1].title == "The Quiet Room"                       # and afterwards they sit down together
 
 
 def test_the_motivations_stay_hidden_until_the_first_memory(campaign) -> None:
@@ -242,7 +256,7 @@ def test_emmas_memory_shows_how_she_was_contacted_what_she_was_offered_and_why_s
     scene = memory_by_name(campaign, "Emma")
     text = text_of([scene])
     assert "care home" in text and "audio-only" in text                              # how he first contacted her
-    assert "records of work on memory" in text and "I cannot promise a cure" in text  # what he told her
+    assert "give memory back" in text and "the beginning of one" in text            # what he told her: a cure, carefully
     assert "My brother is in Drift" in text and "Noah" in text                       # her own motive
     assert "does not ask for money" in text and "Tomorrow. Tell me where." in text   # why she trusted him, and her answer
     assert spoken(scene, "Professor") and not spoken(scene, "Ryan")
@@ -275,10 +289,13 @@ def test_sophias_memory_is_her_background_the_operation_and_why_she_came(campaig
 def test_daniels_memory_is_the_invoice_the_source_and_why_he_came(campaign) -> None:
     scene = memory_by_name(campaign, "Daniel")
     text = text_of([scene])
-    assert "Calder Services" in text and "kept breathing" in text                    # the suspicious information
-    assert "Dr. Nadia Rourke" in text and "look for the archive" in text              # how he followed it
-    assert "ventilation shaft" in text and "who kept paying for the air" in text      # why he entered, what he wants
-    assert not spoken(scene, "Professor")
+    assert "Calder Services" in text and "kept breathing" in text                    # what he tells strangers: the money
+    assert "Rourke" not in text                                                      # the source is kept back
+    letters = next(s for s in flashbacks(all_story_scenes(campaign)) if s.scene_id == "fb_daniel_letters")
+    later = text_of([letters])
+    assert "Dr. Nadia Rourke" in later and "look for the archive" in later           # told only once trust is earned
+    assert "ventilation shaft" in later and "who kept paying for the air" in later
+    assert not spoken(scene, "Professor") and not spoken(letters, "Professor")
 
 
 def test_the_professor_says_hales_name_before_anyone_tells_him(campaign) -> None:
@@ -302,7 +319,7 @@ def test_the_professor_in_the_memories_is_kind_and_says_nothing_that_gives_him_a
 
 
 def test_a_careful_player_can_catch_the_inconsistency_in_mission_2(campaign) -> None:
-    text = text_of([campaign.missions[1].levels[1].outro])
+    text = text_of(campaign.missions[1].levels[1].outro_then[:1])
     assert "You told me you left before the worst of it." in text
     assert "Samuel called me back" in text and "I left that part out" in text
 
@@ -326,7 +343,7 @@ def test_the_confrontation_is_recognised_by_sound_then_face_then_voice(campaign)
 def collect_pages(campaign, lead="emma"):
     manager = new_state_manager(profile=PlayerProfile(), campaign=campaign)
     session = CampaignSession(campaign, lead)
-    scenes = session.opening_scenes()[:1] + tuple(campaign.missions[0].outro_then[:2])
+    scenes = session.opening_scenes()[:1] + tuple(campaign.missions[0].levels[0].outro_then[:2])
     state = CutsceneState(manager, scenes, lambda: None)
     pages = []
     while True:
@@ -349,7 +366,7 @@ def test_a_memory_page_has_its_own_frame_and_names_who_remembers(campaign) -> No
 def test_the_way_into_and_out_of_a_memory_is_shown(campaign) -> None:
     _, pages = collect_pages(campaign)
     text = " ".join(" ".join(pages).split())
-    assert "~ The cold of the lab fades." in text and "Emma opens her eyes. ~" in text
+    assert "~ The clipboard is cold in her hand." in text and "calling her name from the next door. ~" in text
 
 
 def test_memory_pages_fit_the_screen_width(campaign) -> None:
@@ -379,14 +396,15 @@ def test_the_whole_story_shows_the_memories_in_order_and_never_before_their_mome
     assert main.main(["--demo", "--no-log"]) == 0
     out = capsys.readouterr().out
     flat = " ".join(out.split())
-    first_level = flat.index("LEVEL 1.1 - PLAN YOUR ROUTE")
     marks = {name: flat.index(f"FLASHBACK // {name}") for name in ("EMMA CARTER", "RYAN MITCHELL", "SOPHIA REED", "DANIEL HAYES")}
-    assert min(marks.values()) > flat.index("LEVEL 1.3 - PLAN YOUR ROUTE")                 # nothing before the end of 1.3
-    assert marks["EMMA CARTER"] < marks["RYAN MITCHELL"] < flat.index("MISSION 01 COMPLETED")
+    assert flat.index("LEVEL 1.1 - PLAN YOUR ROUTE") < marks["EMMA CARTER"] < flat.index("LEVEL 1.2 - PLAN YOUR ROUTE")
+    assert flat.index("LEVEL 1.2 - PLAN YOUR ROUTE") < marks["RYAN MITCHELL"] < flat.index("LEVEL 1.3 - PLAN YOUR ROUTE")
+    assert flat.index("LEVEL 1.3 - PLAN YOUR ROUTE") < flat.index("FLASHBACK // EMMA CARTER AND RYAN MITCHELL") < flat.index(
+        "MISSION 01 COMPLETED")
     assert flat.index("LEVEL 3.1 - PLAN YOUR ROUTE") < marks["SOPHIA REED"] < flat.index("LEVEL 3.2 - PLAN YOUR ROUTE")
     assert flat.index("LEVEL 2.2 - PLAN YOUR ROUTE") > flat.index("FLASHBACK // RYAN MITCHELL - SECTOR 6, THREE YEARS")
     assert flat.index("MISSION 03 - THE TRUTH BEHIND EREBOS") < marks["DANIEL HAYES"] < flat.index("LEVEL 3.1 - PLAN YOUR ROUTE")
-    assert first_level < marks["EMMA CARTER"] and flat.count("FLASHBACK //") >= 4
+    assert flat.count("FLASHBACK //") >= 4
     assert flat.index("The Professor's Story".upper()) > marks["RYAN MITCHELL"]            # the lie follows the memories
     assert flat.count("I am Alexander Voss") + flat.count("My name is Alexander Voss") >= 1
     assert flat.index("My name is Alexander Voss") > flat.index("LEVEL 3.3 - PLAN YOUR ROUTE")
@@ -432,9 +450,10 @@ def test_the_finale_plays_the_deaths_in_order_with_a_memory_at_each_one(campaign
     m3 = campaign.missions[2]
     sequence = [m3.outro, *m3.outro_then]
     assert [s.title for s in sequence] == ["The Release", "Ten Minutes", "Holding the Door", "The Drawing", "The Wheel",
-                                           "The Month I Waited", "The Recorder", "The Kindest Voice", "The Door Gives Way", "The File"]
+                                           "The Month I Waited", "The Notebook", "The Kindest Voice", "The Door Gives Way",
+                                           "If We Get Out", "The Sea", "The File"]
     assert [s.subtitle.split(" - ")[0] for s in sequence if s.is_flashback] == ["Sophia Reed", "Ryan Mitchell", "Daniel Hayes",
-                                                                                "Emma Carter"]
+                                                                                "Emma Carter", "The four of them"]
     assert not campaign.ending.is_flashback
 
 
@@ -464,6 +483,8 @@ def test_each_callback_also_repeats_a_line_of_the_character_themself(campaign, n
 
 def test_each_callback_is_short(campaign) -> None:
     for scene in flashbacks(campaign.missions[2].outro_then):
+        if not scene.trigger.startswith("final-moment"):
+            continue                                       # the last memory is the whole conversation, on purpose
         assert len(scene.lines) <= 9
         assert len([line for line in scene.lines if line.who]) <= 6
         assert sum(len(line.text) for line in scene.lines) < 1100

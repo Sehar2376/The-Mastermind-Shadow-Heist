@@ -27,3 +27,15 @@ Decisions that differ from earlier instructions are listed in `docs/story_contin
 - Reveal: Emma recognises the two soft taps she heard under the radio static (planted 3 times), then the uncut photo, then the voice; Sophia: "I never told you his name."
 - Removed "Not everything you are told is true" (briefing, How to Play) and the README spoiler line. New first radio line.
 - Tests updated to the new design: 1495 passing.
+- Sophia and Daniel do not trust the team at first: Sophia only says she is looking for missing people ('That is all you need to know'); Daniel suspects they work for the Director until Sophia vouches for them.
+
+## Story revision v3 (23 Nov 2026)
+- Memories are spread through Mission 1: Emma's call after 1.1 (a duty roster that says "not recorded"), Ryan's call after 1.2 (a cracked wall), the lay-by after 1.3 (the last granola bar). Mission 1 now ends on the suspicion: "he tells us who he is."
+- Mission 2: Emma starts to ask the Professor at the bottom of the lift; the dropped wrench and Sophia's rescue knock the question out of her head. In 2.2 the Professor knows which drawer sticks, the question comes back, and he answers: he hid his name because the Director would kill him, he is the last man who saw the formula made, and he chose them because they wanted the truth. Then they sit in the quiet room.
+- Ryan's "Define anything / eat / tie" jokes replaced with jokes anyone can follow. The team's food and spare batteries are lost in a stairwell at the end of Mission 2.
+- Mission 3: Daniel and the team suspect each other; he shares only the invoice, then food and batteries (Ryan overacts his hunger). After Sophia's Unit 9 story (Emma comforts her; Hale's goodbye; she cries) Daniel tells the rest: Rourke's letters. In 3.2 Ryan gets Sophia moving with a joke about Hale and stairs.
+- The taps are only a background sound until the vault ("something ticks twice under the static").
+- Rourke's log: the sample is the carrier, not a cure; there is no cure yet. She names the consultant, Julian Mercer. Emma hesitates (Noah); Sophia and Daniel vote to burn; Emma agrees.
+- The vault: Daniel turns over the badge from the shaft, DR. J. MERCER. The Professor wore a dead man's story. Voss explains his method gently and convincingly (emotion is where people break). He shows Noah live on a tablet; Emma gives him the sample.
+- The Release: the fifth stage (the hollowed obey his tone), why he never came himself, grey gas, Holding Ring B opens. Daniel writes everything in his notebook; the duct is welded shut; the notebook falls. Then the "If we get out" conversation as a memory, a dream of the world they meant to save, and "It never happens."
+- New tests: tests/test_story_v3.py. All story tests updated to the new structure; clue ledger updated (dead_consultant, not_a_cure, the_fifth_stage).

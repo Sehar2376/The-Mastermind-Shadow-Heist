@@ -31,7 +31,7 @@ def scene_text(*scenes) -> str:
 
 def finale_text(campaign) -> str:
     m3 = campaign.missions[2]
-    return scene_text(m3.levels[2].outro, m3.outro, *m3.outro_then)
+    return scene_text(m3.levels[2].outro, *m3.levels[2].outro_then, m3.outro, *m3.outro_then)
 
 
 def story_strings():
@@ -102,7 +102,7 @@ def test_ryan_seals_the_vault_door_from_the_corridor_side_with_daniel_and_emma_i
 def test_the_finale_visits_the_four_places_in_a_walkable_order(campaign) -> None:
     """East end (Voss, Emma) -> west end (Sophia) -> middle (the vault, Ryan, Daniel, Emma): the order of the text."""
     text = finale_text(campaign)
-    order = [text.index(marker) for marker in ("runs west to east", "Emma runs east", "She plants herself in the doorway",
+    order = [text.index(marker) for marker in ("runs west to east", "Emma walks forward and puts the container", "She plants herself in the doorway",
                                                "Ryan shoves Daniel and Emma through", "Inside the vault, Daniel shoves Emma")]
     assert order == sorted(order)
 
@@ -167,7 +167,7 @@ def test_the_missing_staff_numbers_add_up() -> None:
 
 
 def test_rourkes_messages_to_daniel_stop_before_she_hides(campaign) -> None:
-    daniel = scene_text(campaign.missions[2].intro_then[0])
+    daniel = scene_text(next(s for s in campaign.missions[2].levels[0].outro_then if s.scene_id == "fb_daniel_letters"))
     assert "Three months later a message arrives" in daniel and "the ventilation monitor someone is still paying for" in daniel
     assert "For a few months she writes to him" in daniel and "Three years later he drives to Calder Ridge" in daniel
     assert "for a year" not in daniel.lower() and "two years later" not in daniel.lower()

@@ -83,7 +83,7 @@ def test_the_signature_phrase_is_the_professors_and_never_in_the_recording_or_th
     assert "take your time" not in recording and "little phrase" in recording
     files = " ".join(strings(load(level_file("3.2")))).lower() + " ".join(strings(load("puzzles.json")["levels"]["3.2"])).lower()
     assert "take your time" not in files
-    assert "take your time" in " ".join(strings(missions[0]["outro_then"])).lower()  # first heard in the memories
+    assert "take your time" in " ".join(strings(missions[0]["levels"][0]["outro_then"])).lower()  # first heard in the memories
     assert "take your time" in " ".join(strings(missions[2]["levels"][2]["outro"])).lower()
 
 

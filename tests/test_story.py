@@ -226,7 +226,8 @@ def test_the_opening_introduces_the_world_the_mission_and_the_players_name(campa
 def test_finishing_a_level_in_the_middle_of_a_mission_just_continues(campaign) -> None:
     session = CampaignSession(campaign, "emma")
     step = session.finish_level(90, "Mastermind", 18, 0)
-    assert not step.finished and session.level_code == "1.2" and [s.title for s in step.scenes] == ["Inside"]
+    assert not step.finished and session.level_code == "1.2"
+    assert [s.title for s in step.scenes] == ["Inside", "The Guard Post", "The Message", "The Next Door"]
     assert session.results[0].code == "1.1" and session.results[0].points == 90
 
 
@@ -235,10 +236,10 @@ def test_finishing_a_mission_shows_its_outro_result_and_the_next_mission(campaig
     session.finish_level(90, "Mastermind", 18, 0)
     session.finish_level(80, "Professional", 12, 1)
     step = session.finish_level(70, "Professional", 12, 2)
-    assert [s.title for s in step.scenes] == ["The Service Lift", "The Message", "Back at the Lift", "The Wall",
-                                              "Before the Gate", "The Lay-by", "The Lift Doors", "Going Down", "MISSION 01 COMPLETED",
+    assert [s.title for s in step.scenes] == ["The Last Granola Bar", "The Lay-by", "Seventy Minutes", "The Service Lift",
+                                              "Going Down", "MISSION 01 COMPLETED",
                                               "MISSION 02 - THE HIDDEN IDENTITY", "A New Teammate", "The Corridor"]
-    card = " ".join(line.text for line in step.scenes[8].lines)
+    card = " ".join(line.text for line in step.scenes[5].lines)
     assert "Mission result:" in card and "MISSION 02 UNLOCKED: THE HIDDEN IDENTITY" in card
     assert session.level_code == "2.1" and [c.id for c in session.team] == ["ryan", "emma", "sophia"]
     assert not step.finished
@@ -251,9 +252,10 @@ def test_the_last_level_ends_the_story_with_the_betrayal_and_the_ending(campaign
     assert session.level_code == "3.3" and [c.id for c in session.team] == ["emma", "ryan", "sophia", "daniel"]
     step = session.finish_level(50, "Amateur", 20, 0)
     assert step.finished and session.finished
-    assert [s.title for s in step.scenes] == ["The Professor Arrives", "The Release", "Ten Minutes", "Holding the Door",
-                                              "The Drawing", "The Wheel", "The Month I Waited", "The Recorder",
-                                              "The Kindest Voice", "The Door Gives Way", "The File", "Project Erebos"]
+    assert [s.title for s in step.scenes] == ["The Professor Arrives", "The Tablet", "The Release", "Ten Minutes",
+                                              "Holding the Door", "The Drawing", "The Wheel", "The Month I Waited", "The Notebook",
+                                              "The Kindest Voice", "The Door Gives Way", "If We Get Out", "The Sea", "The File",
+                                              "Project Erebos"]
     text = " ".join(line.text for s in step.scenes for line in s.lines)
     assert "HUMANITY HAS FALLEN" in text and "Let the new world begin" in text
     assert len(session.results) == 9
@@ -289,7 +291,8 @@ def test_the_professors_identity_is_revealed_only_in_the_final_confrontation(cam
 def test_the_professors_motives_are_spoken_only_in_the_confrontation(campaign) -> None:
     early = " ".join(_scene_text(s) for m in campaign.missions[:2] for s in (m.intro, m.outro)) + " ".join(
         _scene_text(s) for m in campaign.missions[:2] for level in m.levels for s in (level.intro, level.outro))
-    late = _scene_text(next(l for l in campaign.missions[2].levels if l.code == "3.3").outro)
+    level = next(l for l in campaign.missions[2].levels if l.code == "3.3")
+    late = " ".join(_scene_text(s) for s in (level.outro, *level.outro_then))
     for secret in ("a world that obeys", "a world that is spared", "every subject is stable"):
         assert secret not in early.lower(), secret
     assert "a world that obeys you" in late.lower() and "a world that is spared" in late.lower()
