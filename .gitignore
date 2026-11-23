@@ -9,3 +9,13 @@ saves/
 .idea/
 .DS_Store
 save/
+/mastermind/
+.venv/
+node_modules/
+.pytest_cache/
+playwright-report/
+test-results/
+demo.txt
+full_demo.txt
+__pycache__/
+*.pyc

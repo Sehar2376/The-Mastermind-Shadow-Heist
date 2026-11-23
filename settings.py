@@ -1,5 +1,4 @@
-
-"""Central configuration for Mastermind: The Shadow Heist.
+"""Central configuration for Mastermind: Shadow Heist.
 
 Every tunable number or string lives here so that no "magic numbers" are
 scattered through the code. This module must stay free of engine imports
@@ -13,7 +12,8 @@ from pathlib import Path
 from typing import Final
 
 # --- Game ---------------------------------------------------------------------
-TITLE: Final[str] = "Mastermind: The Shadow Heist"
+TITLE: Final[str] = "Mastermind: Shadow Heist"
+SUBTITLE: Final[str] = "THE LAST FORMULA"  # the storyline title, shown under the game title
 TAGLINE: Final[str] = "Plan. Strategize. Escape."
 
 # --- Timing (fixed timestep, used by the 3D loop from Phase 4B) ------------------
@@ -115,7 +115,7 @@ PUZZLE_HINT_COSTS: Final[tuple[int, int, int]] = (2, 5, 10)  # score points: gen
 
 # --- Text screen (the 4A demo UI, also the planned last-resort fallback) -----------------------------------
 TEXT_UI_WIDTH: Final[int] = 74
-TITLE_STORY_HEADER: Final[str] = "MASTERMIND: THE SHADOW HEIST"  # top line of every cutscene record
+TITLE_STORY_HEADER: Final[str] = "MASTERMIND: SHADOW HEIST"  # top line of every cutscene record
 TEXT_UI_TYPING_DELAY: Final[float] = 0.012  # seconds per character when a cutscene is typed out on a real terminal
 TEXT_UI_PROMPT: Final[str] = "> "
 TEXT_UI_MAX_COMMAND_SUGGESTIONS: Final[int] = 2  # "Did you mean ...?" offers at most this many
@@ -129,19 +129,16 @@ TEXT_MENU_TRAINING: Final[str] = "Field Training (short practice course)"
 TEXT_MENU_TECH_CHART: Final[str] = "Logic and Technology Chart"
 TEXT_MENU_INSTRUCTIONS: Final[str] = "How to Play"
 TEXT_MENU_EXIT: Final[str] = "Exit"
-
 TEXT_WELCOME_LINES: Final[tuple[str, ...]] = (
     "You are the Professor.",
     "Your crew is waiting for a plan.",
     "Choose your team. Plan the route. Do not waste a minute.",
 )
-
 TEXT_STORY_WELCOME_LINES: Final[tuple[str, ...]] = (
     "A deadly disease is spreading across the world.",
     "One scientist says he is close to a cure.",
     "He needs a small team brave enough to go where no one came back from.",
 )
-
 TEXT_FIRST_TIME_TITLE_STORY: Final[str] = "Welcome"
 TEXT_WELCOME_PROMPT: Final[str] = "Press Enter to begin."
 TEXT_FIRST_TIME_TITLE: Final[str] = "Welcome, Professor"
@@ -149,7 +146,6 @@ TEXT_FIRST_TIME_QUESTION: Final[str] = "Have you played before?"
 TEXT_FIRST_TIME_NEW: Final[str] = "First time - show me how it works"
 TEXT_FIRST_TIME_RETURNING: Final[str] = "I have played before"
 TEXT_LOAD_FAILED: Final[str] = "Could not load the game data"
-
 TEXT_INSTRUCTIONS: Final[tuple[str, ...]] = (
     "  You are the Professor. Plan the route for your crew through a building.",
     "",
@@ -194,12 +190,11 @@ TEXT_STORY_INSTRUCTIONS: Final[tuple[str, ...]] = (
     "   * 'undo' takes back a step for free. Every hint costs points.",
     "   * Notes and radio calls appear the first time you enter a room.",
     "   * Some rooms hold an interactive PUZZLE. Type 'inspect' to look at it,",
-    "     then 'start' to work on it and enter your answer. Three wrong answers",
-    "     lock it (and cost minutes). Type 'hint' inside a puzzle for 3 levels",
-    "     of help, one at a time, only when you ask (each costs points).",
+    "     'start' to work on it, then type your answer. Three wrong answers",
+    "     lock it (and cost minutes). 'hint' inside a puzzle gives 3 levels of",
+    "     help, one at a time, only when you ask (each costs points).",
     "   * 'syndrome' shows the Hollow Syndrome file.",
     "   * Solve every puzzle, then reach the GOAL. 'clues' lists your clues.",
-    "   * Not everything you are told is true. Pay attention.",
 )
 
 # --- Puzzles ---
