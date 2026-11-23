@@ -1,7 +1,7 @@
 """The player's small profile: have they seen the welcome, and which one-time tips have been shown.
 
 It lives in one tiny JSON file so a new player always gets the guided first run, and a returning
-player is never told the same thing twice. It is NOT the game save (that is the SQLite save of
+player is never told the same thing twice. It is NOT the game save (that is the JSON save of
 Phase 7); it holds nothing about missions or scores.
 
 Safety rules, because a profile must never be the reason the game fails:

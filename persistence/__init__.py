@@ -1,1 +1,1 @@
-"""Saving and loading with SQLite (Phase 7). Pure logic: no game engine."""
+"""Saving and loading with JSON files (Phase 7). Pure logic: no game engine."""
