@@ -71,10 +71,12 @@ class PuzzleState(State):
         return PuzzleView(
             puzzle_id=puzzle.puzzle_id, kind=puzzle.kind, title=puzzle.title, room_name=self.room_name,
             description=puzzle.description, instructions=puzzle.instructions(), facts=puzzle.facts(),
-            hint="", relevant_clues=self.board.needed_clue_texts(self.room),
+            hint="",
+            relevant_clues=self.board.needed_clue_texts(self.room) if self.manager.puzzle_assist else (),
             missing_clues=len(self.board.missing_clues(self.room)), status=puzzle.status,
             attempts_left=puzzle.attempts_left, max_attempts=puzzle.max_attempts,
             penalty_minutes=settings.PUZZLE_LOCKOUT_PENALTY_MINUTES,
+            clues_shown=self.manager.puzzle_assist, clue_count=len(self.board.clues_held),
             diagram=puzzle.diagram(), practice_commands=puzzle.practice_commands(),
             hints_available=self.board.hint_count(self.room), hints_used=self.board.hint_level(self.room),
         )
@@ -95,7 +97,7 @@ class PuzzleState(State):
         outcome = self.board.attempt(self.room, text)
         result = outcome.result
         if outcome.new_clues:
-            self.clue_lines = list(self.board.new_clue_texts(outcome.new_clues))
+            self.clue_lines = list(self.board.describe_new_clues(outcome.new_clues, self.manager.puzzle_assist))
         if result.correct and result.counted:
             story = self.puzzle.success
             self.announcement = "CORRECT! " + (story + " " if story else "") + \

@@ -14,7 +14,7 @@ from story.campaign import Campaign
 def new_state_manager(seed: int = settings.DEFAULT_SEED, paths: DataPaths | None = None,
                       profile: PlayerProfile | None = None, show_intro: bool = False,
                       campaign: Campaign | None = None, puzzles_required: bool = False,
-                      campaign_save: CampaignSave | None = None) -> StateManager:
+                      campaign_save: CampaignSave | None = None, puzzle_assist: bool = False) -> StateManager:
     """Create a state manager.
 
     It starts at the main menu, or at the welcome screen if `show_intro` is True (what the real
@@ -22,7 +22,7 @@ def new_state_manager(seed: int = settings.DEFAULT_SEED, paths: DataPaths | None
     `campaign` switches New Game from the classic mission to the story.
     `puzzles_required` makes the story's puzzles mandatory: a level cannot be finished until they are solved.
     """
-    manager = StateManager(GameRandom(seed), profile, campaign, puzzles_required, campaign_save)
+    manager = StateManager(GameRandom(seed), profile, campaign, puzzles_required, campaign_save, puzzle_assist)
     start = WelcomeState if show_intro else HeadquartersState
     manager.reset(start(manager, paths or DataPaths()))
     manager.apply_pending()

@@ -101,7 +101,7 @@ class StateManager:
 
     def __init__(self, rng: GameRandom | None = None, profile: PlayerProfile | None = None,
                  campaign: Campaign | None = None, puzzles_required: bool = False,
-                 campaign_save: CampaignSave | None = None) -> None:
+                 campaign_save: CampaignSave | None = None, puzzle_assist: bool = False) -> None:
         # One seeded random source shared by every system, so a run is reproducible.
         self.rng = rng if rng is not None else GameRandom(settings.DEFAULT_SEED)
         self.campaign = campaign  # the story, or None for the classic game
@@ -109,6 +109,10 @@ class StateManager:
         # puzzles can be played but the route may be finished without them (the older behaviour, kept for tests).
         self.puzzles_required = puzzles_required
         self.campaign_save = campaign_save if campaign_save is not None else CampaignSave()  # story progress (memory only by default)
+        # False (normal play): a clue is announced by its title only and a puzzle screen does not list the clues it
+        # needs; the player reads the clue file (`clues`) and works out what matters. True (the automatic demo,
+        # practice and tests): the clue text is shown when found and on the puzzle screen.
+        self.puzzle_assist = puzzle_assist
         self.session: CampaignSession | None = None  # the current playthrough of the story
         self.story_finished = False  # True once a playthrough has reached THE END
         self.profile = profile if profile is not None else PlayerProfile()  # welcome + one-time tips (memory only by default)

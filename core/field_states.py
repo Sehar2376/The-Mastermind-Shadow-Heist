@@ -179,7 +179,7 @@ class FieldState(State):
         if room in self.visited:
             return
         self.visited.add(room)
-        self.clue_lines = list(self.board.new_clue_texts(self.board.visit(room)))
+        self.clue_lines = list(self.board.describe_new_clues(self.board.visit(room), self.manager.puzzle_assist))
         self.messages += list(self.mission.arrival_lines(room))
         self._say(f"You enter {self.mission.name_of(room)}.")
         slot = self.board.slot(room)

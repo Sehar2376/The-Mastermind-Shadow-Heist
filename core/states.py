@@ -133,6 +133,7 @@ class WelcomeState(State):
         story = manager.campaign
         self.title = story.title if story else settings.TITLE
         self.tagline = story.tagline if story else settings.TAGLINE
+        self.subtitle = settings.SUBTITLE if story else ""  # the storyline title (THE LAST FORMULA)
         self.lines = settings.TEXT_STORY_WELCOME_LINES if story else settings.TEXT_WELCOME_LINES
         self.prompt = settings.TEXT_WELCOME_PROMPT
 
@@ -398,7 +399,7 @@ class RoutePlanningState(State):
         if board is not None:  # the puzzle layer; when the game requires puzzles, the route cannot finish without them
             self.route.requirement = self._puzzle_requirement
             self.route.penalty_minutes = lambda: float(board.penalty_minutes)
-            self.clue_lines = list(board.new_clue_texts(board.visit(mission.start)))
+            self.clue_lines = list(board.describe_new_clues(board.visit(mission.start), manager.puzzle_assist))
         # The map opens by itself at the first step only for a player who has never seen it. After the
         # front end has shown it once, it appears only when the player asks (`map`).
         self.show_overview = not manager.profile.has_seen("route_map")
@@ -618,7 +619,7 @@ class RoutePlanningState(State):
         board = self.board
         if board is None:
             return
-        self.clue_lines = list(board.new_clue_texts(board.visit(room)))
+        self.clue_lines = list(board.describe_new_clues(board.visit(room), self.manager.puzzle_assist))
         slot = board.slot(room)
         if slot is None or slot.puzzle.solved:
             return
