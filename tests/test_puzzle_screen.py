@@ -21,10 +21,14 @@ from ui.text_ui import TextUI, render_clues, render_state, _puzzle_panel
 LEVELS = ["1.1", "1.2", "1.3", "2.1", "2.2", "2.3", "3.1", "3.2", "3.3"]
 
 
-def level_game(code: str = "1.1", required: bool = True, lead: str = "emma"):
-    """A story game standing in the route-planning screen of one level, with a text UI that collects its output."""
+def level_game(code: str = "1.1", required: bool = True, lead: str = "emma", assist: bool = True):
+    """A story game standing in the route-planning screen of one level, with a text UI that collects its output.
+
+    `assist` is the practice mode (clue text shown when found and on the puzzle screen); most tests here use it so they
+    can read the clues. The tests for normal play pass assist=False.
+    """
     campaign = load_campaign()
-    manager = new_state_manager(profile=PlayerProfile(), campaign=campaign, puzzles_required=required)
+    manager = new_state_manager(profile=PlayerProfile(), campaign=campaign, puzzles_required=required, puzzle_assist=assist)
     session = CampaignSession(campaign, lead)
     while session.level_code != code:
         session.finish_level(100, "A", 10.0, 0)
@@ -623,7 +627,7 @@ def test_bad_story_lines_are_rejected(story) -> None:
 def test_the_final_cutscene_builds_on_the_testimony() -> None:
     import json
     outro = json.dumps(load_campaign_outro())
-    assert "suddenly opens" not in outro and "Her testimony is true" in outro and "walks into the light" not in outro and "door at the end of the corridor opens" in outro
+    assert "suddenly opens" not in outro and "Her testimony is true" in outro and "walks into the light" not in outro and "a hidden door beside it opens" in outro
 
 
 def load_campaign_outro():
