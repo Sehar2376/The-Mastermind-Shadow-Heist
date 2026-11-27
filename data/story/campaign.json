@@ -44,7 +44,23 @@
         "who": "Noah",
         "text": "Do you need anything?"
       },
-      "It is the phrase of the Sleepers. He used to ask whether he was safe. Now he asks what you need. Cut to black.",
+      "It is the phrase of the Sleepers. He used to ask whether he was safe. Now he asks what you need.",
+      {
+        "who": "",
+        "text": "Sector 6. The rebuilt wall, the row of painted names, the small plaque under the last one.",
+        "lead": "ryan"
+      },
+      {
+        "who": "",
+        "text": "The man selling flowers sets out his buckets beside the wall. Nobody stops at LEAH MITCHELL today.",
+        "lead": "ryan"
+      },
+      {
+        "who": "",
+        "text": "Then, like everyone else in the street, he stops, and lifts his head toward a sound too low to hear.",
+        "lead": "ryan"
+      },
+      "Cut to black.",
       "THE END."
     ]
   },
@@ -107,6 +123,16 @@
             "lines": [
               "The first thing Emma and Ryan understood is that nobody left. Erebos was not evacuated. It stopped.",
               "Coffee mugs with dried rings sit beside keyboards. Coats hang on hooks. Three vehicles in the yard still have their keys in the ignition. A wall clock is stopped at 9:40, and a calendar is turned to August 2045.",
+              {
+                "who": "",
+                "text": "Emma looks at the mugs the way she would look at a ward left in a hurry. Half-drunk. Nothing knocked over. Nobody was hurt in this room. They just stopped.",
+                "lead": "emma"
+              },
+              {
+                "who": "",
+                "text": "Ryan reads the ceiling out of habit. No sag, no fresh cracks, no rubble. Whatever stopped this room, it was not the ceiling.",
+                "lead": "ryan"
+              },
               "Nobody packed. Nobody ran in order. Something happened, and everyone stopped what they were doing.",
               "The Main Door opens onto the security wing, dark and humming."
             ],
@@ -312,6 +338,7 @@
               "transition_out": "The street fades. The control room hums. Ryan takes his hand off the wall.",
               "lines": [
                 "Sector 6, after midnight. The quarantine wall stands where it was rebuilt: sheet steel over the gap, a warning sign, and a row of names painted beside it by a charity. A small plaque under the last name reads: THE REMEMBERED, a project of the Halden-Marsh Foundation. Ryan runs a gloved hand along a crack that is not in the official report.",
+                "Under the plaque, someone has written in black marker: ASK THE ENGINEER. Someone else has tried to scrub it off. Not hard enough.",
                 {
                   "who": "Ryan",
                   "text": "Same crack. Same side. Every time."
@@ -319,7 +346,7 @@
                 "His work phone buzzes. Unknown number, no name. He almost lets it ring.",
                 {
                   "who": "Professor",
-                  "text": "Mr. Mitchell. Forgive the hour. I read the dissent you filed after the Sector 6 review. Eleven pages. I suspect I am the only person who read past the first."
+                  "text": "Mr. Mitchell. Forgive the hour. I read the warning you filed before the Sector 6 wall went up. Eleven pages. I suspect I am the only person who read past the first."
                 },
                 {
                   "who": "Ryan",
@@ -352,7 +379,7 @@
                 },
                 {
                   "who": "Professor",
-                  "text": "Your wall did not fail where you think the trouble began. If you want to know where it began, the answer is in that building. I need someone who can open what is mechanical and restore what is electrical. I have asked a neuroscientist, Dr. Emma Carter, to read what you cannot."
+                  "text": "I am not calling about your wall. What is in that building could help a great many people, if someone can reach it. I need someone who can open what is mechanical and restore what is electrical. I have asked a neuroscientist, Dr. Emma Carter, to read what you cannot."
                 },
                 {
                   "who": "Ryan",
@@ -365,7 +392,7 @@
                 "Ryan looks along the row of painted names and stops at one he does not read aloud. He looks at it for a long time.",
                 {
                   "who": "Ryan",
-                  "text": "If it's real, somebody should see it. If it isn't, I'd like to find out for myself."
+                  "text": "If there is something in there that helps people, somebody should go and get it. It might as well be somebody useful."
                 },
                 {
                   "who": "Ryan",
@@ -411,6 +438,11 @@
                   "who": "Emma",
                   "text": "Mine neither."
                 },
+                {
+                  "who": "",
+                  "text": "Emma has noticed he touches every wall they pass, and that his hand is steadier on a wall than anywhere else. She does not ask. Not yet.",
+                  "lead": "emma"
+                },
                 "They walk on, a little closer together than before."
               ]
             }
@@ -436,7 +468,12 @@
                 "who": "Ryan",
                 "text": "You agreed to it. An hour before the gate, in the rain. You said three."
               },
-              "Emma takes it. For the first time since the gate, she nearly laughs."
+              "Emma takes it. For the first time since the gate, she nearly laughs.",
+              {
+                "who": "",
+                "text": "Ryan watches her eat it. Somebody should look after the person who looks after everybody else. He does not say that out loud either.",
+                "lead": "ryan"
+              }
             ]
           },
           "outro_then": [
@@ -699,6 +736,11 @@
           },
           "A light hits them from behind. Three shots, fast and clean. The shapes drop. A fourth comes out of the dark at Emma's shoulder, and a fourth shot puts it down.",
           {
+            "who": "",
+            "text": "Emma looks at the fallen shapes before she looks at the shooter. Stage four. Hollowing. She has read about it for years. She has never stood this close to it.",
+            "lead": "emma"
+          },
+          {
             "who": "Sophia",
             "text": "Down. Now. Hands where I can see them."
           },
@@ -834,6 +876,11 @@
               {
                 "who": "Sophia",
                 "text": "It's Tuesday somewhere."
+              },
+              {
+                "who": "",
+                "text": "When nobody is looking, Ryan ties it a seventh time. Just to be sure.",
+                "lead": "ryan"
               }
             ]
           }
@@ -984,7 +1031,12 @@
                   "who": "Ryan",
                   "text": "Safety regulations."
                 },
-                "Emma laughs once, surprised, as if it had been taken from her. Nobody mentions it."
+                "Emma laughs once, surprised, as if it had been taken from her. Nobody mentions it.",
+                {
+                  "who": "",
+                  "text": "Emma takes her own pulse without meaning to. Ninety-two. She lets it go.",
+                  "lead": "emma"
+                }
               ]
             },
             {
@@ -1047,7 +1099,7 @@
               "Ryan is out of earshot, testing a hinge with his thumb. The radio speaks very quietly, only to the two women.",
               {
                 "who": "Professor (radio)",
-                "text": "Go gently with Mr. Mitchell. Three years ago he designed the quarantine wall in Sector 6. He warned them the steel was too thin. Eleven pages. They built it anyway, to save money. It held for six days."
+                "text": "Go gently with Mr. Mitchell. Three years ago he designed the quarantine wall in Sector 6. He warned them, in eleven pages, what would happen if they poured less concrete than he drew. They poured less anyway, to save money. It held for six days."
               },
               {
                 "who": "Sophia",
@@ -1070,7 +1122,7 @@
               "transition_in": "Ryan's thumb stops on the hinge. The cold of the chamber becomes the cold of a street in Sector 6, three years ago.",
               "transition_out": "The street is gone. The hinge is under his thumb, and the chambers are quiet again.",
               "lines": [
-                "Sector 6, the first week of the quarantine. Sirens three streets away. A wall of sheet steel across the end of a road, still warm from the welding.",
+                "Sector 6, the first week of the quarantine. Sirens three streets away. A concrete wall across the end of a road, the shuttering boards still on it.",
                 {
                   "who": "Leah",
                   "text": "You built that? It's very ugly."
@@ -1091,8 +1143,8 @@
                   "who": "Leah",
                   "text": "Exactly. Go home, Ry. I'll call you tomorrow. I'll bring the good biscuits."
                 },
-                "She waves through the gap before it is sealed. She is on the inside, with the clinic, because she is a nurse and the clinic is where she works.",
-                "Six days later, at two in the morning, the steel buckles along a seam he had marked in red on page four. Forty-one people are on the wrong side when the crowd comes through.",
+                "She waves through the gap before it is sealed. She is on the inside, with the clinic, because she is a doctor and the clinic is where she works.",
+                "Six days later, at two in the morning, the concrete splits along a seam he had marked in red on page four. Forty-one people are on the wrong side when the crowd comes through.",
                 "Three years later. A row of names painted on the rebuilt wall. Ryan stands in front of one of them: LEAH MITCHELL. He makes a joke to the man selling flowers. The man laughs. Ryan smiles too, but only with his mouth."
               ]
             },
@@ -1114,7 +1166,12 @@
                   "who": "Ryan",
                   "text": "I'll put it on my headstone."
                 },
-                "This time Emma smiles. So, very slightly, does Sophia."
+                "This time Emma smiles. So, very slightly, does Sophia.",
+                {
+                  "who": "",
+                  "text": "Ryan takes the torch and checks the next hinge with it. Concrete, steel, hinges. Things that tell you the truth if you look at them properly.",
+                  "lead": "ryan"
+                }
               ]
             }
           ]
@@ -1175,12 +1232,14 @@
         "title": "The Fourth Member",
         "lines": [
           "Level 7 is a cathedral of paper. Shelves rise into the dark. Somewhere between the stacks, slow footsteps. Then something scraping along the floor.",
-          "Sophia raises the gun. Emma pulls Ryan behind a shelf. Nobody breathes.",
+          "Sophia lifts one hand: stop. Emma pulls Ryan behind a shelf. Nobody breathes.",
           {
             "who": "Ryan",
             "text": "Tell me that is a librarian."
           },
-          "The scraping stops. A shelf moves. A camera flash goes off in their faces.",
+          "Two aisles over, a man is pressed flat against the shelves with a camera held to his chest. An infected in a torn grey uniform stands an arm's length from him, head tilted, listening to him breathe.",
+          "Sophia does not draw the gun. One shot in here would wake the whole floor. She goes the long way round the shelf and puts it down from behind with a length of pipe. It makes less noise than the man's heartbeat.",
+          "The man's camera goes off by accident. The flash lights up all four faces. Sophia's hand goes to the gun on her hip.",
           {
             "who": "Daniel",
             "text": "Don't shoot. I'm not dead. I'm a journalist."
@@ -1188,6 +1247,15 @@
           {
             "who": "Ryan",
             "text": "In fairness, from here that is a hard call."
+          },
+          {
+            "who": "Daniel (to Sophia)",
+            "text": "Thank you. That was very quiet. It does not mean I trust you. It means I am alive."
+          },
+          {
+            "who": "",
+            "text": "Emma looks him over the way she would a patient in triage. Thin, dry lips, steady hands. Three days, rationed hard. Before anything else, she asks how much water he has left.",
+            "lead": "emma"
           },
           {
             "who": "Sophia",
@@ -1212,6 +1280,11 @@
           {
             "who": "Daniel",
             "text": "Through a vent on the north face. It drops a long way. I was not the first person to use it. There is a man at the bottom who never got out. Years ago, by the look of him. I took his badge for the record. It is face down in my notebook. I have not had the stomach to turn it over."
+          },
+          {
+            "who": "",
+            "text": "Ryan works out the drop from the north-face vent in his head and decides not to say the number out loud.",
+            "lead": "ryan"
           },
           {
             "who": "Sophia",
@@ -2049,6 +2122,16 @@
                   "text": "Then I will write on you."
                 },
                 "Emma holds the photograph of Noah and does not look at it. Sophia keeps one hand on the badge.",
+                {
+                  "who": "",
+                  "text": "If Noah were in this lift he would ask whether it was raining. She has no idea what she would tell him.",
+                  "lead": "emma"
+                },
+                {
+                  "who": "",
+                  "text": "Ryan thinks about a bookshelf, for no reason at all, and laughs once, quietly. Nobody asks.",
+                  "lead": "ryan"
+                },
                 "The lift settles. Sophia hauls the gate open. \"Hands,\" she says, and for once nobody makes a joke."
               ]
             }
@@ -2240,6 +2323,10 @@
               "who": "Ryan",
               "text": "I thought it very loudly."
             },
+            {
+              "who": "Ryan",
+              "text": "Ryan Mitchell, by the way. Engineer. Yours forever, or until the apricots run out."
+            },
             "Daniel tosses the batteries to Sophia without being asked. Her torch has been fading since the stairwell. She catches them, looks at him, and nods once.",
             {
               "who": "Sophia",
@@ -2249,6 +2336,43 @@
               "who": "Daniel",
               "text": "Your light has been dying for an hour. I noticed. Noticing is the job."
             },
+            {
+              "who": "Daniel",
+              "text": "So here is what I noticed. Mitchell. Engineer. Sector 6."
+            },
+            {
+              "who": "Ryan",
+              "text": "Here we go."
+            },
+            {
+              "who": "Daniel",
+              "text": "I wasn't on that story. But I remember the front page. SECTOR 6 WALL FAILS AFTER SIX DAYS. ENGINEER NAMED. Just the engineer. Nobody else."
+            },
+            {
+              "who": "Daniel",
+              "text": "So which is it? Did you get it wrong?"
+            },
+            {
+              "who": "Ryan",
+              "text": "No. They poured less concrete than I drew. I wrote eleven pages before the first load was poured, saying what would happen if they did, and where. I marked the seam on page four."
+            },
+            {
+              "who": "Daniel",
+              "text": "And?"
+            },
+            {
+              "who": "Ryan",
+              "text": "It went where I marked it."
+            },
+            {
+              "who": "Daniel",
+              "text": "Then why was it only your name on the front page?"
+            },
+            {
+              "who": "Ryan",
+              "text": "Because mine was on the drawing. Theirs was on the cheque."
+            },
+            "Daniel writes it down. He does not apologise. He does not ask again.",
             "The Professor welcomes him over the radio. Daniel declines an earpiece and keeps his radio on receive only.",
             {
               "who": "Daniel",
@@ -2431,7 +2555,11 @@
             },
             "The door gives way. Daniel is at the threshold, and he is the first thing it takes. The notebook slips out of Emma's hand and falls open on the stone floor, at a page that says DINNER, with four names under it.",
             "Fade to black on Emma's face. Noah's voice, from the care home that evening: Em... that's your name, right? Em.",
-            "All four are dead. The infected killed them. Voss never raised a hand."
+            {
+              "who": "",
+              "text": "All four are dead. The infected killed them. Voss never raised a hand.",
+              "lead": "emma"
+            }
           ],
           "id": "m3_door_gives_way"
         },
@@ -2502,6 +2630,104 @@
               "text": "It is on the record now."
             },
             "He writes DINNER at the top of a clean page, and four names under it. Nobody says anything for a while. It is the closest thing to a promise any of them has made down here."
+          ]
+        },
+        {
+          "id": "m3_ryan_card",
+          "kind": "card",
+          "label": "FLASHBACK",
+          "lead": "ryan",
+          "title": "A LITTLE EARLIER",
+          "lines": [
+            "The corridor side of the pressure door. Ryan Mitchell is still alive. On the other side, so are Emma and Daniel."
+          ]
+        },
+        {
+          "id": "m3_ryan_last",
+          "lead": "ryan",
+          "title": "The Corridor Side",
+          "lines": [
+            "A few minutes before the door gave way. Before the notebook fell.",
+            "The wheel is tied off with Sophia's knot. The strap is tight. Through the small glass panel Ryan can see the pedestal, and Daniel writing, and Emma pulling at the duct grille.",
+            "The grey gas lies low along the floor. At the far end of the corridor the first of them step out of the walls, heads tilted, listening.",
+            "There is nowhere to go that is not through them.",
+            "Out of habit he lays his palm on the door frame. Good steel. Good bolts. Somebody built this one properly.",
+            {
+              "who": "Ryan",
+              "text": "Of course they did."
+            }
+          ]
+        },
+        {
+          "id": "fb_ryan_leah_last",
+          "kind": "flashback",
+          "lead": "ryan",
+          "title": "Load-Bearing",
+          "subtitle": "Ryan Mitchell - Leah's flat, four years earlier",
+          "trigger": "final-moment-ryan-leah",
+          "transition_in": "The steel is cold under his palm. Then it is a bookshelf, still wobbling slightly, in a flat that smells of toast.",
+          "transition_out": "The flat is gone. He is back in the corridor, a few minutes before the end, with his back to the door he tied shut. The footsteps are close now.",
+          "lines": [
+            "Leah's flat. A Sunday. A bookshelf that has taken three hours and most of a box of screws.",
+            {
+              "who": "Leah",
+              "text": "It's leaning."
+            },
+            {
+              "who": "Ryan",
+              "text": "It is not leaning. It is load-bearing with personality."
+            },
+            "She is still in scrubs from a night shift, eating cereal out of the box. There is a stethoscope on the radiator and a pager on the arm of the sofa.",
+            {
+              "who": "Leah",
+              "text": "A man at the clinic asked if I was the doctor or the cleaner today. I said yes. He laughed so hard his stitches complained."
+            },
+            {
+              "who": "Ryan",
+              "text": "Why do you do it? Nights. Rubbish pay. People shouting."
+            },
+            {
+              "who": "Leah",
+              "text": "Because somebody has to be in the room when it goes wrong. And I'm good in the room."
+            },
+            {
+              "who": "Leah",
+              "text": "You're good at everything around the room. Walls. Doors. Lights. Same job, really. You just don't have to smile at anyone."
+            },
+            {
+              "who": "Ryan",
+              "text": "I smile at people."
+            },
+            {
+              "who": "Leah",
+              "text": "You make jokes at people. It's different."
+            },
+            "The pager goes. She is already putting her shoes on. She ruffles his hair on the way past, which he hates, which is why she does it.",
+            {
+              "who": "Leah",
+              "text": "Leave the shelf. It'll stand. You always over-engineer everything."
+            },
+            "She never asked him for anything. Not to visit more. Not to be careful. Not to carry on what she started. She went to work every night and came home tired and pleased.",
+            "After the wall, people told him what he was. One front page was enough. A stranger with a marker pen agreed.",
+            "He worked out what he wanted to be on his own, slowly, standing in front of a painted name: somebody who is in the room when it goes wrong."
+          ]
+        },
+        {
+          "id": "m3_ryan_six_minutes",
+          "lead": "ryan",
+          "title": "Six Minutes",
+          "lines": [
+            "Ryan puts his back to the door, the way you stand in front of something you built.",
+            "He had a joke ready for this. It was a good one. He lets it go.",
+            "Voss had been right about the handle. He had been wrong about what was on the other end of it.",
+            {
+              "who": "Ryan",
+              "text": "Six days would be nice. I'll take six minutes."
+            },
+            "The first of them reaches him. Then the rest. There is nowhere to go, and he does not try to go anywhere.",
+            "Ryan Mitchell dies in the corridor, on the outside of the door, with his back against it and the knot still holding. He is the first of the three to die. Behind the glass, Emma and Daniel are still alive.",
+            "The knot holds a few minutes longer than he did. What happens after that has already been told: it is the same moment the door gives way and the notebook falls.",
+            "All four are dead. The infected killed them. Voss never raised a hand."
           ]
         },
         {

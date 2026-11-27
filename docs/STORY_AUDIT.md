@@ -71,3 +71,5 @@ Removed: the repeated safety line (3x → 1x); "I don't want to lose either of y
 * The welcome logline ("One scientist says he is close to a cure") and tagline ("Who really wants to save humanity?") are unchanged; a sharp player may read them as a hint.
 * Conflict documented, not changed: the Professor's persona says he left in 2043 and returned in 2045; Voss never contradicts it. Hale's rescue team is described only as brave and in a hurry.
 * Rating tier "Mastermind" in scoring and the folder name `mastermind` are unchanged on purpose.
+
+* Story V4 (27 Nov 2026): Emma/Ryan routes and the Sector 6 continuity fixes are described in `docs/STORY_REVISION.md`.

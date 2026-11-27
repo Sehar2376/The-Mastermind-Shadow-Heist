@@ -56,3 +56,12 @@ earlier. They were kept, because you sent that file to continue from, but they a
 
 Where my continuity fixes and the upload overlapped (the finale), both were kept: the corridor geometry, "nobody has burned anything", Emma's alcove,
 and the upload's rewritten dialogue and callbacks.
+
+## Story V4 (27 Nov 2026)
+* Fixed: the original Sector 6 wall is concrete everywhere (V3 said steel in two places and concrete in the vault); Leah is a
+  doctor; Ryan's eleven pages were filed before the wall went up (V3 said "after the review" in one place).
+* Fixed: Ryan no longer joins to find out why the wall failed; Voss caused the outbreak, not the wall's failure.
+* Corrected record: Voss's name is first spoken in Level 3.2 (Rourke, naming the Director); the Professor is revealed as
+  Voss in Level 3.3.
+* Checked: Ryan dies before Emma and Daniel (he seals the pressure door from the corridor side); his route shows this
+  explicitly in a cut-back after "If We Get Out", and the door giving way is told once.

@@ -23,3 +23,6 @@ Generated from `data/story/clue_ledger.json`. `tests/test_clue_ledger.py` fails 
 | Ash, Captain Hale's call sign | a barracks password | `clue:2.1:c_ladder`<br>`arrive:3.3:vault_hall` | `scene:cb_sophia_hale` | Hale's last word to Sophia; the patch at the welded door; her last line |
 | Sophia teaches Ryan the bowline | a funny moment | `scene:l21_knot` | `scene:m3_the_wheel` | the knot that holds the vault door shut against the infected |
 | A photograph with a figure cut out | a defaced staff photo | `arrive:2.3:office` | `puzzle:p33_memory` | the uncut copy shows Voss's face |
+
+**Story V4 routes.** Every plant and payoff above is in text both routes see. `story/ledger.py` reports a clue that sits
+in a scene or line only one route sees, and checks plant-before-payoff in Emma's and in Ryan's route. No ledger entry changed.

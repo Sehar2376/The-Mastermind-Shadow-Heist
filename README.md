@@ -24,6 +24,41 @@ DFS, Dijkstra, A*, stacks, queues, priority queues, hash maps, trees) and a
 selection, the player-built route, on-request hints and scoring is finished and tested, and
 can be played in a text screen. The Panda3D screens are the next step of Phase 4B.
 
+## Windows quick start (Story V4 final package)
+
+**What you get.** The game is played in a **text window** (the terminal). That is the complete, tested way to play: the
+story (Emma's or Ryan's route), missions, route planning, puzzles, hints, saving and Continue. An **optional, experimental
+Panda3D window** also exists (`python main.py --graphical`: a 3D field mode, with menus, story and puzzles still in the
+console). It needs the `panda3d` package, it is not the finished graphical version, and it has not been tested on Windows.
+
+1. **Extract the ZIP.** Right-click `Mastermind_Shadow_Heist_Story_V4_Final.zip`, choose *Extract All...*, and open the
+   extracted `Mastermind_Shadow_Heist` folder (the one that contains `main.py` and `RUN_GAME.bat`).
+2. **Install Python** if you do not have it: Python **3.12 or 3.13** from https://www.python.org/downloads/ (3.11 also
+   runs the text game). In the installer, tick **"Add python.exe to PATH"**.
+3. **Double-click `RUN_GAME.bat`.** The first time it creates a virtual environment in `.venv` and installs
+   `requirements.txt` (pytest and Panda3D; this needs internet). Then it starts the game. Later runs start faster.
+   Extra options are passed on, for example `RUN_GAME.bat --demo` or `RUN_GAME.bat --classic`.
+4. **Start it by hand** (Command Prompt, inside the project folder):
+   ```bat
+   py -3.13 -m venv .venv
+   .venv\Scripts\activate
+   pip install -r requirements.txt
+   python main.py
+   ```
+   `python main.py` starts the story. Other ways to start: `python main.py --demo --no-log` (the whole story plays
+   itself, Emma's route), `python main.py --classic` (the original single-mission game), `python main.py --graphical`
+   (the optional Panda3D window). If `py -3.13` is not found, use `py -3.12` or `python`.
+5. **Run the tests:** `python -m pytest -q` (after step 4). `tests/test_panda3d.py` is skipped when Panda3D is not installed.
+6. **Optional Panda3D:** only `--graphical` needs it. `python scripts/check_panda3d.py` reports whether it works on your
+   computer. Panda3D supports Python 3.12 and 3.13; on 3.14 it may not install.
+7. **If something fails:**
+   * *"Python was not found"*: install Python (step 2) with "Add python.exe to PATH", then run `RUN_GAME.bat` again.
+   * *Installing requirements.txt failed*: the launcher says so and waits. The text game needs no extra packages, so press
+     a key to play anyway. To fix it, check the internet connection, or use Python 3.12 or 3.13 (usually Panda3D is the cause).
+   * *A broken `.venv`*: delete the `.venv` folder and run `RUN_GAME.bat` again.
+   * *The game stops with an error*: the window stays open with the message; the exit code is shown.
+   * Saved progress lives in the `save` folder (created on first save). Delete it to start completely fresh.
+
 ## Setup
 
 Use **Python 3.12 or 3.13** in a virtual environment. Phase 4A uses only the Python
@@ -70,8 +105,12 @@ radio, who calls himself only "the Professor", offers Emma Carter and Ryan Mitch
 institute under Calder Ridge. He guides them level by level. The story follows the MASTERMIND SHADOW HEIST Official Story Document; its text lives in `data/story/`.
 
 You play **Emma** (the researcher) or **Ryan** (the engineer). Nobody on the team knows who the Professor is.
-The crew grows as the story goes on; the Professor never appears: he speaks by radio, and his name is not shown
-anywhere until the recording in Level 3.2 and the final confrontation.
+The crew grows as the story goes on. The Professor never appears in person before the final confrontation. He speaks by radio.
+Dr. Alexander Voss is first named by Dr. Rourke in Level 3.2, and the Professor's identity is revealed in Level 3.3.
+
+Story V4: the two choices are two routes through the same story. Each route has a few observations of its own (Emma notices
+medical details, Ryan notices structures), and the last emotional moment belongs to the character you play: Emma and Noah,
+or Ryan and his sister Leah. The events, clues and deaths are the same. See `docs/STORY_REVISION.md`.
 
 | Mission | Crew | Levels (each is a map you plan a route through) |
 |---|---|---|

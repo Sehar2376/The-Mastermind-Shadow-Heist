@@ -39,3 +39,10 @@ Decisions that differ from earlier instructions are listed in `docs/story_contin
 - The vault: Daniel turns over the badge from the shaft, DR. J. MERCER. The Professor wore a dead man's story. Voss explains his method gently and convincingly (emotion is where people break). He shows Noah live on a tablet; Emma gives him the sample.
 - The Release: the fifth stage (the hollowed obey his tone), why he never came himself, grey gas, Holding Ring B opens. Daniel writes everything in his notebook; the duct is welded shut; the notebook falls. Then the "If we get out" conversation as a memory, a dream of the world they meant to save, and "It never happens."
 - New tests: tests/test_story_v3.py. All story tests updated to the new structure; clue ledger updated (dead_consultant, not_a_cure, the_fifth_stage).
+
+## Story V4 (27 Nov 2026, approved)
+- Engine: route-only scenes and lines (`"lead"`), card frame label (`"label": "FLASHBACK"`), scene lists up to 16, clue ledger
+  checked in both routes. Files: `story/campaign.py`, `story/session.py`, `story/ledger.py`, `ui/text_ui.py` (card frame label).
+- Story: Phase 1 shared continuity fixes and Phase 2 route content in `data/story/campaign.json`. Details in `docs/STORY_REVISION.md`.
+- Tests: new `tests/test_story_v4.py`; `tests/test_flashbacks.py` made route-aware (scene limit 16, finale and memory counts per route).
+- Polish: Leah's speaker tag `[L.M]` (`ui/panels.py`). Status: Story V4 Phase 2 LOCKED; final run 1563 passed, 1 skipped.

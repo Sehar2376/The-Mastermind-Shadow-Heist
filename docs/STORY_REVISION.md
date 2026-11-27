@@ -48,3 +48,43 @@ Approved plan, implemented. Game title: **Mastermind: Shadow Heist**. The storyl
 * The new text has had no human read-through.
 * The Halden-Marsh clue makes a careful player suspect the Director's money earlier; it does not point at the Professor.
 * Not changed: JSON schemas, ids, saves, puzzles and answers, mission order, the final Noah scene's central beats.
+
+## Story V4 (27 Nov 2026): Phase 1 and Phase 2 complete and LOCKED
+Spec: `Shadow_Heist_Story_V4_Final_Specification_v3` (project docs). Two routes, one story: the player chooses Emma or Ryan,
+both live through the same events, clues and deaths.
+
+**Engine.** A scene or a single line may carry `"lead": "emma"` or `"lead": "ryan"`; without it, every route sees it
+(`story/campaign.py`, `story/session.py`). A title card may carry `"label": "FLASHBACK"` (default frame: MISSION).
+Scene lists hold up to 16 scenes. Every clue must sit in shared text (checked per route by `story/ledger.py`).
+
+**Shared fixes (Phase 1).** Leah is a doctor. The original Sector 6 wall is concrete; the exact one-third cut is kept for
+Voss's reveal in 3.3. Ryan's eleven pages were a warning filed before the wall went up. The Professor recruits Ryan for his
+skill ("I am not calling about your wall"); Ryan says yes to be useful and help people. Public blame: graffiti under the
+memorial plaque (ASK THE ENGINEER) and the one front page Daniel remembers (SECTOR 6 WALL FAILS AFTER SIX DAYS. ENGINEER
+NAMED.). Sophia rescues Daniel quietly in the archive (a pipe, no shots); he thanks her and still does not trust them.
+
+**Routes (Phase 2).**
+| | Emma's route | Ryan's route |
+|---|---|---|
+| Scenes | V3 scene list, unchanged | V3 + 4 finale scenes |
+| Own lines | 6 observations (1.1, 1.2, M2 arrival, 2.2 quiet room, M3 arrival, 3.3 lift) | 6 observations (1.1, 1.3, 2.1, 2.2, M3 arrival, 3.3 lift) |
+| Finale | V3: ends on Emma and Noah; "All four are dead" after the door gives way | after "If We Get Out": card A LITTLE EARLIER, The Corridor Side, memory Load-Bearing (Leah), Six Minutes (Ryan dies first); "All four are dead" there |
+| Ending | V3 words (line 10 split before "Cut to black.") | + three lines at the Sector 6 wall before "Cut to black." |
+
+**Voss timeline (corrected).** Level 3.2: Dr. Rourke names Dr. Alexander Voss as the Director. Level 3.3: the Professor is
+revealed to be Alexander Voss. No line by the Professor names Voss, and nobody speaks as Voss before the vault.
+
+Tests: `tests/test_story_v4.py` (engine, continuity, routes, both endings, a whole Emma run and a whole Ryan run through the
+text screens). `tests/test_flashbacks.py` checks the finale and memory counts per route.
+
+**Final polish (after the Phase 2 review).** Leah's speaker tag is `[L.M]` (was `[L]`), like the other two-letter tags
+(`ui/panels.py`, tested in `tests/test_story_v4.py`). No story text changed.
+
+**Status: Story V4 Phase 2 LOCKED (27 Nov 2026).** Story text, routes, clues and endings are frozen; later changes need approval.
+
+Final test run (27 Nov 2026, Linux, Python 3.13, Panda3D not installed): `pytest -q` 1563 passed, 1 skipped
+(`test_panda3d`, no `panda3d` module), 0 failed; `python main.py --demo --no-log` and `python main.py --classic --demo
+--no-log` exit 0. **Not tested:** the Panda3D window, and Windows with Python 3.14t. `--demo` plays Emma's route; Ryan's
+route is covered by the scripted whole-campaign run in `tests/test_story_v4.py`. The new text has had one reviewer's read,
+no player read-through yet. Review patches (not a delivery package): `story_v4_phase1.patch`, `story_v4_phase2.patch`,
+`story_v4_phase1_and_2.patch`.
