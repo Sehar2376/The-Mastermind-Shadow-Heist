@@ -168,12 +168,13 @@ class CampaignSession:
         return mission_result_card(mission, self.campaign.missions[mission.number])  # numbers start at 1: the next one
 
     def _fill(self, *scenes: Scene | None) -> tuple[Scene, ...]:
-        """Drop empty scenes and put the player's first name where the text says {lead}."""
+        """Keep this route's scenes and lines only, drop empty scenes, and put the player's first name for {lead}."""
         first_name = self.lead.name.split()[0]
+        routed = (scene.for_lead(self.lead.id) for scene in scenes if scene is not None)  # this route only
         filled = tuple(replace(scene, lines=tuple(replace(line, text=line.text.replace("{lead}", first_name))
                                                   for line in scene.lines),
                                transition_in=scene.transition_in.replace("{lead}", first_name),
                                transition_out=scene.transition_out.replace("{lead}", first_name))
-                       for scene in scenes if scene is not None)
+                       for scene in routed if scene is not None)
         self.seen_scene_ids += [scene.scene_id for scene in filled if scene.scene_id]
         return filled

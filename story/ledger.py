@@ -11,6 +11,9 @@ A "where" is one of:
     ending                the ending card
     syndrome              the Hollow Syndrome file
 
+Routes (Story V4): Emma and Ryan see the same clues. Every plant and payoff must be in SHARED text (not in a scene or
+line that only one route sees), and must come before its payoff in every route. problems() checks both.
+
 Pure logic: no engine, no screen.
 """
 
@@ -21,7 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import settings
-from story.campaign import Campaign, load_campaign
+from story.campaign import SHARED, Campaign, load_campaign
 
 LEDGER_FILE = settings.STORY_DIR / "clue_ledger.json"
 
@@ -60,17 +63,23 @@ def _puzzle_data() -> dict:
     return json.loads((settings.STORY_DIR / "puzzles.json").read_text(encoding="utf-8"))["levels"]
 
 
-def resolve(where: str, campaign: Campaign | None = None) -> str:
-    """The text at a ledger location. Raises KeyError if the location does not exist."""
+def resolve(where: str, campaign: Campaign | None = None, lead: str | None = None) -> str:
+    """The text at a ledger location. Raises KeyError if the location does not exist.
+
+    lead=None reads every route's text; SHARED reads only what every route sees; a character id reads that route.
+    """
     campaign = campaign or load_campaign()
     kind, _, rest = where.partition(":")
     if kind == "scene":
-        for _, scene in campaign.play_order():
+        for _, scene in campaign.play_order(lead):
             if scene.scene_id == rest:
                 return " ".join(line.text for line in scene.lines)
         raise KeyError(where)
     if kind == "ending":
-        return " ".join(line.text for line in campaign.ending.lines)
+        ending = campaign.ending.for_lead(lead) if campaign.ending is not None else None
+        if ending is None:
+            raise KeyError(where)
+        return " ".join(line.text for line in ending.lines)
     if kind == "syndrome":
         return (settings.STORY_DIR / "syndrome.json").read_text(encoding="utf-8")
     if kind == "arrive":
@@ -88,7 +97,7 @@ def resolve(where: str, campaign: Campaign | None = None) -> str:
     raise KeyError(where)
 
 
-def ordinal(where: str, campaign: Campaign | None = None) -> float:
+def ordinal(where: str, campaign: Campaign | None = None, lead: str | None = None) -> float:
     """When the player meets this location: a number that grows through the game.
 
     Level N (1 for 1.1 ... 9 for 3.3): its intro scenes are N, its rooms and puzzles N + 0.5, its outro scenes N + 0.9,
@@ -109,7 +118,7 @@ def ordinal(where: str, campaign: Campaign | None = None) -> float:
             if any(p["id"] == rest for p in level["puzzles"]):
                 return number[code] + 0.5
         raise KeyError(where)
-    for label, scene in campaign.play_order():
+    for label, scene in campaign.play_order(lead):
         if scene.scene_id != rest:
             continue
         parts = label.split(".")
@@ -126,21 +135,34 @@ def ordinal(where: str, campaign: Campaign | None = None) -> float:
 
 
 def problems(campaign: Campaign | None = None, path: Path = LEDGER_FILE) -> list[str]:
-    """Every way the ledger disagrees with the story. An empty list means the ledger is correct."""
+    """Every way the ledger disagrees with the story. An empty list means the ledger is correct.
+
+    Each quote must be in SHARED text (so every route has the clue), and every plant must come before its payoff in
+    every route.
+    """
     campaign = campaign or load_campaign()
     found: list[str] = []
     for clue in load_ledger(path):
         for mention in (*clue.plants, clue.payoff):
             try:
-                text = resolve(mention.where, campaign)
+                everywhere = resolve(mention.where, campaign)
             except KeyError:
                 found.append(f"{clue.clue_id}: no such place {mention.where}")
                 continue
-            if mention.text.lower() not in text.lower():
+            if mention.text.lower() not in everywhere.lower():
                 found.append(f"{clue.clue_id}: {mention.where} does not contain {mention.text!r}")
-        try:
-            if clue.plants and not all(ordinal(m.where, campaign) <= ordinal(clue.payoff.where, campaign) for m in clue.plants):
-                found.append(f"{clue.clue_id}: a plant comes AFTER its payoff")
-        except KeyError as exc:
-            found.append(f"{clue.clue_id}: cannot order {exc}")
+                continue
+            try:
+                shared = resolve(mention.where, campaign, SHARED)
+            except KeyError:
+                shared = ""
+            if mention.text.lower() not in shared.lower():
+                found.append(f"{clue.clue_id}: {mention.text!r} at {mention.where} is only in one route's text")
+        for lead in campaign.leads:
+            try:
+                payoff_at = ordinal(clue.payoff.where, campaign, lead)
+                if clue.plants and not all(ordinal(m.where, campaign, lead) <= payoff_at for m in clue.plants):
+                    found.append(f"{clue.clue_id}: a plant comes AFTER its payoff ({lead}'s route)")
+            except KeyError as exc:
+                found.append(f"{clue.clue_id}: cannot order {exc} ({lead}'s route)")
     return found

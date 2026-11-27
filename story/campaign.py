@@ -6,13 +6,17 @@ in data/story/campaign.json so a writer can change it without touching code.
 
 Placeholders in text: {lead} becomes the first name of the character the player chose.
 
+Routes (Story V4): a scene, or a single dialogue line, may carry "lead": "<character id>". It is then shown only
+when the player plays that character. No "lead" means the scene or line belongs to every route. Clues must stay in
+shared text so both routes can solve the story (checked by story/ledger.py).
+
 Pure logic: no engine, no screen.
 """
 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import settings
@@ -35,10 +39,13 @@ class Line:
 
     who: str
     text: str
+    lead: str = ""  # "" = every route; otherwise only the route of this playable character
 
 
-_MAX_THEN_SCENES = 12
+_MAX_THEN_SCENES = 16
+SHARED = ""  # the route filter that keeps only what every route sees (see Scene.for_lead)
 SCENE_KINDS = ("scene", "flashback", "document", "card")  # how a front end should present a scene
+CARD_LABELS = ("MISSION", "FLASHBACK")  # a title card's frame; "A LITTLE EARLIER" is a FLASHBACK card
 
 
 @dataclass(frozen=True)
@@ -52,7 +59,8 @@ class Scene:
                  memory (`transition_in`, `transition_out`). All of this is data, so a front end (the text screens
                  now, Panda3D later) decides how to show it.
       document   a record, file or recording (classified paper look)
-      card       a short title card (mission start, mission result)
+      card       a short title card (mission start, mission result). `label` names its frame: "MISSION" by default,
+                 "FLASHBACK" for the card that opens a memory sequence out of order.
     `scene_id` names the scene so the story flow can be checked; `panel` asks a front end to draw a data panel
     (such as the Hollow Syndrome progression) in place of the lines.
     """
@@ -66,10 +74,27 @@ class Scene:
     transition_out: str = ""
     scene_id: str = ""
     panel: str = ""
+    lead: str = ""  # "" = every route; otherwise only the route of this playable character
+    label: str = ""  # a card's frame label ("" = MISSION)
 
     @property
     def is_flashback(self) -> bool:
         return self.kind == "flashback"
+
+    def for_lead(self, lead: str | None) -> Scene | None:
+        """This scene as one route sees it, or None if the route does not see it at all.
+
+        lead=None keeps everything (data checks); lead=SHARED keeps only what every route sees; a character id keeps
+        the shared text plus that character's own scenes and lines.
+        """
+        if lead is None:
+            return self
+        if self.lead and self.lead != lead:
+            return None
+        lines = tuple(line for line in self.lines if not line.lead or line.lead == lead)
+        if not lines:
+            return None
+        return self if len(lines) == len(self.lines) else replace(self, lines=lines)
 
     def playable_lines(self) -> tuple[Line, ...]:
         """The lines in the order they are shown: a flashback gets its way in and its way out around the memory."""
@@ -162,8 +187,14 @@ class Campaign:
                     return mission, level
         raise KeyError(code)
 
-    def play_order(self) -> list[tuple[str, Scene]]:
-        """Every scene in the order a normal playthrough shows it, as (where, scene). Used to check the story flow."""
+    def play_order(self, lead: str | None = None) -> list[tuple[str, Scene]]:
+        """Every scene in the order a normal playthrough shows it, as (where, scene). Used to check the story flow.
+
+        lead=None lists every scene of every route; a character id lists that route only (see Scene.for_lead).
+        """
+        if lead is not None:
+            routed = ((where, scene.for_lead(lead)) for where, scene in self.play_order())
+            return [(where, scene) for where, scene in routed if scene is not None]
         order: list[tuple[str, Scene]] = [("opening", s) for s in self.opening_scenes]
         for index, mission in enumerate(self.missions):
             if index:
@@ -230,9 +261,25 @@ def _parse(data: object, path: Path) -> Campaign:
     codes = [level.code for mission in missions for level in mission.levels]
     if len(codes) != len(set(codes)):
         raise CampaignDataError(f"{where}: level codes must be unique")
-    return Campaign(_text(root, "title", where, _MAX_TITLE), _text(root, "tagline", where, _MAX_TEXT),
-                    roster, leads, _scene(root, "opening", where), _scene(root, "ending", where), missions,
-                    _scenes(root, "opening_then", where))
+    campaign = Campaign(_text(root, "title", where, _MAX_TITLE), _text(root, "tagline", where, _MAX_TEXT),
+                        roster, leads, _scene(root, "opening", where), _scene(root, "ending", where), missions,
+                        _scenes(root, "opening_then", where))
+    _check_routes(campaign, where)
+    return campaign
+
+
+def _check_routes(campaign: Campaign, where: str) -> None:
+    """Every "lead" in the story names a playable character, and every route still has an opening and an ending."""
+    for label, scene in campaign.play_order():
+        name = scene.scene_id or scene.title
+        for value in (scene.lead, *(line.lead for line in scene.lines)):
+            if value and value not in campaign.leads:
+                raise CampaignDataError(f"{where}: scene '{name}' ({label}) is for '{value}', "
+                                        f"who is not a playable character ({', '.join(campaign.leads)})")
+    for lead in campaign.leads:
+        for part, scene in (("opening", campaign.opening), ("ending", campaign.ending)):
+            if scene is not None and scene.for_lead(lead) is None:
+                raise CampaignDataError(f"{where}: the {part} has nothing to show when playing '{lead}'")
 
 
 def _parse_mission(item: object, number: int, path: Path, known: set[str], leads: tuple[str, ...],
@@ -343,7 +390,8 @@ def _parse_scene(raw: object, here: str) -> Scene:
             raise CampaignDataError(f"{here}.lines[{index}]: must be text or {{\"who\": ..., \"text\": ...}}")
         if not isinstance(text, str) or not text.strip() or len(text) > _MAX_TEXT:
             raise CampaignDataError(f"{here}.lines[{index}]: text must be 1 to {_MAX_TEXT} characters")
-        lines.append(Line(who, text.strip()))
+        line_lead = _lead(raw_line.get("lead") if isinstance(raw_line, dict) else None, f"{here}.lines[{index}]")
+        lines.append(Line(who, text.strip(), line_lead))
     kind = scene.get("kind", "scene")
     if kind not in SCENE_KINDS:
         raise CampaignDataError(f"{here}.kind: must be one of {', '.join(SCENE_KINDS)}")
@@ -351,10 +399,27 @@ def _parse_scene(raw: object, here: str) -> Scene:
     extras = {key: scene.get(key) for key in keys}
     label = {"id": str(scene.get("id", "")).strip(), "panel": str(scene.get("panel", "")).strip()}
     title = _text(scene, "title", here, _MAX_TITLE)
+    scene_lead = _lead(scene.get("lead"), here)
+    card_label = scene.get("label")
+    if card_label is not None:
+        if kind != "card":
+            raise CampaignDataError(f"{here}.label: only a card has a frame label")
+        if card_label not in CARD_LABELS:
+            raise CampaignDataError(f"{here}.label: must be one of {', '.join(CARD_LABELS)}")
     if kind != "flashback":
         if any(value is not None for value in extras.values()):
             raise CampaignDataError(f"{here}: subtitle, trigger and transitions belong to a flashback only")
-        return Scene(title, tuple(lines), kind, scene_id=label["id"], panel=label["panel"])
+        return Scene(title, tuple(lines), kind, scene_id=label["id"], panel=label["panel"], lead=scene_lead,
+                     label=card_label or "")
     return Scene(title, tuple(lines), "flashback", _text(scene, "subtitle", here, _MAX_TITLE),
                  _text(scene, "trigger", here, _MAX_TITLE), _text(scene, "transition_in", here, _MAX_TEXT),
-                 _text(scene, "transition_out", here, _MAX_TEXT), label["id"], label["panel"])
+                 _text(scene, "transition_out", here, _MAX_TEXT), label["id"], label["panel"], scene_lead)
+
+
+def _lead(value: object, here: str) -> str:
+    """An optional "lead": absent means every route. Whether it names a playable character is checked later."""
+    if value is None:
+        return SHARED
+    if not isinstance(value, str) or not value.strip():
+        raise CampaignDataError(f"{here}.lead: must be the id of a playable character")
+    return value.strip()
