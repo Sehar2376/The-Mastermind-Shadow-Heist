@@ -46,7 +46,7 @@ theme = Theme(False)
 
 # Placeholder portraits: initials only. Replace with artwork in a graphical front end (see assets/ASSETS.md).
 _PORTRAITS = {"emma": "E.C", "ryan": "R.M", "sophia": "S.R", "daniel": "D.H", "professor": "RAD", "noah": "N.C",
-              "rourke": "N.R", "voss": "A.V", "captain hale": "M.H"}
+              "rourke": "N.R", "voss": "A.V", "captain hale": "M.H", "leah": "L.M"}
 
 
 def portrait_tag(name: str) -> str:

@@ -492,7 +492,8 @@ def _cutscene_screen(state: CutsceneState) -> list[str]:
     scene, width = state.scene, settings.TEXT_UI_WIDTH
     number = f"RECORD {state.record_number:03d}"
     if scene.kind == "card":
-        lines = [panels.header("story", "MISSION", number), "", theme.paint("title", state.title.center(width).rstrip()), ""]
+        frame = scene.label or "MISSION"
+        lines = [panels.header("story", frame, number), "", theme.paint("title", state.title.center(width).rstrip()), ""]
         for line in state.lines:
             lines += [row.center(width).rstrip() for row in panels.wrap(line.text, width - 10)] + [""]
         return lines + [panels.footer("story")]

@@ -39,6 +39,11 @@ def spoken(scene, who):
     return [line.text for line in scene.lines if line.who == who]
 
 
+def route(scenes, lead):
+    """The scenes as one route sees them (Story V4: some scenes and lines belong to Emma's or Ryan's route only)."""
+    return [seen for seen in (scene.for_lead(lead) for scene in scenes if scene is not None) if seen is not None]
+
+
 def text_of(scenes):
     return " ".join(line.text for scene in scenes for line in scene.playable_lines())
 
@@ -76,7 +81,7 @@ def test_an_ordinary_scene_cannot_carry_memory_fields() -> None:
         _scene({"x": {"title": "T", "lines": ["A line."], "trigger": "why"}}, "x", "test")
 
 
-@pytest.mark.parametrize("raw", ["text", [], [memory()] * 13, [5]])
+@pytest.mark.parametrize("raw", ["text", [], [memory()] * 17, [5]])  # Story V4: the limit is 16
 def test_a_then_list_must_be_a_short_list_of_scenes(raw) -> None:
     with pytest.raises(CampaignDataError):
         _scenes({"intro_then": raw}, "intro_then", "test")
@@ -105,9 +110,13 @@ def test_there_are_four_introductory_memories_and_four_closing_callbacks(campaig
     assert [s.subtitle for s in flashbacks(m3.intro_then)] == ["Daniel Hayes - four years earlier"]
     assert [s.subtitle for s in flashbacks(m3.levels[0].outro_then)] == ["Sophia Reed - January 2048",
                                                                          "Daniel Hayes - three months after the invoice"]
-    assert [s.title for s in flashbacks(m3.outro_then)] == ["Ten Minutes", "The Drawing", "The Month I Waited", "The Kindest Voice",
-                                                            "If We Get Out"]
-    assert len(flashbacks(all_story_scenes(campaign))) == 12
+    assert [s.title for s in flashbacks(route(m3.outro_then, "emma"))] == ["Ten Minutes", "The Drawing", "The Month I Waited",
+                                                                          "The Kindest Voice", "If We Get Out"]
+    # Story V4: Ryan's route adds one memory of Leah after the shared camp memory
+    assert [s.title for s in flashbacks(route(m3.outro_then, "ryan"))] == ["Ten Minutes", "The Drawing", "The Month I Waited",
+                                                                          "The Kindest Voice", "If We Get Out", "Load-Bearing"]
+    assert len(flashbacks(route(all_story_scenes(campaign), "emma"))) == 12
+    assert len(flashbacks(route(all_story_scenes(campaign), "ryan"))) == 13
 
 
 def test_only_two_levels_hold_a_memory_and_never_the_opening_or_ending(campaign) -> None:
@@ -116,9 +125,11 @@ def test_only_two_levels_hold_a_memory_and_never_the_opening_or_ending(campaign)
     holders = [f"{mi + 1}.{li + 1}" for mi, mission in enumerate(campaign.missions) for li, level in enumerate(mission.levels)
                if flashbacks([level.intro, level.outro, *level.intro_then, *level.outro_then])]
     assert holders == ["1.1", "1.2", "1.3", "2.2", "3.1"]
-    assert sorted(s.trigger for s in flashbacks(all_story_scenes(campaign))) == sorted([
-        "the-clipboard", "the-crack", "rule-two", "sophia-snaps", "meeting-daniel", "the-badge", "the-true-version",
-        "final-moment-sophia", "final-moment-ryan", "final-moment-daniel", "final-moment-emma", "the-notebook-falls"])
+    shared = ["the-clipboard", "the-crack", "rule-two", "sophia-snaps", "meeting-daniel", "the-badge", "the-true-version",
+              "final-moment-sophia", "final-moment-ryan", "final-moment-daniel", "final-moment-emma", "the-notebook-falls"]
+    assert sorted(s.trigger for s in flashbacks(route(all_story_scenes(campaign), "emma"))) == sorted(shared)
+    assert sorted(s.trigger for s in flashbacks(route(all_story_scenes(campaign), "ryan"))) == sorted(
+        [*shared, "final-moment-ryan-leah"])                              # Story V4: Ryan's last memory, his route only
 
 
 def test_every_flashback_sits_between_two_present_day_scenes(campaign) -> None:
@@ -268,6 +279,7 @@ def test_ryans_memory_is_a_different_scene_with_a_different_reason(campaign) -> 
     assert "Sector 6" in text and "LEAH" not in text                                 # the wall, but not yet who he lost
     wall = text_of(flashbacks(campaign.missions[1].levels[1].intro_then))
     assert "LEAH MITCHELL" in wall and "page four" in wall and "Forty-one people" in wall
+    assert "a doctor" in wall and "concrete" in wall and "steel" not in wall           # Story V4: Leah is a doctor
     assert "bolt pattern" in text and "footnote" in text                             # he verified the claim like an engineer
     assert "Send me the coordinates" in text                                          # why and how he joined
     assert "care home" not in text and "Noah" not in text
@@ -448,12 +460,17 @@ def earlier_text(campaign) -> str:
 
 def test_the_finale_plays_the_deaths_in_order_with_a_memory_at_each_one(campaign) -> None:
     m3 = campaign.missions[2]
-    sequence = [m3.outro, *m3.outro_then]
+    sequence = route([m3.outro, *m3.outro_then], "emma")                  # Emma's route: the V3 finale, unchanged
     assert [s.title for s in sequence] == ["The Release", "Ten Minutes", "Holding the Door", "The Drawing", "The Wheel",
                                            "The Month I Waited", "The Notebook", "The Kindest Voice", "The Door Gives Way",
                                            "If We Get Out", "The Sea", "The File"]
     assert [s.subtitle.split(" - ")[0] for s in sequence if s.is_flashback] == ["Sophia Reed", "Ryan Mitchell", "Daniel Hayes",
                                                                                 "Emma Carter", "The four of them"]
+    ryan = route([m3.outro, *m3.outro_then], "ryan")                      # Ryan's route: the cut-back after the camp memory
+    assert [s.title for s in ryan] == ["The Release", "Ten Minutes", "Holding the Door", "The Drawing", "The Wheel",
+                                       "The Month I Waited", "The Notebook", "The Kindest Voice", "The Door Gives Way",
+                                       "If We Get Out", "A LITTLE EARLIER", "The Corridor Side", "Load-Bearing", "Six Minutes",
+                                       "The Sea", "The File"]
     assert not campaign.ending.is_flashback
 
 
@@ -485,6 +502,8 @@ def test_each_callback_is_short(campaign) -> None:
     for scene in flashbacks(campaign.missions[2].outro_then):
         if not scene.trigger.startswith("final-moment"):
             continue                                       # the last memory is the whole conversation, on purpose
+        if scene.scene_id == "fb_ryan_leah_last":
+            continue                                       # Story V4: Ryan's approved last memory (Leah) is a full scene
         assert len(scene.lines) <= 9
         assert len([line for line in scene.lines if line.who]) <= 6
         assert sum(len(line.text) for line in scene.lines) < 1100
