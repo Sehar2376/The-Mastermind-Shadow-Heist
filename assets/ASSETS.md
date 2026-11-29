@@ -1,11 +1,27 @@
 # Asset licence ledger
 
 Every third-party model, texture, sound or font used by the game is listed here
-with its source, author and licence. Nothing is used yet (Phase 4A has no art).
-Add a row BEFORE a file goes into the project.
+with its source, author and its REAL licence. No model file is inside the project
+yet (graphics phase G0 is setup only). Add a row BEFORE a file goes into the project.
 
 | File | What it is | Source URL | Author | Licence | Attribution needed? |
 |---|---|---|---|---|---|
+| (none yet) | | | | | |
+
+Licence policy (updated in graphics phase G0, 28 Nov 2026):
+
+- Record the licence the source page actually states: CC0, CC BY, CC BY-NC, own work,
+  Mixamo terms, or "fan model / game rip". Never write CC0 unless the source says CC0.
+- If the licence cannot be confirmed, write "not verified" and do not ship the file
+  until it is checked.
+- Several approved models are fan models or game rips of commercial characters, and
+  one room is CC BY-NC. They are allowed only because this is a university project
+  that is not published. Replace them before any public release.
+- CC BY assets need the credit line in `CREDITS.md`.
+- `assets/manifest.json` lists every approved asset, its role and its licence note.
+  Undecided assets sit under "pending" and must not be added to the project.
+
+---|---|---|---|---|---|
 | (none yet) | | | | | |
 
 Allowed sources: Kenney (CC0), Quaternius (CC0), and other CC0 or clearly
