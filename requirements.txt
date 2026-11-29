@@ -3,3 +3,5 @@
 pytest>=7
 # Optional: the 3D window (python main.py --graphical). The game runs without it.
 panda3d>=1.10.14
+# The 3D window loads the approved .glb models with panda3d-gltf (without it: simple placeholder shapes).
+panda3d-gltf>=1.3.0

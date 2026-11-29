@@ -22,6 +22,13 @@ def main() -> int:
         print("      Install it with: pip install -r requirements-3d.txt")
         return 1
     print(f"OK: Panda3D {PandaSystem.get_version_string()} imported.")
+    try:
+        import gltf  # noqa: F401  (the panda3d-gltf package)
+        from importlib.metadata import version
+        print(f"OK: panda3d-gltf {version('panda3d-gltf')} installed (.glb models can load).")
+    except Exception:
+        print("NOTE: panda3d-gltf is not installed. The game still runs; approved .glb models would use placeholders.")
+        print("      Install it with: pip install -r requirements-3d.txt")
 
     if "--window" not in sys.argv:
         print("Run again with --window to also test opening a window.")
