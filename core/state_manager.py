@@ -109,6 +109,7 @@ class StateManager:
         # puzzles can be played but the route may be finished without them (the older behaviour, kept for tests).
         self.puzzles_required = puzzles_required
         self.campaign_save = campaign_save if campaign_save is not None else CampaignSave()  # story progress (memory only by default)
+        self.field_campaign = False  # True: story levels are walked in 3D (the Panda3D window sets it); False: route planner
         # False (normal play): a clue is announced by its title only and a puzzle screen does not list the clues it
         # needs; the player reads the clue file (`clues`) and works out what matters. True (the automatic demo,
         # practice and tests): the clue text is shown when found and on the puzzle screen.

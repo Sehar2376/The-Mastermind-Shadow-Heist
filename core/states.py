@@ -342,11 +342,24 @@ class MissionBriefingState(State):
         elif action in (Action.TEST_RESTART, Action.TEST_LEVELS):
             _test_action(self, action)
         elif action is Action.CONFIRM:
-            self.manager.switch(RoutePlanningState(self.manager, self._paths, self.mission,
-                                                   self.roster, self.selection, self.hints, self.board))
+            if getattr(self.manager, "field_campaign", False) and self.manager.session is not None:
+                self.start_exploration()
+            else:
+                self.start_route_planner()
         elif action is Action.BACK and self.manager.session is None:  # in the story the crew is fixed
             self.manager.switch(TeamSelectionState(self.manager, self._paths, self.mission,
                                                    self.roster, self.selection, self.hints))
+
+
+    def start_route_planner(self) -> None:
+        """The classic way to play a level: plan the route room by room (always available)."""
+        self.manager.switch(RoutePlanningState(self.manager, self._paths, self.mission,
+                                               self.roster, self.selection, self.hints, self.board))
+
+    def start_exploration(self) -> None:
+        """The 3D way to play a story level: walk it in field mode (needs the story session)."""
+        from core.story_states import begin_field_campaign  # local import: story_states builds on this module
+        begin_field_campaign(self.manager, self._paths)
 
 
 @dataclass(frozen=True)

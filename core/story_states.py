@@ -155,6 +155,38 @@ def begin_level(manager: StateManager, paths: DataPaths) -> None:
     manager.switch(MissionBriefingState(manager, paths, mission, roster, selection, HintLog(), board))
 
 
+def begin_field_campaign(manager: StateManager, paths: DataPaths) -> None:
+    """The 3D campaign: play the session's current level by WALKING it (field mode) instead of planning a route.
+
+    Same level, same puzzles, clues, story scenes and progression as the route planner: when the exit is used with
+    every puzzle solved and every checkpoint visited, the level is scored and continue_story() runs, which saves the
+    progress and plays the next scenes exactly as after a route. BACK returns to the level briefing.
+    """
+    from core.field_states import FieldState  # local import: field_states builds on the states modules
+    from mission.scoring import score_route
+    session = manager.session
+    assert session is not None and manager.campaign is not None
+    code = session.level.code
+    mission = load_level_mission(session.level.path, code)
+    mission_def, _ = manager.campaign.find_level(code)
+    book = puzzle_book()
+
+    def finished(state: FieldState) -> None:
+        minutes = round(state.elapsed / 60.0, 1)
+        par = max(1.0, 0.75 * len(mission.locations))  # a calm walk: about 45 s per room
+        score = score_route(minutes, par, state.hints.count, state.hints.total_cost)
+        continue_story(manager, paths, score.points, score.rating, minutes, state.hints.count,
+                       lambda: _go_headquarters(manager, paths))
+
+    manager.switch(FieldState(manager, mission, lambda: book.board(code), code, mission_def.number,
+                              lambda: begin_level(manager, paths), on_complete=finished))
+
+
+def _go_headquarters(manager: StateManager, paths: DataPaths) -> None:
+    from core.states import HeadquartersState
+    manager.switch(HeadquartersState(manager, paths))
+
+
 def continue_story(manager: StateManager, paths: DataPaths, points: int, rating: str, minutes: float,
                    hints: int, go_home: Callable[[], None]) -> None:
     """A level is finished: show what comes next, then the next level or (at THE END) the main menu."""

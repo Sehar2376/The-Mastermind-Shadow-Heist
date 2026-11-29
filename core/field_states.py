@@ -37,8 +37,14 @@ class FieldState(State):
     state_id = StateId.FIELD
 
     def __init__(self, manager: StateManager, mission: Mission, board_factory: Callable[[], PuzzleBoard], level_code: str,
-                 enemy_count: int, on_leave: Callable[[], None], seed: int = 1) -> None:
+                 enemy_count: int, on_leave: Callable[[], None], seed: int = 1,
+                 on_complete: Callable[[FieldState], None] | None = None) -> None:
         super().__init__(manager)
+        # on_complete: the STORY campaign's next step (score + continue_story) when the exit is used with everything
+        # done. None = testing field mode (the level just reports LEVEL CLEAR).
+        self._on_complete = on_complete
+        self.elapsed = 0.0  # real seconds played in this attempt (the 3D campaign scores with it)
+        self.room_notes: dict[str, list[str]] = {}  # room id -> what was read there (story, clues): inspectable documents
         self.mission, self.level_code, self._board_factory = mission, level_code, board_factory
         self._enemy_count, self._on_leave, self._seed = enemy_count, on_leave, seed
         self.camera = Camera(60, 15)
@@ -59,6 +65,8 @@ class FieldState(State):
         self.sim = FieldSimulation(level, self._seed)
         self.visited = set()
         self.current_room = None
+        self.elapsed = 0.0
+        self.room_notes = {}
         self.messages = [f"{self.mission.title}: {self.mission.objective_text()}"]
         self.clue_lines = []
         self._enter_room_if_new()
@@ -95,6 +103,7 @@ class FieldState(State):
         if self.sim.state is not SimState.RUNNING:
             return
         before = self.current_room
+        self.elapsed += seconds
         self.sim.advance(seconds, direction, mode)
         self._enter_room_if_new()
         if self.current_room != before:
@@ -137,7 +146,11 @@ class FieldState(State):
             self._say("The exit is sealed. You still need to " + " and ".join(needs) + ".")
         else:
             self.sim.win()
-            self._say("LEVEL CLEAR (field mode). You reached the exit with every puzzle solved.")
+            if self._on_complete is not None:
+                self._say("LEVEL CLEAR. You reached the exit with every puzzle solved.")
+                self._on_complete(self)
+            else:
+                self._say("LEVEL CLEAR (field mode). You reached the exit with every puzzle solved.")
 
     def puzzle_closed(self, room: str) -> None:
         """The puzzle screen was closed: the world runs again."""
@@ -181,6 +194,7 @@ class FieldState(State):
         self.visited.add(room)
         self.clue_lines = list(self.board.describe_new_clues(self.board.visit(room), self.manager.puzzle_assist))
         self.messages += list(self.mission.arrival_lines(room))
+        self.room_notes[room] = list(self.mission.arrival_lines(room)) + list(self.clue_lines)
         self._say(f"You enter {self.mission.name_of(room)}.")
         slot = self.board.slot(room)
         if slot is not None and not slot.puzzle.solved:

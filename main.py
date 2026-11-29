@@ -30,7 +30,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Read command-line options."""
     parser = argparse.ArgumentParser(description=f"{settings.TITLE}: a planning and puzzle strategy game.")
     parser.add_argument("--ui", choices=["text"], default="text",
-                        help="front end to use (the 3D Panda3D front end arrives in Phase 4B)")
+                        help="front end to use (for the 3D window add --graphical)")
     parser.add_argument("--demo", action="store_true", help="play a whole mission automatically instead of waiting for input")
     parser.add_argument("--mission", type=Path, default=settings.DEFAULT_MISSION_PATH,
                         help="mission file (default: data/missions/mission1.json)")
