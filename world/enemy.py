@@ -67,6 +67,23 @@ class Enemy:
         self._replan_in = 0.0
         self._stuck_time = 0.0
         self._stuck_from = (x, y)
+        # zombie update (30 Nov 2026): the type and its numbers (settings.ZOMBIE_TYPES); "normal" = the old behaviour
+        self.kind = "normal"
+        self.speed_factor, self.sight_range, self.search_time, self.hearing = 1.0, settings.ENEMY_SIGHT_RANGE, \
+            settings.ENEMY_SEARCH_TIME, 1.0
+        self.stationary = False
+        self.scream_cooldown = 0.0
+        self.screaming = 0.0  # seconds left of the current scream (front end: sound, marker pulse)
+
+    def set_kind(self, kind: str) -> None:
+        """Normal, fast, strong or screamer. The patrol route stays the same."""
+        stats = settings.ZOMBIE_TYPES[kind]
+        self.kind = kind
+        self.speed_factor = stats["speed"]
+        self.sight_range = stats["sight"]
+        self.search_time = stats["search"]
+        self.hearing = stats["hearing"]
+        self.stationary = bool(stats["stationary"])
 
     # ----- helpers --------------------------------------------------------------------------------------
     @property
@@ -85,7 +102,9 @@ class Enemy:
         px, py = sim.player.x, sim.player.y
         dx, dy = px - self.x, py - self.y
         distance = math.hypot(dx, dy)
-        reach = settings.ENEMY_SIGHT_RANGE * (0.5 if sim.player.mode == "sneak" else 1.0)
+        if getattr(sim, "player_hidden", False):  # holding breath: no sight, no close sense
+            return False
+        reach = self.sight_range * (0.5 if sim.player.mode == "sneak" else 1.0)
         if distance > reach:
             return False
         if distance > settings.ENEMY_CLOSE_SENSE:
@@ -94,9 +113,36 @@ class Enemy:
                 return False
         return sim.world.line_of_sight(self.tile, sim.player.tile)
 
+    def breathes_near(self, sim: FieldSimulation) -> bool:
+        """Can this infected hear the player breathing? Within ENEMY_BREATH_RANGE tiles, straight line, walls do not
+        stop it. Never while the player holds their breath."""
+        if getattr(sim, "player_hidden", False):
+            return False
+        return math.hypot(sim.player.x - self.x, sim.player.y - self.y) <= settings.ENEMY_BREATH_RANGE
+
+    def lose_player(self, sim: FieldSimulation) -> None:
+        """The player holds their breath: drop the target at once and go back to the patrol (no search, no last-known
+        position: nothing points at where the player is hiding)."""
+        self.path = []
+        self.target = None
+        self.last_known = None
+        self.search_points = []
+        self._unseen_time = 0.0
+        self._attack_time = 0.0
+        self.screaming = 0.0
+        if self.state is not EnemyState.PATROL:
+            self._go(EnemyState.PATROL, sim, "lost the player: holding breath")
+
+    def lose_player_hiding(self, sim: FieldSimulation) -> None:
+        """The player got into a hiding spot unseen: a hunter loses its target and searches round the last place it saw
+        the player (it cannot find them while they hide), then goes back to its patrol."""
+        self._attack_time = 0.0
+        if self.state in (EnemyState.CHASE, EnemyState.ATTACK):
+            self._begin_search(sim, "lost the player: they hid")
+
     def hear(self, sim: FieldSimulation, source: Tile, loudness: float) -> None:
         """A noise reached this enemy. Busy chasing? Ignore it. Otherwise go and look."""
-        if self.state in (EnemyState.CHASE, EnemyState.ATTACK):
+        if self.state in (EnemyState.CHASE, EnemyState.ATTACK) or self.stationary:
             return
         self.target = source
         self.last_known = source
@@ -150,10 +196,43 @@ class Enemy:
         return False
 
     # ----- the machine ------------------------------------------------------------------------------------
+    def _screamer_update(self, dt: float, sim: FieldSimulation) -> None:
+        """A Screamer never moves. It slowly looks around; when it detects the player (sight or breathing) it screams:
+        a loud noise from where it stands that sends the infected nearby to investigate."""
+        self.scream_cooldown = max(0.0, self.scream_cooldown - dt)
+        self.screaming = max(0.0, self.screaming - dt)
+        if getattr(sim, "player_hidden", False):
+            self.screaming = 0.0
+        sees = self.sees(sim)
+        if sees or self.breathes_near(sim):
+            px, py = sim.player.x - self.x, sim.player.y - self.y
+            norm = math.hypot(px, py) or 1.0
+            self.facing = (px / norm, py / norm)
+            if self.scream_cooldown <= 0:
+                self.scream_cooldown = settings.SCREAMER_COOLDOWN
+                self.screaming = 2.0
+                sim.noise.enqueue(_scream_event(self.tile))
+                sim.screams.append(self.enemy_id)
+                self.transitions.append((round(sim.time, 3), self.state.name, self.state.name, "screamed: player detected"))
+            return
+        turn = math.radians(settings.SCREAMER_TURN_DEGREES_PER_SECOND) * dt
+        fx, fy = self.facing
+        self.facing = (fx * math.cos(turn) - fy * math.sin(turn), fx * math.sin(turn) + fy * math.cos(turn))
+
     def update(self, dt: float, sim: FieldSimulation) -> None:
         self._state_time += dt
+        if self.stationary:
+            self._screamer_update(dt, sim)
+            return
         sees = self.sees(sim)
         player_tile = sim.player.tile
+        if not sees and self.state not in (EnemyState.CHASE, EnemyState.ATTACK) and self.breathes_near(sim) \
+                and self.target != player_tile:
+            # breathing heard (through walls too): go and look where it came from
+            self.target = player_tile
+            self.last_known = player_tile
+            self.path = []
+            self._go(EnemyState.INVESTIGATE, sim, "heard breathing")
         if sees:
             self.last_known = player_tile
             self._unseen_time = 0.0
@@ -177,7 +256,7 @@ class Enemy:
             self._begin_search(sim, "investigating took too long")
 
         # --- what each state does ---
-        speed = settings.ENEMY_SPEEDS[self.state.name.lower()]
+        speed = settings.ENEMY_SPEEDS[self.state.name.lower()] * self.speed_factor
         if self.state is EnemyState.PATROL:
             self._patrol(sim, dt, speed)
         elif self.state is EnemyState.INVESTIGATE:
@@ -259,7 +338,7 @@ class Enemy:
         self._go(EnemyState.SEARCH, sim, why)
 
     def _search(self, sim: FieldSimulation, dt: float, speed: float) -> None:
-        if self._state_time >= settings.ENEMY_SEARCH_TIME or not self.search_points and not self.path:
+        if self._state_time >= self.search_time or not self.search_points and not self.path:
             self.path = []
             self._go(EnemyState.PATROL, sim, "gave up searching")
             return
@@ -271,3 +350,8 @@ class Enemy:
         if self._follow(sim, dt, speed):
             if self.search_points:
                 self.search_points.pop(0)
+
+
+def _scream_event(tile: Tile):  # noqa: ANN202
+    from world.simulation import NoiseEvent
+    return NoiseEvent(tile, settings.SCREAMER_LOUDNESS)

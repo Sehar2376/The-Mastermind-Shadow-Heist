@@ -79,3 +79,20 @@ Decisions that differ from earlier instructions are listed in `docs/story_contin
   prop at each terminal (Puzzle Props list), a ceiling lamp per room, a notes folder per room (E to read the room's notes and clues),
   sliding door panels at every room entrance (visual only; they never block the simulation).
 - Tests: `tests/test_field_campaign.py`, `tests/test_gui_campaign.py`. Tools: `scripts/tour_gui.py` (plays the campaign through the window), `scripts/record_demo.py` (new flow).
+
+## Final implementation round (29 Nov 2026, specification "FINAL PROMPT")
+- Voice-over: 726 recordings: the 723 lines planned plus the 2 narrator lines that frame the LOG 311 audio log; the opening line that names the player has an Emma and a Ryan version, Piper
+  en-us-libritts-high (LibriTTS, CC BY 4.0). Approved speakers: Emma 372, Ryan 204, Sophia 0, Daniel 540, Dr. Rourke 864,
+  Professor 498 (radio filter while named "Professor", clean as "Voss" after the Level 3.3 reveal); narrator 846 (chosen by
+  Claude). Rules in `story/voice_map.py`; files in `assets/audio/voice/` with `voices.json`; tools `tools/gen_voice.py`,
+  `tools/voice_lines.py`, `tools/check_voice.py` (developer only).
+- Audio: four volumes (music, effects, dialogue, narration) with a mouse panel (F10 / SOUND) and keys F1-F9; one voice at a
+  time; music dips under voices; auto-advance after a voice.
+- Presentation: narration panel, lower dialogue panel with portrait/name, AUDIO LOG for LOG 311, paper documents, title cards,
+  DISCOVERY panels, journal (J) with clues/documents/photographs/notes.
+- 3D: approved room models on 56 rooms (`data/room_models.json`, fitted by `tools/fit_room.py`); automatic doors in the
+  simulation (`world/grid.py`, `world/simulation.py`, `world/levelgen.py`); minimap + full map (`ui/map_view.py`); missing
+  approved assets are listed on the HUD (never silently replaced).
+- Campaign: Chapter Select (unlocked / replayable levels per character, stored in the profile; replay never writes the save);
+  developer Level Select unchanged and separate.
+- Tests: `tests/test_final_round.py`, more in `tests/test_gui_campaign.py`; acceptance driver `scripts/tour_gui.py`.

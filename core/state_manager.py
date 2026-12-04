@@ -46,6 +46,7 @@ class StateId(Enum):
     TEST_LEVEL_DONE = auto()  # TESTING: a test level was completed; replay, next or back to the list
     SYNDROME_FILE = auto()  # the Hollow Syndrome progression panel
     TECH_CHART = auto()  # the Logic and Technology chart (optional, for the project demonstration)
+    COLLECTION = auto()  # Delivery A: the character collection
     CUTSCENE = auto()  # story: a scene of narration and dialogue
     FIRST_TIME = auto()  # "have you played before?" (asked once ever)
     HEADQUARTERS = auto()  # main menu

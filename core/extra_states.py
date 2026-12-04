@@ -58,6 +58,48 @@ class TechChartState(State):
             self.manager.pop()
 
 
+class CharacterCollectionState(State):
+    """Delivery A: every story character, locked until the story has introduced them (no spoilers)."""
+
+    state_id = StateId.COLLECTION
+    title = "CHARACTERS"
+
+    def __init__(self, manager: StateManager) -> None:
+        super().__init__(manager)
+        from story.collection import entries
+        self.entries = entries(manager.campaign, collection_reveals(manager)) if manager.campaign is not None else []
+        self.selected = 0
+
+    def select(self, index: int) -> None:
+        if 0 <= index < len(self.entries):
+            self.selected = index
+
+    def handle_action(self, action: Action) -> None:
+        if action in (Action.BACK, Action.CONFIRM):
+            self.manager.pop()
+        elif action is Action.NAV_DOWN:
+            self.select(min(len(self.entries) - 1, self.selected + 1))
+        elif action is Action.NAV_UP:
+            self.select(max(0, self.selected - 1))
+
+
+def collection_reveals(manager: StateManager) -> dict[str, int]:
+    """What the collection may show: the profile's reveals, plus what earlier progress proves was seen (profiles from
+    before Delivery A did not record reveals)."""
+    from story.collection import reveals_from_progress
+    campaign = manager.campaign
+    found = dict(getattr(manager.profile, "revealed", {}) or {})
+    done: set[str] = set()
+    for lead in campaign.leads:
+        done |= set(manager.profile.completed_levels(lead))
+    progress = manager.campaign_save.progress
+    if progress is not None:
+        done |= {row[0] for row in progress.results}
+    for cid, stage in reveals_from_progress(campaign, done).items():
+        found[cid] = max(found.get(cid, 0), stage)
+    return found
+
+
 # --- Testing: level selection ------------------------------------------------------------------------------------
 @dataclass(frozen=True)
 class LevelEntry:
@@ -192,6 +234,61 @@ class TestLevelDoneState(OptionsState):
         begin_test_level(self.manager, self._paths, self.lead_id, code)
 
 
+class ChapterSelectState(OptionsState):
+    """The normal level choice: only levels this lead has unlocked in the real story.
+
+    Finished levels can be replayed (the story around them plays, nothing is saved or advanced, the campaign save
+    stays as it is). The saved next level is listed as "continue". Developer testing (every level, no rules) stays
+    in Level Select [TESTING] and never touches this list or the save."""
+
+    state_id = StateId.LEVEL_SELECT
+
+    def __init__(self, manager: StateManager, paths: DataPaths, lead_id: str | None = None) -> None:
+        assert manager.campaign is not None
+        campaign = manager.campaign
+        progress = manager.campaign_save.progress
+        lead = lead_id or (progress.lead_id if progress is not None else campaign.leads[0])
+        self.lead_id = lead if lead in campaign.leads else campaign.leads[0]
+        name = campaign.character(self.lead_id).name
+        super().__init__(manager, "CHAPTER SELECT", f"Levels unlocked by {name}")
+        self._paths = paths
+        done = manager.profile.completed_levels(self.lead_id)
+        nxt = progress.next_level if progress is not None and progress.lead_id == self.lead_id else None
+        self.unlocked: list[tuple[str, str]] = []
+        for mission in campaign.missions:
+            for level in mission.levels:
+                if level.code in done:
+                    self.unlocked.append((level.code, "replay"))
+                elif level.code == nxt:
+                    self.unlocked.append((level.code, "continue"))
+        self._options = []
+        for code, kind in self.unlocked:
+            title = load_mission(campaign.find_level(code)[1].path).title
+            label = f"Level {code}  {title}  " + ("(replay)" if kind == "replay" else "(continue the story)")
+            self._options.append(MenuOption(label, (lambda c=code, k=kind: self._start(c, k))))
+        other = [c for c in campaign.leads if c != self.lead_id]
+        for c in other:
+            self._options.append(MenuOption(f"Show {campaign.character(c).name}'s levels",
+                                            (lambda c=c: manager.switch(ChapterSelectState(manager, paths, c)))))
+        self._options.append(MenuOption("Back", self._back))
+        if not self.unlocked:
+            self.notice = "No level unlocked yet for this character: start a New Game."
+
+    def _start(self, code: str, kind: str) -> None:
+        if kind == "continue":
+            self.notice = continue_saved_game(self.manager, self._paths)
+            return
+        assert self.manager.campaign is not None
+        session = CampaignSession.starting_at(self.manager.campaign, self.lead_id, code)
+        session.test_mode = False
+        session.replay = True
+        self.manager.session = session
+        play_scenes(self.manager, session.test_start_scenes(), lambda: begin_level(self.manager, self._paths))
+
+    def _back(self) -> None:
+        self.manager.switch(HeadquartersState(self.manager, self._paths))
+
+
 # --- Continue a saved game -------------------------------------------------------------------------------------------
 def continue_saved_game(manager: StateManager, paths: DataPaths) -> str:
     """Resume the saved campaign. Returns "" on success, or a plain reason why the save cannot be used."""
@@ -205,5 +302,9 @@ def continue_saved_game(manager: StateManager, paths: DataPaths) -> str:
     session = CampaignSession.resumed(campaign, progress.lead_id, progress.next_level, results)
     manager.session = session
     manager.story_finished = False
+    if getattr(progress, "level_state", None):  # Delivery A: a level saved half-way continues where it was left
+        from core.story_states import continue_half_played_level
+        continue_half_played_level(manager, paths, progress.level_state)
+        return ""
     play_scenes(manager, session.resume_scenes(), lambda: begin_level(manager, paths))
     return ""

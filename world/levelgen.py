@@ -67,6 +67,18 @@ def build_level(mission: Mission, puzzle_rooms: tuple[str, ...], enemy_count: in
         for j in range(min(ay, by), max(ay, by) + 1):
             grid[j][bx] = "."
 
+    # automatic doors: a corridor tile that touches a room's edge from outside, with wall on both sides, is a doorway
+    inside = {(i, j) for (x, y) in origin.values() for j in range(y, y + ROOM_H) for i in range(x, x + ROOM_W)}
+    for (x, y) in origin.values():
+        edge = [(i, y - 1, 0) for i in range(x, x + ROOM_W)] + [(i, y + ROOM_H, 0) for i in range(x, x + ROOM_W)] \
+            + [(x - 1, j, 1) for j in range(y, y + ROOM_H)] + [(x + ROOM_W, j, 1) for j in range(y, y + ROOM_H)]
+        for i, j, vertical in edge:
+            if not (0 <= j < height and 0 <= i < width) or grid[j][i] != "." or (i, j) in inside:
+                continue
+            sides = ((i - 1, j), (i + 1, j)) if vertical == 0 else ((i, j - 1), (i, j + 1))
+            if all(0 <= a < width and 0 <= b < height and grid[b][a] == "#" for a, b in sides):
+                grid[j][i] = "D"
+
     terminals = []
     for room in puzzle_rooms:
         if room in origin:

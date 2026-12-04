@@ -181,6 +181,9 @@ class HeadquartersState(OptionsState):
         self._options = [MenuOption(settings.TEXT_MENU_NEW_GAME, self._new_game)]
         if story is not None and manager.campaign_save.exists:
             self._options.append(MenuOption(settings.TEXT_MENU_CONTINUE, self._continue))
+        if story is not None and (manager.campaign_save.exists
+                                  or any(manager.profile.completed_levels(lead) for lead in story.leads)):
+            self._options.append(MenuOption(settings.TEXT_MENU_CHAPTERS, self._chapters))
         self._options.append(MenuOption(settings.TEXT_MENU_INSTRUCTIONS, self._instructions))
         if story is not None:
             self._options.append(MenuOption(settings.TEXT_MENU_LEVEL_SELECT, self._level_select))
@@ -188,6 +191,7 @@ class HeadquartersState(OptionsState):
         if story is not None:
             self._options.append(MenuOption(settings.TEXT_MENU_TRAINING, self._training))
             self._options.append(MenuOption(settings.TEXT_MENU_TECH_CHART, self._tech_chart))
+            self._options.append(MenuOption(settings.TEXT_MENU_CHARACTERS, self._characters))
         self._options.append(MenuOption(settings.TEXT_MENU_EXIT, manager.request_quit))
 
     def _new_game(self) -> None:
@@ -217,6 +221,10 @@ class HeadquartersState(OptionsState):
         from core.extra_states import continue_saved_game  # local import: extra_states builds on this module
         self.notice = continue_saved_game(self.manager, self._paths)
 
+    def _chapters(self) -> None:
+        from core.extra_states import ChapterSelectState
+        self.manager.switch(ChapterSelectState(self.manager, self._paths))
+
     def _level_select(self) -> None:
         from core.extra_states import LevelSelectState
         self.manager.switch(LevelSelectState(self.manager, self._paths))
@@ -232,6 +240,10 @@ class HeadquartersState(OptionsState):
     def _tech_chart(self) -> None:
         from core.extra_states import TechChartState
         self.manager.push(TechChartState(self.manager))
+
+    def _characters(self) -> None:
+        from core.extra_states import CharacterCollectionState
+        self.manager.push(CharacterCollectionState(self.manager))
 
 
 class InstructionsState(State):

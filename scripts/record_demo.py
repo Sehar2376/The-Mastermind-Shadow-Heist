@@ -80,31 +80,40 @@ def main(out: str) -> None:
     until(lambda s: type(s).__name__ == "LeadSelectionState", lambda s: cmd("", 1.0))
     run(3.0)                                    # character introduction screen
     cmd("1", 1.0)                               # play as Emma
-    pages = 0
-    while type(manager.current).__name__ == "CutsceneState" and pages < 40:   # story, one line at a time
-        state = manager.current
-        if app._mode == "dialogue":
-            show = 2.2 if any(x.who for x in state.lines) else 1.0
-            for _ in range(len(state.lines)):
-                run(show)
-                if manager.current is not state:
-                    break
-                app.next_line()
-        else:
-            run(2.5)
-            cmd("", 0.6)
-        pages += 1
+    story_end = time.time() + 30.0             # the story plays by itself: narrator voice, subtitles
+    while type(manager.current).__name__ == "CutsceneState" and time.time() < story_end:
+        run(0.5)
+    for _ in range(60):                         # skip on to the first page where characters speak
+        cs = manager.current
+        if type(cs).__name__ != "CutsceneState" or any(l.who and l.who != "Narrator" for l in cs.lines):
+            break
+        app._skip_page(); run(0.3)
+    story_end = time.time() + 40.0             # character voices with portraits and subtitles
+    while type(manager.current).__name__ == "CutsceneState" and time.time() < story_end:
+        run(0.5)
+    while type(manager.current).__name__ == "CutsceneState":   # skip the rest of the opening for the demo
+        app._skip_page()
+        run(0.3)
     until(lambda s: type(s).__name__ == "MissionBriefingState", lambda s: cmd("", 0.6))
     run(3.0)                                    # briefing: EXPLORE IN 3D / CLASSIC ROUTE PLANNER
     app._explore()
     state = manager.current
     assert isinstance(state, FieldState)
-    run(3.0, ("d",))                            # walk: footsteps, horror ambience
-    run(1.5, ("d", "lshift"))                   # run
-    room, (dx, dy) = next(iter(app.view.documents.items()))   # read the notes in a room
-    state.sim.player.x, state.sim.player.y = dx, dy + (0.8 if dy < 5 else -0.8)
-    run(0.8)
-    app._use_key(); run(3.5); app._use_key(); run(0.5)
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from tour_gui import grid_path
+    def walk(goal, seconds=25.0):
+        path = grid_path(state.sim.world, (int(state.sim.player.x), int(state.sim.player.y)), goal)
+        end = time.time() + seconds
+        for tile in path[1:]:
+            tx, ty = tile[0] + 0.5, tile[1] + 0.5
+            while (abs(state.sim.player.x - tx) > 0.12 or abs(state.sim.player.y - ty) > 0.12) and time.time() < end:
+                keys = ([("d" if tx > state.sim.player.x else "a")] if abs(tx - state.sim.player.x) > 0.08 else []) + \
+                       ([("s" if ty > state.sim.player.y else "w")] if abs(ty - state.sim.player.y) > 0.08 else [])
+                run(0.05, tuple(keys))
+    first = next(t for t, r in state.sim.level.terminals)
+    walk(first)                                 # walk through the automatic doors to the first terminal
+    app._toggle_map(); run(3.0); app._toggle_map()   # full map
+    app.toggle_journal(); run(2.5); app.toggle_journal()
     tile, room = next((t, r) for t, r in state.sim.level.terminals if not state.board.is_locked(r))
     state.sim.player.x, state.sim.player.y = tile[0] + 0.5, tile[1] + 1.4
     run(1.2, ("w",))

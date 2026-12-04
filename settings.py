@@ -109,6 +109,37 @@ ENEMY_PATH_BUDGET_PER_STEP: Final[int] = 3  # A* calls allowed per simulation st
 ENEMY_PATH_MAX_EXPANSIONS: Final[int] = 4000
 ENEMY_STUCK_TIME: Final[float] = 1.5
 
+# --- Zombie update (30 Nov 2026): breathing, stealth (C / hold) and four infected types ----------------------------
+ENEMY_BREATH_RANGE: Final[float] = 2.5  # tiles: an infected this close hears the player breathing, even through walls
+STEALTH_KEY: Final[str] = "c"  # the 3D window key; the text game uses the command `hold`
+STEALTH_CORRIDOR_SECONDS: Final[float] = 30.0  # protection started in a corridor lasts this long (or until a room)
+STEALTH_ROOM_NOTICE_SECONDS: Final[float] = 30.0  # shown countdown in a room (protection lasts until you leave it)
+STEALTH_COOLDOWN_SECONDS: Final[float] = 60.0  # after protection ends, before it can be used again
+SCREAMER_LOUDNESS: Final[float] = 16.0  # the Screamer's scream (sound-map units): alerts infected nearby
+SCREAMER_COOLDOWN: Final[float] = 8.0  # seconds between two screams
+SCREAMER_TURN_DEGREES_PER_SECOND: Final[float] = 40.0  # a Screamer stands still and slowly looks around
+# Per type: speed factor, sight range (tiles, halved when sneaking), search time (s), hearing factor, stationary.
+ZOMBIE_TYPES: Final[dict[str, dict[str, float]]] = {
+    "normal": {"speed": 1.0, "sight": 7.0, "search": 8.0, "hearing": 1.0, "stationary": 0.0},
+    "fast": {"speed": 1.25, "sight": 5.0, "search": 8.0, "hearing": 1.0, "stationary": 0.0},
+    "strong": {"speed": 0.85, "sight": 7.0, "search": 14.0, "hearing": 1.5, "stationary": 0.0},
+    "screamer": {"speed": 0.0, "sight": 7.0, "search": 8.0, "hearing": 1.0, "stationary": 1.0},
+}
+# --- Delivery A (4 Dec 2026): hiding spots, the survival assistant, bleeding ------------------------------------------
+HIDING_SPOTS_PER_LEVEL: Final[int] = 3  # at most this many per level, in different rooms (never the start/exit room)
+HIDING_DISCOVER_RANGE: Final[float] = 3.5  # tiles, with line of sight: the spot is noticed and stays on the map
+HIDING_TOO_CLOSE: Final[float] = 1.5  # an infected this close that is chasing you sees you get in: hiding fails
+HIDE_KEY: Final[str] = "h"  # the 3D window; the text game uses `hide` (and `hide` again to come out)
+TREAT_KEY: Final[str] = "t"  # the 3D window; the text game uses `treat`
+BLOOD_MAX: Final[float] = 100.0
+BLEED_PER_SECOND: Final[float] = 1.6  # about a minute from full to collapse
+BLEED_RUN_FACTOR: Final[float] = 1.5  # running makes it worse
+TREATMENTS_PER_LEVEL: Final[int] = 1  # ONE treatment per level attempt; nothing refills it (a restart starts afresh)
+ASSISTANT_DANGER_RANGE: Final[float] = 5.0  # tiles: an infected this close that could see you soon counts as danger
+# The types per patrol slot, by how many infected a level has (= the mission number: 1, 2, 3). Routes are unchanged.
+ZOMBIE_TYPES_BY_COUNT: Final[dict[int, tuple[str, ...]]] = {
+    1: ("normal",), 2: ("normal", "fast"), 3: ("normal", "strong", "screamer")}
+
 # --- Puzzle hints (three levels, on request only) -------------------------------------------------------------
 PUZZLE_HINT_LEVELS: Final[int] = 3
 PUZZLE_HINT_COSTS: Final[tuple[int, int, int]] = (2, 5, 10)  # score points: gentle direction, stronger guidance, near-solution
@@ -123,10 +154,12 @@ TEXT_UI_MAX_COMMAND_SUGGESTIONS: Final[int] = 2  # "Did you mean ...?" offers at
 # --- UI text ---------------------------------------------------------------------------------------------------
 TEXT_MENU_NEW_GAME: Final[str] = "New Game"
 TEXT_MENU_CONTINUE: Final[str] = "Continue"
+TEXT_MENU_CHAPTERS: Final[str] = "Chapter Select (unlocked levels)"
 TEXT_MENU_LEVEL_SELECT: Final[str] = "Level Select [TESTING / DEVELOPER]"
 TEXT_MENU_FIELD: Final[str] = "Walk a Level on the Map [FIELD MODE, TESTING]"
 TEXT_MENU_TRAINING: Final[str] = "Field Training (short practice course)"
 TEXT_MENU_TECH_CHART: Final[str] = "Logic and Technology Chart"
+TEXT_MENU_CHARACTERS: Final[str] = "Characters"  # Delivery A: the character collection
 TEXT_MENU_INSTRUCTIONS: Final[str] = "How to Play"
 TEXT_MENU_EXIT: Final[str] = "Exit"
 TEXT_WELCOME_LINES: Final[tuple[str, ...]] = (

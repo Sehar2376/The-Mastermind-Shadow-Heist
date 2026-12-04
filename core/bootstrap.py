@@ -23,7 +23,8 @@ def new_state_manager(seed: int = settings.DEFAULT_SEED, paths: DataPaths | None
     `puzzles_required` makes the story's puzzles mandatory: a level cannot be finished until they are solved.
     """
     manager = StateManager(GameRandom(seed), profile, campaign, puzzles_required, campaign_save, puzzle_assist)
+    manager.paths = paths or DataPaths()  # Delivery A: so a front end can return to the main menu from anywhere
     start = WelcomeState if show_intro else HeadquartersState
-    manager.reset(start(manager, paths or DataPaths()))
+    manager.reset(start(manager, manager.paths))
     manager.apply_pending()
     return manager

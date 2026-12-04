@@ -65,6 +65,26 @@ class CutsceneState(State):
                 counted += 1
             self._records += [0 if scene.is_flashback else counted for _ in _paginate(scene.playable_lines())]
         manager.records_shown = counted
+        self.newly_revealed: list[str] = []  # Delivery A: characters this page introduced (a front end shows a card)
+        self._reveal_page()
+
+    def _reveal_page(self) -> None:
+        """Delivery A: the characters who speak on the page now shown are introduced (character collection). Test-mode
+        sessions never change the real profile."""
+        session = getattr(self.manager, "session", None)
+        if session is not None and getattr(session, "test_mode", False):
+            self.newly_revealed = []
+            return
+        from story.collection import reveals_in_scene
+        found = reveals_in_scene(type("Page", (), {"lines": self.lines})())
+        profile = getattr(self.manager, "profile", None)
+        if profile is not None and not getattr(self.manager, "_reveals_backfilled", False):
+            # characters met before this feature existed (older profile or save) are not "new" again
+            from core.extra_states import collection_reveals
+            if self.manager.campaign is not None:
+                profile.reveal(collection_reveals(self.manager))
+            self.manager._reveals_backfilled = True
+        self.newly_revealed = profile.reveal(found) if profile is not None and found else []
 
     @property
     def title(self) -> str:
@@ -113,6 +133,8 @@ class CutsceneState(State):
         if self._index >= len(self._pages):
             self._index = len(self._pages) - 1
             self._then()
+            return
+        self._reveal_page()
 
 
 def _paginate(lines: tuple[Line, ...]) -> list[tuple[Line, ...]]:
@@ -192,13 +214,22 @@ def continue_story(manager: StateManager, paths: DataPaths, points: int, rating:
     """A level is finished: show what comes next, then the next level or (at THE END) the main menu."""
     session = manager.session
     assert session is not None
+    if getattr(session, "replay", False):
+        # CHAPTER SELECT replay of a level already finished: the story after it, then back to Chapter Select.
+        # Nothing is advanced and the campaign save is left exactly as it was.
+        from core.extra_states import ChapterSelectState  # local import: extra_states builds on this module
+        step = session.finish_level_test(points, rating, minutes, hints)
+        play_scenes(manager, step.scenes, lambda: manager.switch(ChapterSelectState(manager, paths, session.lead.id)))
+        return
     if session.test_mode:
         # TESTING: show the story after the level, then the test menu. Nothing is advanced, saved or marked completed.
         from core.extra_states import TestLevelDoneState  # local import: extra_states builds on this module
         step = session.finish_level_test(points, rating, minutes, hints)
         play_scenes(manager, step.scenes, lambda: manager.switch(TestLevelDoneState(manager, paths, session)))
         return
+    finished_code = session.level_code
     step = session.finish_level(points, rating, minutes, hints)
+    manager.profile.mark_completed(session.lead.id, finished_code)
     _save_progress(manager, session)
     if step.finished:
         manager.story_finished = True
@@ -206,6 +237,36 @@ def continue_story(manager: StateManager, paths: DataPaths, points: int, rating:
         play_scenes(manager, step.scenes, go_home)
     else:
         play_scenes(manager, step.scenes, lambda: begin_level(manager, paths))
+
+
+def can_save_mid_level(manager: StateManager, state) -> bool:  # noqa: ANN001
+    """A half-played level can be saved only in the REAL story (not test mode, Chapter Select replays or training)."""
+    session = manager.session
+    return (session is not None and not session.test_mode and not getattr(session, "replay", False)
+            and getattr(state, "level_code", None) == session.level_code and getattr(state, "coach", None) is None
+            and manager.campaign is not None)
+
+
+def save_mid_level(manager: StateManager, state) -> bool:  # noqa: ANN001
+    """Delivery A: save the level being played (pause menu: BACK TO MAIN MENU). Returns True when saved."""
+    from persistence.campaign_save import SavedProgress
+    if not can_save_mid_level(manager, state):
+        return False
+    session = manager.session
+    rows = tuple((r.code, r.points, r.rating, r.minutes, r.hints) for r in session.results)
+    manager.campaign_save.write(SavedProgress(session.lead.id, session.level_code, rows, state.snapshot()))
+    return True
+
+
+def continue_half_played_level(manager: StateManager, paths: DataPaths, snapshot: dict) -> None:
+    """Continue straight into a level that was saved half-way (its intro scenes were already seen)."""
+    begin_field_campaign(manager, paths)
+    manager.apply_pending()
+    state = manager.current
+    try:
+        state.apply_snapshot(snapshot)
+    except (KeyError, ValueError, TypeError):  # a broken level state never stops the game: the level starts afresh
+        state.messages.append("The half-played level could not be restored; it starts from the beginning.")
 
 
 def _save_progress(manager: StateManager, session: CampaignSession) -> None:

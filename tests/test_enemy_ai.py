@@ -152,7 +152,9 @@ def test_a_noise_behind_a_wall_is_quieter_than_the_same_noise_in_the_room():
     walled = sim_of(WALLED, (2, 2), [((11, 2),)])                         # enemy in the room on the far side of the wall
     open_room = sim_of(HALL, (2, 2), [((11, 2),)])
     for sim in (walled, open_room):
-        put_player(sim, (9, 1))
+        # zombie update: the player stays at the start, out of breathing range (2.5 tiles, through walls), so this
+        # test still measures only the noise at (9, 1)
+        put_player(sim, (2, 2))
         sim.player.mode = "run"
         sim.noise.enqueue(__import__("world.simulation", fromlist=["NoiseEvent"]).NoiseEvent((9, 1), settings.FIELD_NOISE["run"]))
         sim.step(settings.FIELD_STEP, (0, 0))

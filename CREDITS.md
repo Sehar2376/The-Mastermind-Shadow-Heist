@@ -31,3 +31,43 @@ file is added. See `assets/manifest.json`.
 - Fonts: Anton (Vernon Adams) and Anonymous Pro (Mark Simonson), SIL Open Font License 1.1 - licence texts in assets/fonts/.
 - UI backgrounds, wall/floor/hazard textures and portraits: generated for this project (scripts/make_ui_art.py, scripts/make_portraits.py).
 - All music and sound effects: original, synthesised for this project by scripts/make_audio.py (no samples, no outside music).
+
+## Voice-over (29 Nov 2026)
+- All spoken lines were generated offline with Piper (https://github.com/rhasspy/piper) using the voice model
+  `en-us-libritts-high` from the Piper GitHub release v0.0.2. The model is trained on **LibriTTS**
+  (Heiga Zen et al., 2019, http://www.openslr.org/60/), licence **CC BY 4.0** - this line is the required attribution.
+  LibriTTS speakers used: Emma 372, Ryan 204, Sophia 0, Daniel 540, Dr. Nadia Rourke 864, Professor 498
+  (radio filter before the Level 3.3 reveal, clean after), Narrator 846.
+- The generator (piper-tts, GPL-3.0) was used only on the developer machine; it is not part of the game.
+- Leah, Hale, Ines and Noah have no voice yet (subtitles only) until voices are approved.
+
+## Room models (29 Nov 2026)
+- 16 approved room models are shown in the rooms listed in `data/room_models.json` (fitted by tools/fit_room.py).
+  Their sources and licence notes are in `assets/manifest.json`; most are still "Not verified" and must be checked
+  before any public release. The Volklinger electrical control room is CC BY-NC (non-commercial only).
+- Source Sans 3 (Adobe, Paul D. Hunt) - SIL Open Font License 1.1 - licence text in assets/fonts/.
+
+## Licence status of third-party models (Phase 4, 29 Nov 2026)
+Full evidence: `docs/LICENCE_FINDINGS.md`; per-asset fields in `assets/manifest.json`
+(creator, source_url, licence_exact, ip_concerns, commercial_status). **No third-party asset is commercially cleared.**
+
+CC BY 4.0 credits (models modified: scaled, cut away, decimated, retextured where noted):
+- lab_scene by Kaine_G; server_room ("Server room (high poly)") by Scarecrow_original; Private Detective's Office by Zeps3D;
+  "office is old abandoned FREE" by dasy444; Room 2 by Pasha; Control Room (re-upload) by RaynaudL; Entrance 1286 by lumoize;
+  Underground Enterance by roatti; Low poly Sci-Fi Storage room by IQINSO (file metadata names TRUTH_319, unresolved);
+  Fairy Hostel by vmrebenok; Hospital operating room by Chenchanchong; SCP-939 Containment Chamber by Yanez Designs;
+  SCP 106 Containment Chamber by Maxime66410; Silent Hill - Alessa's Hospital Room by LycorisThorn; Sci fi Monitor by
+  Siamak (Payam) Tavakoli; Door by DJMaesen. All on sketchfab.com (links in the manifest).
+- CC BY-NC 4.0: Electrical control room Voelklinger Ironworks by netgis - NON-COMMERCIAL ONLY.
+
+Not usable commercially as they stand: electrical_control_room (CC BY-NC), silent_hill and silent_hill_2_examination_room
+(Konami IP), room_2 (textures ripped from Silent Hill), resident_evil_safe (Capcom logo), the Sophia/Daniel fan models
+(Capcom) and the Professor model (real actor likeness). Unresolved (no source): horror_stairway, silent_hill_2_examination_room,
+12 props (safe, document_folder, small_bookshelf, microscope, glass_test_tube, old_rustic_stand, sci_fi_operating_table,
+keycard, sci_fi_keycard_holder, animated_elevator, metal_door_scan, old_map). No replacement was made (not approved).
+
+## Phase 4 additions (own work)
+- `assets/ui/group_emma1..3.png`, `assets/ui/group_ryan1..3.png`: story-page group pictures rendered offscreen from the
+  project's existing character models (Emma, Ryan, Sophia, Daniel). The renders are own work; the models inside them keep
+  their own licence status above (Sophia/Daniel fan models: NOT USABLE commercially).
+- Graphical puzzle panels, Hollow Syndrome stage cards and the Auto-Play overlay: drawn in code with the existing fonts.

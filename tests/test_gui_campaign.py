@@ -205,3 +205,85 @@ def test_the_level_3_3_reveal_scene_shows_the_professor(app):
     assert app.portrait_name.getText() == "PROFESSOR VOSS"
     assert app.portrait.getTexture().getFullpath().getBasename() == "professor.png"
     app.professor_revealed = False  # leave the shared window as it was
+
+
+def test_story_lines_start_their_own_voice_and_never_overlap(app):
+    from types import SimpleNamespace as NS
+    from story import voice_map
+    scene = NS(title="Test Scene", kind="scene", is_flashback=False, subtitle="", panel="")
+    lines = (NS(who="", text="Rain on the gate."), NS(who="Emma", text="Somebody wrote this twice."),
+             NS(who="Leah", text="Hello."))
+    fake = NS(scene=scene, title="Test Scene", lines=lines, _index=0)
+    app._enter_mode("text")
+    app._dlg_key = None
+    app._dialogue_screen(fake)
+    first = app.voice_log[-1]
+    assert first[:2] == ("", voice_map.line_key("", "Rain on the gate."))
+    assert app.portrait.isHidden()                       # narration: centred scene panel, no portrait
+    app._dlg_index = 1
+    app._dialogue_screen(fake)
+    assert app.voice_log[-1][:2] == ("Emma", voice_map.line_key("Emma", "Somebody wrote this twice."))
+    assert app.portrait_name.getText() == "EMMA" and not app.portrait.isHidden()
+    app._dlg_index = 2
+    app._dialogue_screen(fake)                           # Leah: no approved voice -> subtitles only, voice stopped
+    assert app.audio.voice is None and app.console.getText() == "Hello."
+    app._enter_mode("text")
+
+
+def test_four_separate_volume_channels_with_mouse_sliders(app):
+    app.toggle_settings()
+    assert set(app.settings_sliders) == {"music", "sfx", "dialogue", "narration"}
+    for chan, value in (("narration", 0.3), ("dialogue", 0.6)):
+        app.settings_sliders[chan]["value"] = value
+        app.settings_sliders[chan].commandFunc()           # what a mouse drag does
+    assert round(app.audio.narration_volume, 2) == 0.3 and round(app.audio.dialogue_volume, 2) == 0.6
+    assert round(app.audio.music_volume, 2) != 0.3
+    app.toggle_settings()
+    assert not app._settings_open
+
+
+def test_map_journal_and_doors_in_the_3d_level(app):
+    from core.extra_states import begin_field_level
+    import settings as s
+    from core.states import DataPaths
+    begin_field_level(app.manager, DataPaths(s.DEFAULT_MISSION_PATH, s.CHARACTERS_FILE), "emma", "1.2")
+    app.manager.apply_pending()
+    while not isinstance(app.manager.current, FieldState):
+        app.submit("ok")
+    app.refresh()
+    state = app.manager.current
+    assert app.view.slide_doors and len(app.view.slide_doors) == len(state.sim.world.find("D"))
+    assert app.view.room_skins, "approved room models are on the mapped rooms"
+    assert not app.view.missing_assets
+    app.update_frame(0.05)
+    assert not app.map.root.isHidden() and app.map.card is not None
+    app._toggle_map()
+    assert app.map.full
+    app.update_frame(0.05)
+    assert "Terminals solved" in app.map.objective.getText()
+    app._toggle_map()
+    app.toggle_journal()
+    assert app._journal_open
+    app.toggle_journal()
+    assert not app._journal_open
+
+
+def test_a_missing_approved_asset_is_reported_never_silently_replaced(app, monkeypatch):
+    from core.extra_states import begin_field_level
+    import settings as s
+    from core.states import DataPaths
+    begin_field_level(app.manager, DataPaths(s.DEFAULT_MISSION_PATH, s.CHARACTERS_FILE), "emma", "1.3")
+    app.manager.apply_pending()
+    while not isinstance(app.manager.current, FieldState):
+        app.submit("ok")
+    app.refresh()
+    state = app.manager.current
+    real = app.view._room_map
+    monkeypatch.setattr(app.view, "_room_map", lambda: {**real(), state.mission.name_of(state.sim.level.rooms[0][0]): "no_such_room_model"})
+    app.view.build(state)
+    assert "no_such_room_model" in app.view.missing_assets, (app.view.room_skins, state.mission.name_of(state.sim.level.rooms[0][0]), app.view._room_map())
+    app._field_hud(state)
+    assert "MISSING APPROVED ASSET" in app.hud.getText() and "no_such_room_model" in app.hud.getText()
+    monkeypatch.undo()
+    app.view.build(state)
+    assert not app.view.missing_assets

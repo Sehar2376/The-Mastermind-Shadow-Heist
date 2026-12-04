@@ -52,6 +52,7 @@ class CampaignSession:
         # TEST MODE (developer feature): the session was started at an arbitrary level. It is a throw-away copy:
         # the real campaign progress and save file are never touched by it (see story_states.continue_story).
         self.test_mode = test_mode
+        self.replay = False  # Chapter Select replay of a finished level: nothing is advanced or saved
         self.seen_scene_ids: list[str] = []  # ids of the scenes handed out so far (flashbacks included), in order
 
     @classmethod

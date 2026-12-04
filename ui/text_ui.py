@@ -33,7 +33,7 @@ from core.events import Action
 from core.state_manager import State, StateManager
 from core.state_manager import StateId
 from core.puzzle_states import PuzzleState
-from core.extra_states import LevelSelectState, SyndromeFileState, TechChartState
+from core.extra_states import CharacterCollectionState, LevelSelectState, SyndromeFileState, TechChartState
 from core.field_states import DIRECTIONS, FieldState
 from world.simulation import SimState
 from core.story_states import CutsceneState, LeadSelectionState
@@ -177,6 +177,11 @@ def controls_for(state: State) -> list[tuple[str, str]]:
         rows = [("w a s d", "Walk north / west / south / east (add a number: w 3)"),
                 ("run <dir>  sneak <dir>", "Move fast and loud, or slow and silent"),
                 ("e", "Use the terminal (T) or the exit (X) you stand next to"), ("wait", "Stand still and listen for a moment"),
+                ("hold", "Hold your breath: the infected lose you until you leave this room (corridor: 30 s); "
+                         "then 60 s to recover"),
+                ("hide", "Get into a hiding spot (H on the map) you stand at; hide again to come out"),
+                ("treat", "Bind a bleeding wound (ONE treatment per level)"),
+                ("assistant", "Switch the survival assistant on or off"),
                 ("pause", "Freeze or unfreeze the world"), ("restart", "Start this level again"),
                 ("back", "Leave the level (testing mode: nothing is saved)")]
     elif isinstance(state, SyndromeFileState) or isinstance(state, TechChartState):
@@ -270,6 +275,8 @@ def footer_for(state: State) -> str:
         return "w a s d move  |  run  sneak  e use  |  pause  restart  back  |  help"
     if isinstance(state, SyndromeFileState) or isinstance(state, TechChartState):
         return "Press Enter to go back  |  quit"
+    if isinstance(state, CharacterCollectionState):
+        return "up / down: next character  |  Enter: back  |  quit"
     if isinstance(state, LevelSelectState):
         return "Type a level (1-%d or 2.3)  |  lead  |  back  |  help  |  quit" % len(state.entries)
     if isinstance(state, MissionBriefingState) and state.tabs:
@@ -352,6 +359,8 @@ def render_state(state: State, compact: bool = False) -> str:
         lines += _syndrome_screen(state)
     elif isinstance(state, TechChartState):
         lines += _tech_chart_screen(state)
+    elif isinstance(state, CharacterCollectionState):
+        lines += _collection_screen(state)
     elif isinstance(state, LevelSelectState):
         lines += _level_select_screen(state)
     elif isinstance(state, FieldState):
@@ -402,6 +411,22 @@ def _syndrome_screen(state: SyndromeFileState) -> list[str]:
     return _syndrome_lines(state.file)
 
 
+def _collection_screen(state: CharacterCollectionState) -> list[str]:
+    """Delivery A: the character collection (locked characters stay ???)."""
+    lines = _header("CHARACTERS", "Everyone the story has introduced so far")
+    for i, e in enumerate(state.entries):
+        mark = ">" if i == state.selected else " "
+        lines.append(f" {mark} {i + 1:2d}. " + (f"{e.name} - {e.role}" if not e.locked else "??? (locked: not met yet)"))
+    entry = state.entries[state.selected] if state.entries else None
+    if entry is not None and not entry.locked:
+        lines += ["", f"  {entry.name.upper()}"]
+        if entry.first_seen:
+            lines += _wrap(f"First met: {entry.first_seen}", "  ", "  ")
+        if entry.bio:
+            lines += _wrap(entry.bio, "  ", "  ")
+    return lines
+
+
 def _tech_chart_screen(state: TechChartState) -> list[str]:
     lines = _header(state.title)
     lines += ["", *_wrap(state.note, "  ")]
@@ -430,7 +455,7 @@ def _level_select_screen(state: LevelSelectState) -> list[str]:
     return lines
 
 
-_GLYPH_LEGEND = "@ you  I infected  ! chasing  T terminal  t solved  X exit  # wall"
+_GLYPH_LEGEND = "@ you  I infected  ! chasing  T terminal  t solved  H hide X exit # wall"
 
 
 def _field_screen(state: FieldState) -> list[str]:
@@ -456,6 +481,8 @@ def _field_screen(state: FieldState) -> list[str]:
                 ch = "!" if enemy_at[(x, y)].state.name in ("CHASE", "ATTACK") else "I"
             elif ch == "T":
                 ch = "t" if terminals[(x, y)] in solved_rooms else "T"
+            elif (x, y) in getattr(sim, "discovered_spots", ()):  # Delivery A: only spots already found
+                ch = "H"
             elif ch == "S":
                 ch = "."
             row.append(ch)
@@ -463,8 +490,17 @@ def _field_screen(state: FieldState) -> list[str]:
     lines += ["", f"  {_GLYPH_LEGEND}"]
     room = state.sim.room_at(sim.player.tile)
     status = (f"Room: {state.mission.name_of(room) if room else 'corridor'}   Mode: {sim.player.mode}   "
-              f"Puzzles: {state.solved}/{state.total_puzzles}   Infected: {len(sim.enemies)}")
+              f"Puzzles: {state.solved}/{state.total_puzzles}   Infected: {len(sim.enemies)}"
+              + (f" ({', '.join(getattr(e, 'kind', 'normal') for e in sim.enemies)})" if sim.enemies else ""))
     lines += _wrap(status, "  ", "    ")
+    if hasattr(state, "stealth_status"):
+        lines += _wrap(state.stealth_status() + ("   (type hold)" if state.stealth_status() == "STEALTH READY" else ""),
+                       "  ", "    ")
+    if hasattr(state, "survival_status"):
+        lines += _wrap(state.survival_status(), "  ", "    ")
+        advice = state.survival_advice()
+        if advice is not None:
+            lines += _wrap("ASSISTANT: " + advice["text"], "  ", "    ")
     left_to_visit = state.remaining_checkpoints()
     if left_to_visit:
         lines += _wrap("Still to visit: " + ", ".join(state.mission.name_of(c) for c in left_to_visit), "  ", "    ")
@@ -1191,7 +1227,17 @@ class TextUI:
         if mode is not None:
             self.last_message = f"Which way? Type {mode} w, {mode} a, {mode} s or {mode} d."
             return True
-        if verb in ("wait", "rest"):
+        if verb in ("hold", "breath"):
+            state.hold_breath()
+        elif verb in ("hide", "unhide"):  # Delivery A: hiding spots (was an alias of hold before)
+            state.hide()
+        elif verb in ("treat", "bandage"):
+            state.treat()
+        elif verb == "assistant":
+            state.assistant_enabled = not state.assistant_enabled
+            FieldState.assistant_enabled = state.assistant_enabled
+            state.messages.append(f"Survival assistant {'ON' if state.assistant_enabled else 'OFF'}.")
+        elif verb in ("wait", "rest"):
             state.wait()
         elif verb in ("e", "use", "interact", "inspect", "start"):
             self._manager.handle_action(Action.INTERACT)
@@ -1412,9 +1458,12 @@ def _available_words(state: State) -> set[str]:
     if isinstance(state, TeamSelectionState):
         return {"up", "down", "left", "right", "select", "ok", "back"}
     if isinstance(state, FieldState):
-        return set(DIRECTIONS) | {"run", "sneak", "wait", "e", "use", "interact", "pause", "resume", "restart", "back", "map"}
+        return set(DIRECTIONS) | {"run", "sneak", "wait", "e", "use", "interact", "pause", "resume", "restart", "back", "map",
+                                  "hold", "hide", "treat", "assistant"}
     if isinstance(state, (SyndromeFileState, TechChartState)):
         return {"ok", "back"}
+    if isinstance(state, CharacterCollectionState):
+        return {"ok", "back", "up", "down"}
     if isinstance(state, LevelSelectState):
         return {"up", "down", "left", "right", "ok", "back", "lead"}
     if isinstance(state, MissionBriefingState):

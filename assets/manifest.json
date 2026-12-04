@@ -6,7 +6,9 @@
   "Only approved assets are listed under \"assets\". Undecided ones are under \"pending\" and are never loaded.",
   "Never record a licence as CC0 unless the source page says so.",
   "Paths in \"file\" are relative to the assets/ folder.",
-  "Level 1.1 keeps the existing grid walls; walls are not an asset."
+  "Level 1.1 keeps the existing grid walls; walls are not an asset.",
+  "Room models (category room) are shown only in the rooms listed in data/room_models.json (mapping approved 29 Nov 2026).",
+  "Licence fields added 29 Nov 2026 (Phase 4): creator, source_url, licence_exact, ip_concerns, commercial_status. Nothing is commercially cleared; see docs/LICENCE_FINDINGS.md."
  ],
  "assets": [
   {
@@ -362,9 +364,15 @@
    "format_now": "glb",
    "file": "rooms/control_room_re_upload.glb",
    "status": "ready",
-   "work": "Loads as-is. Units off (64 m): scale.",
+   "work": "Fitted by tools/fit_room.py on 29 Nov 2026: floor plan stretched to the 7 x 5 tile room, floor at 0, stray far parts removed, cut away above about 1.6 units (top-down camera), near wall lowered, decimated to <= 70k triangles, textures <= 1024 px JPEG. Grid underneath keeps collisions.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": false
+   "in_project": true,
+   "size_bytes": 1264108,
+   "creator": "RaynaudL",
+   "source_url": "https://sketchfab.com/3d-models/control-room-re-upload-e79e77650b5749f5a1ba18c5124e67b4",
+   "licence_exact": "CC BY 4.0",
+   "ip_concerns": "textures from philipk.net (separate terms)",
+   "commercial_status": "NOT CLEARED"
   },
   {
    "id": "squid_game_control_room",
@@ -389,10 +397,16 @@
    "sha256_prefix": "1a372a7b3c",
    "format_now": "glb",
    "file": "rooms/lab_scene.glb",
-   "status": "prep",
-   "work": "124k triangles.",
+   "status": "ready",
+   "work": "Fitted by tools/fit_room.py on 29 Nov 2026: floor plan stretched to the 7 x 5 tile room, floor at 0, stray far parts removed, cut away above about 1.6 units (top-down camera), near wall lowered, decimated to <= 70k triangles, textures <= 1024 px JPEG. Grid underneath keeps collisions.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": false
+   "in_project": true,
+   "size_bytes": 5173720,
+   "creator": "Kaine_G",
+   "source_url": "https://sketchfab.com/3d-models/lab-scene-1ab1bd8157c0477e80b5ed8d658015b6",
+   "licence_exact": "CC BY 4.0",
+   "ip_concerns": "none found",
+   "commercial_status": "NOT CLEARED"
   },
   {
    "id": "scp_939_containment_chamber",
@@ -403,10 +417,16 @@
    "sha256_prefix": "720fef5e38",
    "format_now": "glb",
    "file": "rooms/scp_939_containment_chamber.glb",
-   "status": "prep",
-   "work": "",
+   "status": "ready",
+   "work": "Fitted by tools/fit_room.py on 29 Nov 2026: floor plan stretched to the 7 x 5 tile room, floor at 0, stray far parts removed, cut away above about 1.6 units (top-down camera), near wall lowered, decimated to <= 70k triangles, textures <= 1024 px JPEG. Grid underneath keeps collisions.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": false
+   "in_project": true,
+   "size_bytes": 4061440,
+   "creator": "Yanez Designs (Anthony Yanez)",
+   "source_url": "https://sketchfab.com/3d-models/scp-939-containment-chamber-02b85ff3fe884335b951e809fb7d2c44",
+   "licence_exact": "CC BY 4.0",
+   "ip_concerns": "SCP Foundation setting (CC BY-SA 3.0)",
+   "commercial_status": "NOT CLEARED"
   },
   {
    "id": "scp_106_containment_chamber",
@@ -417,10 +437,16 @@
    "sha256_prefix": "9db3b539dc",
    "format_now": "glb",
    "file": "rooms/scp_106_containment_chamber.glb",
-   "status": "prep",
-   "work": "Units broken (bounding box over 300 km): rescale.",
+   "status": "ready",
+   "work": "Fitted by tools/fit_room.py on 29 Nov 2026: floor plan stretched to the 7 x 5 tile room, floor at 0, stray far parts removed, cut away above about 1.6 units (top-down camera), near wall lowered, decimated to <= 70k triangles, textures <= 1024 px JPEG. Grid underneath keeps collisions.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": false
+   "in_project": true,
+   "size_bytes": 3404360,
+   "creator": "Maxime66410",
+   "source_url": "https://sketchfab.com/3d-models/scp-106-containment-chamber-82880bb22ad346f38d00579580524090",
+   "licence_exact": "CC BY 4.0 (file metadata; page not readable)",
+   "ip_concerns": "SCP setting; page unverified",
+   "commercial_status": "UNRESOLVED"
   },
   {
    "id": "server_room",
@@ -431,10 +457,16 @@
    "sha256_prefix": "433fe3813a",
    "format_now": "glb",
    "file": "rooms/server_room.glb",
-   "status": "prep",
-   "work": "1.09M triangles and wrong units: reduce and rescale.",
+   "status": "ready",
+   "work": "Fitted by tools/fit_room.py on 29 Nov 2026: floor plan stretched to the 7 x 5 tile room, floor at 0, stray far parts removed, cut away above about 1.6 units (top-down camera), near wall lowered, decimated to <= 70k triangles, textures <= 1024 px JPEG. Grid underneath keeps collisions.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": false
+   "in_project": true,
+   "size_bytes": 3170628,
+   "creator": "Scarecrow_original",
+   "source_url": "https://sketchfab.com/3d-models/server-room-high-poly-fe993fa15c254ee88677be6acec6b029",
+   "licence_exact": "CC BY 4.0",
+   "ip_concerns": "none found",
+   "commercial_status": "NOT CLEARED"
   },
   {
    "id": "electrical_control_room",
@@ -445,10 +477,16 @@
    "sha256_prefix": "f06e385050",
    "format_now": "glb",
    "file": "rooms/electrical_control_room.glb",
-   "status": "prep",
-   "work": "835k triangles: reduce.",
+   "status": "ready",
+   "work": "Fitted by tools/fit_room.py on 29 Nov 2026: floor plan stretched to the 7 x 5 tile room, floor at 0, stray far parts removed, cut away above about 1.6 units (top-down camera), near wall lowered, decimated to <= 70k triangles, textures <= 1024 px JPEG. Grid underneath keeps collisions.",
    "licence": "CC BY-NC - Volklinger electrical control room (Sketchfab); non-commercial only",
-   "in_project": false
+   "in_project": true,
+   "size_bytes": 3918388,
+   "creator": "netgis",
+   "source_url": "https://sketchfab.com/3d-models/electrical-control-room-volklinger-ironworks-c0177b15e8164043a29aa56572f1a048",
+   "licence_exact": "CC BY-NC 4.0",
+   "ip_concerns": "non-commercial licence",
+   "commercial_status": "NOT USABLE COMMERCIALLY"
   },
   {
    "id": "hospital_operating_room",
@@ -459,10 +497,16 @@
    "sha256_prefix": "f05beff9eb",
    "format_now": "glb",
    "file": "rooms/hospital_operating_room.glb",
-   "status": "prep",
-   "work": "824k triangles: reduce.",
+   "status": "ready",
+   "work": "Fitted by tools/fit_room.py on 29 Nov 2026: floor plan stretched to the 7 x 5 tile room, floor at 0, stray far parts removed, cut away above about 1.6 units (top-down camera), near wall lowered, decimated to <= 70k triangles, textures <= 1024 px JPEG. Grid underneath keeps collisions.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": false
+   "in_project": true,
+   "size_bytes": 5603424,
+   "creator": "Chenchanchong",
+   "source_url": "https://sketchfab.com/3d-models/hospital-operating-room-a27400a73f4a43fbb1dda30031cb91c2",
+   "licence_exact": "CC BY 4.0",
+   "ip_concerns": "none found",
+   "commercial_status": "NOT CLEARED"
   },
   {
    "id": "silent_hill",
@@ -473,10 +517,16 @@
    "sha256_prefix": "a79b66dc22",
    "format_now": "glb",
    "file": "rooms/silent_hill.glb",
-   "status": "prep",
-   "work": "Units off: rescale.",
+   "status": "ready",
+   "work": "Fitted by tools/fit_room.py on 29 Nov 2026: floor plan stretched to the 7 x 5 tile room, floor at 0, stray far parts removed, cut away above about 1.6 units (top-down camera), near wall lowered, decimated to <= 70k triangles, textures <= 1024 px JPEG. Grid underneath keeps collisions.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": false
+   "in_project": true,
+   "size_bytes": 298352,
+   "creator": "LycorisThorn",
+   "source_url": "https://sketchfab.com/3d-models/silent-hill-alessas-hospital-room-34fb2ad16b6340a4b19eeca9ed238d88",
+   "licence_exact": "CC BY 4.0 (file metadata; page not readable)",
+   "ip_concerns": "Konami / Silent Hill IP",
+   "commercial_status": "NOT USABLE COMMERCIALLY"
   },
   {
    "id": "private_detective_s_office",
@@ -487,10 +537,16 @@
    "sha256_prefix": "66270f0651",
    "format_now": "glb",
    "file": "rooms/private_detective_s_office.glb",
-   "status": "prep",
-   "work": "193k triangles: reduce.",
+   "status": "ready",
+   "work": "Fitted by tools/fit_room.py on 29 Nov 2026: floor plan stretched to the 7 x 5 tile room, floor at 0, stray far parts removed, cut away above about 1.6 units (top-down camera), near wall lowered, decimated to <= 70k triangles, textures <= 1024 px JPEG. Grid underneath keeps collisions.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": false
+   "in_project": true,
+   "size_bytes": 7379120,
+   "creator": "Zeps3D",
+   "source_url": "https://sketchfab.com/3d-models/private-detectives-office-2afb913100ac4ca4bb4708fe8183c5b8",
+   "licence_exact": "CC BY 4.0",
+   "ip_concerns": "none found",
+   "commercial_status": "NOT CLEARED"
   },
   {
    "id": "old_abandoned_office",
@@ -501,10 +557,16 @@
    "sha256_prefix": "e089bdfb59",
    "format_now": "glb",
    "file": "rooms/old_abandoned_office.glb",
-   "status": "prep",
-   "work": "60k triangles.",
+   "status": "ready",
+   "work": "Fitted by tools/fit_room.py on 29 Nov 2026: floor plan stretched to the 7 x 5 tile room, floor at 0, stray far parts removed, cut away above about 1.6 units (top-down camera), near wall lowered, decimated to <= 70k triangles, textures <= 1024 px JPEG. Grid underneath keeps collisions.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": false
+   "in_project": true,
+   "size_bytes": 5729892,
+   "creator": "dasy444",
+   "source_url": "https://sketchfab.com/3d-models/office-is-old-abandoned-free-3977a108b2304b85a698f3dda1777015",
+   "licence_exact": "CC BY 4.0",
+   "ip_concerns": "page labelled Generated with AI",
+   "commercial_status": "NOT CLEARED"
   },
   {
    "id": "room_2",
@@ -515,10 +577,16 @@
    "sha256_prefix": "915aee13aa",
    "format_now": "glb",
    "file": "rooms/room_2.glb",
-   "status": "prep",
-   "work": "37k triangles.",
+   "status": "ready",
+   "work": "Fitted by tools/fit_room.py on 29 Nov 2026: floor plan stretched to the 7 x 5 tile room, floor at 0, stray far parts removed, cut away above about 1.6 units (top-down camera), near wall lowered, decimated to <= 70k triangles, textures <= 1024 px JPEG. Grid underneath keeps collisions.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": false
+   "in_project": true,
+   "size_bytes": 4014716,
+   "creator": "Pasha",
+   "source_url": "https://sketchfab.com/3d-models/room-2-f229111b699749dbbdb51048c1daa1ad",
+   "licence_exact": "CC BY 4.0",
+   "ip_concerns": "page says textures ripped from Silent Hill",
+   "commercial_status": "NOT USABLE COMMERCIALLY"
   },
   {
    "id": "low_poly_sci_fi_storage_room",
@@ -529,10 +597,16 @@
    "sha256_prefix": "0eaa241c33",
    "format_now": "glb",
    "file": "rooms/low_poly_sci_fi_storage_room.glb",
-   "status": "prep",
-   "work": "6k triangles.",
+   "status": "ready",
+   "work": "Fitted by tools/fit_room.py on 29 Nov 2026: floor plan stretched to the 7 x 5 tile room, floor at 0, stray far parts removed, cut away above about 1.6 units (top-down camera), near wall lowered, decimated to <= 70k triangles, textures <= 1024 px JPEG. Grid underneath keeps collisions.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": false
+   "in_project": true,
+   "size_bytes": 294716,
+   "creator": "IQINSO (page) / TRUTH_319 (file metadata)",
+   "source_url": "https://sketchfab.com/3d-models/low-poly-sci-fi-storage-room-free-download-5658e239fec74f0ea10afa86d641893b",
+   "licence_exact": "CC BY 4.0",
+   "ip_concerns": "author mismatch",
+   "commercial_status": "UNRESOLVED"
   },
   {
    "id": "fairy_hostel",
@@ -543,10 +617,16 @@
    "sha256_prefix": "d5b76b283c",
    "format_now": "glb",
    "file": "rooms/fairy_hostel.glb",
-   "status": "prep",
-   "work": "4k triangles.",
+   "status": "ready",
+   "work": "Fitted by tools/fit_room.py on 29 Nov 2026: floor plan stretched to the 7 x 5 tile room, floor at 0, stray far parts removed, cut away above about 1.6 units (top-down camera), near wall lowered, decimated to <= 70k triangles, textures <= 1024 px JPEG. Grid underneath keeps collisions.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": false
+   "in_project": true,
+   "size_bytes": 655172,
+   "creator": "vmrebenok",
+   "source_url": "https://sketchfab.com/3d-models/fairy-hostel-af52c9f139a348f59874dc92fa0cb83d",
+   "licence_exact": "CC BY 4.0",
+   "ip_concerns": "none found",
+   "commercial_status": "NOT CLEARED"
   },
   {
    "id": "underground_entrance",
@@ -557,10 +637,16 @@
    "sha256_prefix": "8b9fe933ba",
    "format_now": "glb",
    "file": "rooms/underground_entrance.glb",
-   "status": "prep",
-   "work": "1.2k triangles.",
+   "status": "ready",
+   "work": "Fitted by tools/fit_room.py on 29 Nov 2026: floor plan stretched to the 7 x 5 tile room, floor at 0, stray far parts removed, cut away above about 1.6 units (top-down camera), near wall lowered, decimated to <= 70k triangles, textures <= 1024 px JPEG. Grid underneath keeps collisions.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": false
+   "in_project": true,
+   "size_bytes": 775532,
+   "creator": "roatti",
+   "source_url": "https://sketchfab.com/3d-models/underground-enterance-358b1a2abeaf470ea15a57656388241d",
+   "licence_exact": "CC BY 4.0",
+   "ip_concerns": "inspired by Stranger Things (inspiration only)",
+   "commercial_status": "NOT CLEARED"
   },
   {
    "id": "entrance_1286",
@@ -571,10 +657,16 @@
    "sha256_prefix": "127dfc6f2e",
    "format_now": "glb",
    "file": "rooms/entrance_1286.glb",
-   "status": "prep",
-   "work": "Units in centimetres: scale.",
+   "status": "ready",
+   "work": "Fitted by tools/fit_room.py on 29 Nov 2026: floor plan stretched to the 7 x 5 tile room, floor at 0, stray far parts removed, cut away above about 1.6 units (top-down camera), near wall lowered, decimated to <= 70k triangles, textures <= 1024 px JPEG. Grid underneath keeps collisions.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": false
+   "in_project": true,
+   "size_bytes": 1407176,
+   "creator": "lumoize",
+   "source_url": "https://sketchfab.com/3d-models/entrance-1286-9d112c4d913f497fabb205576139c83e",
+   "licence_exact": "CC BY 4.0",
+   "ip_concerns": "none found",
+   "commercial_status": "NOT CLEARED"
   },
   {
    "id": "spaceship_mechanical_room",
@@ -655,10 +747,16 @@
    "sha256_prefix": "5cd15b6df5",
    "format_now": "usdz",
    "file": "rooms/silent_hill_2_examination_room.glb",
-   "status": "prep",
-   "work": "USDZ to GLB.",
+   "status": "ready",
+   "work": "Fitted by tools/fit_room.py on 29 Nov 2026 (as the other room skins). Source: processed USDZ->GLB.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": false
+   "in_project": true,
+   "size_bytes": 5258112,
+   "creator": "unknown",
+   "source_url": "unknown",
+   "licence_exact": "unknown",
+   "ip_concerns": "Konami / Silent Hill 2 IP; no source",
+   "commercial_status": "UNRESOLVED - NOT USABLE COMMERCIALLY"
   },
   {
    "id": "service_room",
@@ -697,10 +795,16 @@
    "sha256_prefix": "a28cdf992c",
    "format_now": "dae",
    "file": "rooms/horror_stairway.glb",
-   "status": "prep",
-   "work": "Converted copy exists (next card).",
+   "status": "ready",
+   "work": "Fitted by tools/fit_room.py on 29 Nov 2026: floor plan stretched to the 7 x 5 tile room, floor at 0, stray far parts removed, cut away above about 1.6 units (top-down camera), near wall lowered, decimated to <= 70k triangles, textures <= 1024 px JPEG. Grid underneath keeps collisions.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": false
+   "in_project": true,
+   "size_bytes": 1243944,
+   "creator": "unknown",
+   "source_url": "unknown",
+   "licence_exact": "unknown",
+   "ip_concerns": "no source",
+   "commercial_status": "UNRESOLVED"
   },
   {
    "id": "laundry_room",
@@ -756,7 +860,12 @@
    "status": "ready",
    "work": "Loads as-is (own work, made for this game).",
    "licence": "Own work - made in code for this project (no third-party art)",
-   "in_project": true
+   "in_project": true,
+   "creator": "project team",
+   "source_url": "own work (made in code)",
+   "licence_exact": "own work",
+   "ip_concerns": "none",
+   "commercial_status": "usable (own work)"
   },
   {
    "id": "keypad_3button",
@@ -770,7 +879,12 @@
    "status": "ready",
    "work": "Loads as-is (own work, made for this game).",
    "licence": "Own work - made in code for this project (no third-party art)",
-   "in_project": true
+   "in_project": true,
+   "creator": "project team",
+   "source_url": "own work (made in code)",
+   "licence_exact": "own work",
+   "ip_concerns": "none",
+   "commercial_status": "usable (own work)"
   },
   {
    "id": "keypad_10digit",
@@ -784,7 +898,12 @@
    "status": "ready",
    "work": "Loads as-is (own work, made for this game).",
    "licence": "Own work - made in code for this project (no third-party art)",
-   "in_project": true
+   "in_project": true,
+   "creator": "project team",
+   "source_url": "own work (made in code)",
+   "licence_exact": "own work",
+   "ip_concerns": "none",
+   "commercial_status": "usable (own work)"
   },
   {
    "id": "card_reader",
@@ -798,7 +917,12 @@
    "status": "ready",
    "work": "Loads as-is (own work, made for this game).",
    "licence": "Own work - made in code for this project (no third-party art)",
-   "in_project": true
+   "in_project": true,
+   "creator": "project team",
+   "source_url": "own work (made in code)",
+   "licence_exact": "own work",
+   "ip_concerns": "none",
+   "commercial_status": "usable (own work)"
   },
   {
    "id": "password_terminal",
@@ -812,7 +936,12 @@
    "status": "ready",
    "work": "Loads as-is (own work, made for this game).",
    "licence": "Own work - made in code for this project (no third-party art)",
-   "in_project": true
+   "in_project": true,
+   "creator": "project team",
+   "source_url": "own work (made in code)",
+   "licence_exact": "own work",
+   "ip_concerns": "none",
+   "commercial_status": "usable (own work)"
   },
   {
    "id": "wire_panel_3",
@@ -826,7 +955,12 @@
    "status": "ready",
    "work": "Loads as-is (own work, made for this game).",
    "licence": "Own work - made in code for this project (no third-party art)",
-   "in_project": true
+   "in_project": true,
+   "creator": "project team",
+   "source_url": "own work (made in code)",
+   "licence_exact": "own work",
+   "ip_concerns": "none",
+   "commercial_status": "usable (own work)"
   },
   {
    "id": "wire_panel_4",
@@ -840,7 +974,12 @@
    "status": "ready",
    "work": "Loads as-is (own work, made for this game).",
    "licence": "Own work - made in code for this project (no third-party art)",
-   "in_project": true
+   "in_project": true,
+   "creator": "project team",
+   "source_url": "own work (made in code)",
+   "licence_exact": "own work",
+   "ip_concerns": "none",
+   "commercial_status": "usable (own work)"
   },
   {
    "id": "wire_panel_6",
@@ -854,7 +993,12 @@
    "status": "ready",
    "work": "Loads as-is (own work, made for this game).",
    "licence": "Own work - made in code for this project (no third-party art)",
-   "in_project": true
+   "in_project": true,
+   "creator": "project team",
+   "source_url": "own work (made in code)",
+   "licence_exact": "own work",
+   "ip_concerns": "none",
+   "commercial_status": "usable (own work)"
   },
   {
    "id": "symbol_panel",
@@ -868,7 +1012,12 @@
    "status": "ready",
    "work": "Loads as-is (own work, made for this game).",
    "licence": "Own work - made in code for this project (no third-party art)",
-   "in_project": true
+   "in_project": true,
+   "creator": "project team",
+   "source_url": "own work (made in code)",
+   "licence_exact": "own work",
+   "ip_concerns": "none",
+   "commercial_status": "usable (own work)"
   },
   {
    "id": "glass_chamber",
@@ -882,7 +1031,12 @@
    "status": "ready",
    "work": "Loads as-is (own work, made for this game).",
    "licence": "Own work - made in code for this project (no third-party art)",
-   "in_project": true
+   "in_project": true,
+   "creator": "project team",
+   "source_url": "own work (made in code)",
+   "licence_exact": "own work",
+   "ip_concerns": "none",
+   "commercial_status": "usable (own work)"
   },
   {
    "id": "mixing_station",
@@ -896,7 +1050,12 @@
    "status": "ready",
    "work": "Loads as-is (own work, made for this game).",
    "licence": "Own work - made in code for this project (no third-party art)",
-   "in_project": true
+   "in_project": true,
+   "creator": "project team",
+   "source_url": "own work (made in code)",
+   "licence_exact": "own work",
+   "ip_concerns": "none",
+   "commercial_status": "usable (own work)"
   },
   {
    "id": "gear_chamber",
@@ -910,7 +1069,12 @@
    "status": "ready",
    "work": "Loads as-is (own work, made for this game).",
    "licence": "Own work - made in code for this project (no third-party art)",
-   "in_project": true
+   "in_project": true,
+   "creator": "project team",
+   "source_url": "own work (made in code)",
+   "licence_exact": "own work",
+   "ip_concerns": "none",
+   "commercial_status": "usable (own work)"
   },
   {
    "id": "valve_bank",
@@ -924,7 +1088,12 @@
    "status": "ready",
    "work": "Loads as-is (own work, made for this game).",
    "licence": "Own work - made in code for this project (no third-party art)",
-   "in_project": true
+   "in_project": true,
+   "creator": "project team",
+   "source_url": "own work (made in code)",
+   "licence_exact": "own work",
+   "ip_concerns": "none",
+   "commercial_status": "usable (own work)"
   },
   {
    "id": "audio_player",
@@ -938,7 +1107,12 @@
    "status": "ready",
    "work": "Loads as-is (own work, made for this game).",
    "licence": "Own work - made in code for this project (no third-party art)",
-   "in_project": true
+   "in_project": true,
+   "creator": "project team",
+   "source_url": "own work (made in code)",
+   "licence_exact": "own work",
+   "ip_concerns": "none",
+   "commercial_status": "usable (own work)"
   },
   {
    "id": "loose_books",
@@ -952,7 +1126,12 @@
    "status": "ready",
    "work": "Loads as-is (own work, made for this game).",
    "licence": "Own work - made in code for this project (no third-party art)",
-   "in_project": true
+   "in_project": true,
+   "creator": "project team",
+   "source_url": "own work (made in code)",
+   "licence_exact": "own work",
+   "ip_concerns": "none",
+   "commercial_status": "usable (own work)"
   },
   {
    "id": "dated_files",
@@ -966,7 +1145,12 @@
    "status": "ready",
    "work": "Loads as-is (own work, made for this game).",
    "licence": "Own work - made in code for this project (no third-party art)",
-   "in_project": true
+   "in_project": true,
+   "creator": "project team",
+   "source_url": "own work (made in code)",
+   "licence_exact": "own work",
+   "ip_concerns": "none",
+   "commercial_status": "usable (own work)"
   },
   {
    "id": "photo_set",
@@ -980,7 +1164,12 @@
    "status": "ready",
    "work": "Loads as-is (own work, made for this game).",
    "licence": "Own work - made in code for this project (no third-party art)",
-   "in_project": true
+   "in_project": true,
+   "creator": "project team",
+   "source_url": "own work (made in code)",
+   "licence_exact": "own work",
+   "ip_concerns": "none",
+   "commercial_status": "usable (own work)"
   },
   {
    "id": "cipher_wall",
@@ -994,7 +1183,12 @@
    "status": "ready",
    "work": "Loads as-is (own work, made for this game).",
    "licence": "Own work - made in code for this project (no third-party art)",
-   "in_project": true
+   "in_project": true,
+   "creator": "project team",
+   "source_url": "own work (made in code)",
+   "licence_exact": "own work",
+   "ip_concerns": "none",
+   "commercial_status": "usable (own work)"
   },
   {
    "id": "document_folder",
@@ -1008,7 +1202,12 @@
    "status": "ready",
    "work": "Loads as-is.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": true
+   "in_project": true,
+   "creator": "unknown",
+   "source_url": "unknown",
+   "licence_exact": "unknown",
+   "ip_concerns": "no source recorded",
+   "commercial_status": "UNRESOLVED"
   },
   {
    "id": "animated_elevator",
@@ -1023,7 +1222,12 @@
    "work": "Loads as-is; has a 299-frame door clip.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
    "in_project": true,
-   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md"
+   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md",
+   "creator": "unknown",
+   "source_url": "unknown",
+   "licence_exact": "unknown",
+   "ip_concerns": "no source recorded",
+   "commercial_status": "UNRESOLVED"
   },
   {
    "id": "safe",
@@ -1038,7 +1242,12 @@
    "work": "FBX to GLB; no textures linked.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
    "in_project": true,
-   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md"
+   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md",
+   "creator": "unknown",
+   "source_url": "unknown",
+   "licence_exact": "unknown",
+   "ip_concerns": "no source recorded",
+   "commercial_status": "UNRESOLVED"
   },
   {
    "id": "resident_evil_safe",
@@ -1053,7 +1262,12 @@
    "work": "FBX to GLB; scale x100.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
    "in_project": true,
-   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md"
+   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md",
+   "creator": "unknown",
+   "source_url": "unknown",
+   "licence_exact": "unknown",
+   "ip_concerns": "Umbrella Corporation logo (Capcom IP)",
+   "commercial_status": "NOT USABLE COMMERCIALLY"
   },
   {
    "id": "old_map",
@@ -1068,7 +1282,12 @@
    "work": "Blender to GLB; 2 textures missing (shows magenta).",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
    "in_project": true,
-   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md"
+   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md",
+   "creator": "unknown",
+   "source_url": "unknown",
+   "licence_exact": "unknown",
+   "ip_concerns": "no source recorded",
+   "commercial_status": "UNRESOLVED"
   },
   {
    "id": "small_bookshelf",
@@ -1083,7 +1302,12 @@
    "work": "Blender to GLB; check textures.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
    "in_project": true,
-   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md"
+   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md",
+   "creator": "unknown",
+   "source_url": "unknown",
+   "licence_exact": "unknown",
+   "ip_concerns": "no source recorded",
+   "commercial_status": "UNRESOLVED"
   },
   {
    "id": "sci_fi_monitor",
@@ -1097,7 +1321,12 @@
    "status": "ready",
    "work": "Loads as-is.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": true
+   "in_project": true,
+   "creator": "Siamak (Payam) Tavakoli",
+   "source_url": "https://sketchfab.com/3d-models/sci-fi-monitor-37a0fbbf74cd41bdb91c37156954d7c1",
+   "licence_exact": "CC BY 4.0",
+   "ip_concerns": "texture origin not stated",
+   "commercial_status": "NOT CLEARED"
   },
   {
    "id": "door",
@@ -1112,7 +1341,12 @@
    "work": "Units in cm: scale.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
    "in_project": true,
-   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md"
+   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md",
+   "creator": "DJMaesen",
+   "source_url": "https://sketchfab.com/3d-models/door-2738468b94d74c5f827e7e5df7be8359",
+   "licence_exact": "CC BY 4.0",
+   "ip_concerns": "texture origin not stated",
+   "commercial_status": "NOT CLEARED"
   },
   {
    "id": "keycard",
@@ -1126,7 +1360,12 @@
    "status": "prep",
    "work": "Small; FBX/OBJ/BLEND need conversion; some textures missing.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
-   "in_project": true
+   "in_project": true,
+   "creator": "unknown",
+   "source_url": "unknown",
+   "licence_exact": "unknown",
+   "ip_concerns": "appears to come from the game Animal Company",
+   "commercial_status": "UNRESOLVED - IP risk"
   },
   {
    "id": "sci_fi_keycard_holder",
@@ -1141,7 +1380,12 @@
    "work": "Small; FBX/OBJ/BLEND need conversion; some textures missing.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
    "in_project": true,
-   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md"
+   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md",
+   "creator": "unknown",
+   "source_url": "unknown",
+   "licence_exact": "unknown",
+   "ip_concerns": "no source recorded",
+   "commercial_status": "UNRESOLVED"
   },
   {
    "id": "microscope",
@@ -1156,7 +1400,12 @@
    "work": "Small; FBX/OBJ/BLEND need conversion; some textures missing.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
    "in_project": true,
-   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md"
+   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md",
+   "creator": "unknown",
+   "source_url": "unknown",
+   "licence_exact": "unknown",
+   "ip_concerns": "no source recorded",
+   "commercial_status": "UNRESOLVED"
   },
   {
    "id": "glass_test_tube",
@@ -1171,7 +1420,12 @@
    "work": "Small; FBX/OBJ/BLEND need conversion; some textures missing.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
    "in_project": true,
-   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md"
+   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md",
+   "creator": "unknown",
+   "source_url": "unknown",
+   "licence_exact": "unknown",
+   "ip_concerns": "no source recorded",
+   "commercial_status": "UNRESOLVED"
   },
   {
    "id": "old_rustic_stand",
@@ -1186,7 +1440,12 @@
    "work": "Small; FBX/OBJ/BLEND need conversion; some textures missing.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
    "in_project": true,
-   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md"
+   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md",
+   "creator": "unknown",
+   "source_url": "unknown",
+   "licence_exact": "unknown",
+   "ip_concerns": "no source recorded",
+   "commercial_status": "UNRESOLVED"
   },
   {
    "id": "sci_fi_operating_table",
@@ -1201,7 +1460,12 @@
    "work": "Small; FBX/OBJ/BLEND need conversion; some textures missing.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
    "in_project": true,
-   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md"
+   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md",
+   "creator": "unknown",
+   "source_url": "unknown",
+   "licence_exact": "unknown",
+   "ip_concerns": "no source recorded",
+   "commercial_status": "UNRESOLVED"
   },
   {
    "id": "metal_door_scan",
@@ -1216,7 +1480,12 @@
    "work": "Needs heavy reduction (2.4M triangles) before use.",
    "licence": "Not verified - open the source page and record the real licence before use. Never mark as CC0 without proof.",
    "in_project": true,
-   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md"
+   "work_done": "Finalized copy (28 Nov 2026): see FINAL_CHANGELOG.md",
+   "creator": "unknown",
+   "source_url": "unknown",
+   "licence_exact": "unknown",
+   "ip_concerns": "no source recorded",
+   "commercial_status": "UNRESOLVED"
   },
   {
    "id": "idle",

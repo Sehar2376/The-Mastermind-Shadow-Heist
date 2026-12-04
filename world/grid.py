@@ -56,6 +56,23 @@ class GridWorld:
             return True
         return False
 
+    def close_door(self, x: int, y: int) -> bool:
+        """Close an open door at (x, y). False if there is no open door there."""
+        if (x, y) in self._open_doors:
+            self._open_doors.discard((x, y))
+            return True
+        return False
+
+    def is_door(self, x: int, y: int) -> bool:
+        return self.tile_at(x, y) == "D"
+
+    def door_open(self, x: int, y: int) -> bool:
+        return (x, y) in self._open_doors
+
+    def passable(self, x: int, y: int) -> bool:
+        """For route planning: walkable now, or a door (doors open by themselves when a body comes up to them)."""
+        return self.walkable(x, y) or self.tile_at(x, y) == "D"
+
     def find(self, char: str) -> list[Tile]:
         return [(x, y) for y, row in enumerate(self.rows) for x, ch in enumerate(row) if ch == char]
 
@@ -98,13 +115,15 @@ class GridGraph:
         self._world = world
 
     def is_open(self, node: Tile) -> bool:
-        return self._world.walkable(*node)
+        return self._world.passable(*node)
 
     def neighbors(self, node: Tile) -> list[tuple[Tile, float]]:
+        """Doors count as open for planning (automatic doors open for whoever walks up to them); never diagonal."""
         x, y = node
         world, out = self._world, []
+        ok = world.passable
         for dx, dy in _ORTHOGONAL:
-            if world.walkable(x + dx, y + dy):
+            if ok(x + dx, y + dy):
                 out.append(((x + dx, y + dy), 1.0))
         for dx, dy in _DIAGONALS:  # a diagonal step needs both side tiles free, so bodies never clip a corner
             if world.walkable(x + dx, y + dy) and world.walkable(x + dx, y) and world.walkable(x, y + dy):

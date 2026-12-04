@@ -1,7 +1,9 @@
 """The campaign save: which character the player chose and which level comes next.
 
-Written after every level a player really completes, so "Continue" can pick the story up again. It holds only
-progress (the lead, the next level, the results so far), never the state of a half-played level.
+Written after every level a player really completes, so "Continue" can pick the story up again. It holds the progress
+(the lead, the next level, the results so far) and, since Delivery A, OPTIONALLY the state of the next level when the
+player saved in the middle of it (pause menu: BACK TO MAIN MENU). Files written before Delivery A (version 1, no
+`level_state`) load exactly as before; older game versions simply ignore the extra key.
 
 Safety rules (a save must never be the reason the game fails), the same as the profile:
   * a missing, unreadable, corrupt or wrongly-typed file means "no saved game";
@@ -25,7 +27,7 @@ from core.logging_config import get_logger
 
 logger = get_logger("campaign_save")
 
-_VERSION = 1
+_VERSION = 2  # 2: may carry `level_state` (a level saved half-way). Version 1 files are read as before.
 
 
 @dataclass(frozen=True)
@@ -35,6 +37,7 @@ class SavedProgress:
     lead_id: str
     next_level: str
     results: tuple[tuple[str, int, str, float, int], ...]  # (code, points, rating, minutes, hints) per finished level
+    level_state: dict | None = None  # Delivery A: the NEXT level saved half-way (FieldState.snapshot), or None
 
 
 class CampaignSave:
@@ -61,6 +64,8 @@ class CampaignSave:
             return
         payload = {"version": _VERSION, "lead_id": progress.lead_id, "next_level": progress.next_level,
                    "results": [list(row) for row in progress.results]}
+        if progress.level_state is not None:
+            payload["level_state"] = progress.level_state
         try:
             self._path.parent.mkdir(parents=True, exist_ok=True)
             handle, temp_name = tempfile.mkstemp(dir=self._path.parent, suffix=".tmp")
@@ -98,4 +103,7 @@ class CampaignSave:
         except (OSError, ValueError, KeyError, TypeError) as exc:
             logger.warning("Ignoring the save file %s: %s", self._path, exc)
             return None
-        return SavedProgress(lead, nxt, tuple(results))
+        level_state = data.get("level_state")
+        if not (isinstance(level_state, dict) and level_state.get("level") == nxt):
+            level_state = None  # missing, broken or for another level: the level simply starts from its beginning
+        return SavedProgress(lead, nxt, tuple(results), level_state)
