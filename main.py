@@ -94,13 +94,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             if code:
                 _start_at_level(manager, paths, campaign, code, begin)
         if args.graphical:
+            from ui import crash_guard
             from ui.panda_app import make_app  # imported only here: the text game never needs Panda3D
+            _shaders, note = crash_guard.graphics_mode_at_start(args.headless)
             app = make_app(manager, headless=args.headless)
+            if note:
+                app.show_toast(note, 8.0)
             if args.frames:
                 for _ in range(args.frames):
                     app.taskMgr.step()
+                crash_guard.session_closed_cleanly()
                 return EXIT_OK
-            app.run()
+            crash_guard.run_safely(app)  # an error no longer closes the window (see ui/crash_guard.py)
         elif args.demo:
             ui.run_demo(max_commands=2000 if campaign else 400)
         else:
@@ -114,6 +119,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_OK
     except Exception:  # noqa: BLE001 - last line of defence: log it, then exit cleanly
         logger.exception("Unexpected error.")
+        try:
+            from ui.crash_guard import ERROR_FILE, record_error
+            record_error("start-up")
+            print(f"\nThe game stopped with an error. Details: {ERROR_FILE}", file=sys.stderr)
+        except Exception:  # noqa: BLE001
+            pass
         return EXIT_ERROR
     return EXIT_OK
 

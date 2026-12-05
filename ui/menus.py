@@ -662,7 +662,20 @@ class MenuScreens:
                      parent=parent)
 
     def _show_collection_model(self, entry: Any, left: float, right: float) -> None:
-        """The full-body 3D model turning slowly (a black silhouette while locked), drawn in its own small 3D view."""
+        """The full-body 3D model turning slowly (a black silhouette while locked), drawn in its own small 3D view.
+        If the 3D view cannot be made on this computer, the portrait is shown instead (the screen never closes)."""
+        try:
+            self._show_collection_model_3d(entry, left, right)
+        except Exception:  # noqa: BLE001
+            from ui.crash_guard import record_error
+            record_error("character model")
+            self._collection_clear_model()
+            holder = self.aspect2d.attachNewNode("collection-portrait")
+            self._cards.append(holder)
+            if entry is not None:
+                self._portrait_or_silhouette(entry, holder, (left + right) / 2, 0.02, 0.36)
+
+    def _show_collection_model_3d(self, entry: Any, left: float, right: float) -> None:
         self._collection_clear_model()
         if entry is None:
             return

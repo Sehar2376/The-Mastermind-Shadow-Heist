@@ -253,7 +253,7 @@ pipeline (Mesa llvmpipe; see [Known limitations](#known-limitations)) by `script
 | Room model carving | numpy |
 | Game logic and AI | Plain Python: grid simulation, rule-based infected (patrol, investigate, chase, search, attack), BFS/A* pathfinding, Dijkstra route advice |
 | Data | JSON (story, missions, puzzles, characters, saves) |
-| Tests | pytest (1 882 tests with Panda3D) |
+| Tests | pytest (1 885 tests with Panda3D) |
 
 ## Project structure
 
@@ -313,6 +313,7 @@ Results for this build are in `docs/DELIVERY_B_REPORT.md`.
 | Problem | Fix |
 |---|---|
 | `pip` cannot install Panda3D | Use Python 3.12 or 3.13 (Panda3D may not install on 3.14). Update pip: `python -m pip install -U pip`. |
+| **The 3D window closes by itself, or goes black** (for example when opening Characters or starting a level) | Start with **`RUN_GAME_3D_SAFE.bat`** (graphics safe mode: simpler lighting, same game). After an unexpected close the next start switches to safe mode by itself. A game error no longer closes the window: you go back to the main menu, and the details are saved in **`save/last_error.txt`**. Please send that file (or the text in the black console window) to the developers. |
 | The 3D window opens but looks flat, without shadows or fog | Your driver has no GLSL support, or `panda3d-simplepbr` is missing. Settings shows the graphics mode. Run `pip install panda3d-simplepbr` and update the graphics driver. |
 | The game is slow | Turn off scare effects in Settings, close other programs, update the graphics driver. As a last resort, set `MASTERMIND_SHADERS=0` (simpler lighting). |
 | The mouse cursor is hidden | It is hidden only while you walk a level (mouse look). Hold Alt, or press P or Esc to pause. |

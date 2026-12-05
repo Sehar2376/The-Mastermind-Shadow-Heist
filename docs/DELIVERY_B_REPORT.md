@@ -108,6 +108,23 @@ Both are rendered live from a procedural city. They are skippable and change no 
   picture, which is the text game's real screen output drawn into an image. Every README image link was checked to
   exist and to open.
 
+### 1.8 Update (5 Dec 2026): the window must not close
+Reported: on the user's PC the 3D window closed when opening **Characters** and when a level started. This could not be
+reproduced here. The same steps were clicked through the real game in an on-screen window (X11 + Mesa OpenGL with the
+shader pipeline) and on both test renderers with no error, so the cause is most likely specific to that PC's Windows
+graphics driver. Protection added (`ui/crash_guard.py`):
+- **The game loop recovers from errors.** A Python error in a frame, button or key is written to `save/last_error.txt`
+  and the log. The player gets a "SOMETHING WENT WRONG" message and returns to the main menu, and the save is untouched.
+  Only five errors within 8 seconds stop the game.
+- **Automatic graphics safe mode.** If a 3D session ends without closing normally (a driver crash leaves no Python
+  error), the next start turns the shader pipeline off by itself and says so.
+- **Manual safe mode.** Settings → **GRAPHICS: FULL / SAFE MODE** (applies at the next start), the new
+  **`RUN_GAME_3D_SAFE.bat`**, or `MASTERMIND_SHADERS=0`.
+- **Characters screen fallback.** If the 3D model view cannot be made, the portrait is shown instead.
+- **Clean shutdown.** A destroyed window removes its frame task.
+- New tests: `tests/test_crash_guard.py` (3). The full suites now have **1885 tests** with Panda3D (both renderers) and
+  **1727 passed, 13 skipped** without Panda3D. Auto-Play passes for Emma and Ryan.
+
 ## 2. Files
 
 Compared with Delivery A (per-file sha256).

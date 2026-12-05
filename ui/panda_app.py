@@ -718,8 +718,24 @@ class MastermindApp(MenuScreens, ShowBase):
                 self.camera_button = b
             else:
                 self.scare_button = b
-        OnscreenText(text=f"Graphics: {self.pipeline.reason}", pos=(0, -0.94), scale=0.032, fg=theme.GREY_TEXT,
+        from ui import crash_guard
+        safe = crash_guard.safe_mode_saved()
+        b = DirectButton(text="GRAPHICS: SAFE MODE (restart to apply)" if safe else "GRAPHICS: FULL (shadows, fog)",
+                         text_font=f.text, text_scale=0.034, text_fg=theme.WHITE, text_align=TextNode.ALeft,
+                         text_pos=(0.03, -0.012), frameSize=(0, 1.0, -0.04, 0.05), frameColor=_BTN_COLOURS,
+                         relief=DGG.FLAT, pos=(-0.50, 0, -0.93), command=self._graphics_button, parent=frame,
+                         clickSound=self._click)
+        self.graphics_button = b
+        self._settings_nodes.append(b)
+        OnscreenText(text=f"Now: {self.pipeline.reason}", pos=(0, -0.985), scale=0.026, fg=theme.GREY_TEXT,
                      font=f.text, align=TextNode.ACenter, parent=frame)
+
+    def _graphics_button(self) -> None:
+        from ui import crash_guard
+        crash_guard.set_safe_mode(not crash_guard.safe_mode_saved())
+        self.show_toast("Graphics mode changes the next time the game starts.", 4.0)
+        self.toggle_settings()
+        self.toggle_settings()
 
     def _camera_button(self) -> None:
         self.view.toggle_camera_mode()
@@ -1982,4 +1998,7 @@ class MastermindApp(MenuScreens, ShowBase):
 
     def destroy(self) -> None:
         self.audio.stop_all()
+        self.taskMgr.remove("mastermind-frame")  # never leave this window's frame task behind
+        if self.cinematic is not None:
+            self.cinematic.finish()
         super().destroy()
