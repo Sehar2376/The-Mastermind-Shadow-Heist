@@ -182,6 +182,39 @@ class FieldState(State):
                     out.append(e)
         return out
 
+    def threats(self) -> list[dict]:
+        """Final 3D update: infected the player can KNOW about, nearest first, for the early warning.
+
+        Known = inside a room the player has already found, or in plain line of sight. Infected in rooms not found yet
+        are never listed (no x-ray). Each: {'id', 'kind', 'distance', 'dx', 'dy' (grid offset from the player),
+        'state', 'approaching' (it moves toward the player or hunts them), 'room'}."""
+        sim = self.sim
+        if sim.state is not SimState.RUNNING:
+            return []
+        px, py = sim.player.x, sim.player.y
+        here = sim.player.tile
+        rects = {name: rect for name, rect in sim.level.rooms}
+        last = getattr(self, "_threat_last", {})
+        now: dict[str, float] = {}
+        out = []
+        for e in sim.enemies:
+            d = math.hypot(e.x - px, e.y - py)
+            if d > settings.THREAT_WARNING_RANGE:
+                continue
+            tile = (int(e.x), int(e.y))
+            room = next((r for r, (x, y, w, h) in rects.items() if x <= tile[0] < x + w and y <= tile[1] < y + h), None)
+            known = (room is not None and room in self.visited) or sim.world.line_of_sight(here, tile)
+            if not known:
+                continue
+            now[e.enemy_id] = d
+            closing = e.enemy_id in last and d < last[e.enemy_id] - 1e-3
+            out.append({"id": e.enemy_id, "kind": getattr(e, "kind", "normal"), "distance": d, "dx": e.x - px,
+                        "dy": e.y - py, "state": e.state.name, "room": room,
+                        "approaching": closing or e.state.name in ("CHASE", "ATTACK", "INVESTIGATE")})
+        self._threat_last = now
+        out.sort(key=lambda t: t["distance"])
+        return out
+
     def survival_advice(self) -> dict | None:
         """The optional survival assistant: None when there is no danger (or it is off, or you are hidden).
 

@@ -83,6 +83,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                                     campaign=campaign, puzzles_required=campaign is not None,
                                     campaign_save=CampaignSave() if args.demo else CampaignSave(args.save),
                                     puzzle_assist=args.assist or args.demo)
+        manager.demo_mode = bool(args.demo)  # the automatic demo runs exactly as it always did (no Characters entry)
         interactive = sys.stdout.isatty() and not args.demo
         color = interactive and not args.no_color and "NO_COLOR" not in os.environ
         ui = TextUI(manager, clear_screen=interactive, color=color,

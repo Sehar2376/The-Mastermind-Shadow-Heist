@@ -991,6 +991,7 @@ class MastermindApp(MenuScreens, ShowBase):
             self._field_sounds(state, events, dt)
             self._field_hud(state)
             self._survival_hud(state)
+            self._threat_hud(state)
             self.map.documents = self.view.documents
             fx, fy = state.sim.player.facing if getattr(state.sim.player, "facing", None) else (0.0, -1.0)
             self.map.update(state, math.degrees(math.atan2(-fx, -fy)), self.aspect)

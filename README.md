@@ -37,14 +37,19 @@ There is no machine learning anywhere in the project. It is not for public relea
 
 ## Features
 
-- **Third-person 3D exploration.** A smooth over-the-shoulder camera with mouse look. It never passes through a wall: in
-  narrow corridors it slides in close behind you. The classic overhead camera is one key away (**V**).
+- **Third-person 3D exploration.** The default camera is an elevated view behind and above the character: you see the
+  whole character and the floor ahead. Mouse look and smooth zoom. The camera never passes through a wall, a closed
+  door or room furniture. **V** switches to eagle eye (overhead) or first person.
 - **A modelled facility.** Every corridor and room has walls with panels, baseboards, rails and pilasters, plus ceilings
   with beams and light fittings, pipes, cable trays, vents, floor hazard stripes, and door frames whose two door leaves
   slide open. Sixteen approved room models furnish the rooms.
 - **Real-time lighting.** With a GPU, the scene uses per-pixel PBR lighting, a flashlight that casts shadows (**F**),
   flickering ceiling tubes, exponential fog, floating dust and filmic tone mapping. Without shader support the game keeps
   working with simpler fixed-function lighting.
+- **Fair warning.** An infected you can know about, in a room you have already found or in plain sight within about
+  13 m, is announced early. A red arrow at the screen edge points at it, a line names its type, direction and distance,
+  a soft growl plays, a red ring pulses under it, and it shows as a zombie symbol on the minimap. Infected in rooms you
+  have not found stay hidden.
 - **Horror.** The infected patrol, hear you, chase you, search for you and attack. A glitching **WARNING** appears when you
   are seen, and the screen edges pulse like a heartbeat while you are hunted. Figures sometimes stand far off in the fog.
   When you are caught, hands press against the glass. You can turn the scare effects off in Settings.
@@ -230,8 +235,9 @@ pipeline (Mesa llvmpipe; see [Known limitations](#known-limitations)) by `script
 | | |
 |---|---|
 | ![Corridor, Emma](docs/screenshots/14_gameplay_emma_corridor.jpg) A corridor in third person (Emma) | ![Ryan](docs/screenshots/14b_gameplay_ryan.jpg) Ryan's route, with Emma following |
-| ![Room](docs/screenshots/15_gameplay_emma_room.jpg) A furnished room | ![Overhead view](docs/screenshots/28_overhead_view.jpg) The classic overhead view (V) |
+| ![Room](docs/screenshots/15_gameplay_emma_room.jpg) The default elevated third-person camera | ![Overhead view](docs/screenshots/28_overhead_view.jpg) Eagle-eye (overhead) view |
 | ![Map](docs/screenshots/16_full_map.jpg) Full map and minimap legend | ![Puzzle](docs/screenshots/17_puzzle.jpg) A puzzle terminal |
+| ![First person](docs/screenshots/28b_first_person_view.jpg) First-person view (V or zoom in) | ![Early warning](docs/screenshots/33_zombie_early_warning.jpg) Early warning: arrow, distance, zombie symbol on the minimap |
 
 ### Survival and horror
 
@@ -255,7 +261,7 @@ pipeline (Mesa llvmpipe; see [Known limitations](#known-limitations)) by `script
 | Room model carving | numpy |
 | Game logic and AI | Plain Python: grid simulation, rule-based infected (patrol, investigate, chase, search, attack), BFS/A* pathfinding, Dijkstra route advice |
 | Data | JSON (story, missions, puzzles, characters, saves) |
-| Tests | pytest (1 890 tests with Panda3D) |
+| Tests | pytest (1 903 tests with Panda3D) |
 
 ## Project structure
 
@@ -292,7 +298,7 @@ python scripts/autoplay_check.py emma                # the whole story walked in
 python scripts/autoplay_check.py ryan                # ... Ryan's route
 ```
 
-Results for this build are in `docs/DELIVERY_B_REPORT.md`.
+Results for this build are in `docs/FINAL_3D_UPDATE_REPORT.md` (earlier: `docs/DELIVERY_B_REPORT.md`).
 
 ## Credits and licences
 

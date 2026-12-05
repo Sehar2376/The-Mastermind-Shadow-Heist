@@ -256,7 +256,7 @@ class Enemy:
             self._begin_search(sim, "investigating took too long")
 
         # --- what each state does ---
-        speed = settings.ENEMY_SPEEDS[self.state.name.lower()] * self.speed_factor
+        speed = settings.ENEMY_SPEEDS[self.state.name.lower()] * self.speed_factor * settings.ENEMY_SPEED_SCALE
         if self.state is EnemyState.PATROL:
             self._patrol(sim, dt, speed)
         elif self.state is EnemyState.INVESTIGATE:

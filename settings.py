@@ -97,6 +97,12 @@ FIELD_HEARING_THRESHOLD: Final[float] = 2.0  # an infected hears a noise if its 
 FIELD_INTERACT_REACH: Final[float] = 1.3  # tiles: how close the player must be to use a terminal or the exit
 ENEMY_RADIUS: Final[float] = 0.3
 ENEMY_SPEEDS: Final[dict[str, float]] = {"patrol": 1.6, "investigate": 2.4, "search": 2.0, "chase": 3.6, "attack": 0.0}
+# Final 3D update (5 Dec 2026): every infected moves 10% slower (all states, all types alike, so Normal / Fast /
+# Strong keep their differences) to give the player a fair moment to react. Fast still chases at about 4 tiles/s.
+ENEMY_SPEED_SCALE: Final[float] = 0.90
+# Early warning: an infected the player could know about (inside a room they have found, or in plain sight) within
+# this many tiles is announced (on-screen arrow + distance, a soft sound, a ring on the minimap) before it is on them.
+THREAT_WARNING_RANGE: Final[float] = 8.0
 ENEMY_SIGHT_RANGE: Final[float] = 7.0  # tiles (halved when the player sneaks)
 ENEMY_FOV_DEGREES: Final[float] = 110.0
 ENEMY_CLOSE_SENSE: Final[float] = 1.2  # tiles: an infected this close notices you even behind its back

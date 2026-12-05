@@ -912,6 +912,9 @@ class MenuScreens:
         self.assist_arrow.show()
 
     def _hide_survival_hud(self) -> None:
+        if hasattr(self, "threat_arrow"):
+            self.threat_arrow.hide()
+            self.threat_text.setText("")
         if hasattr(self, "assist_arrow"):
             self.assist_arrow.hide()
             self.assist_text.setText("")
@@ -944,7 +947,73 @@ class MenuScreens:
                                       parent=self.blood_back)
         self.blood_text = OnscreenText(text="", pos=(0, 0), scale=0.042, fg=theme.TEXT, font=self.fonts.text,
                                        align=TextNode.ALeft, parent=self.aspect2d, mayChange=True, shadow=(0, 0, 0, 0.9))
+        # final 3D update: the early warning (a red chevron at the screen edge pointing at the infected, and a line)
+        img = PNMImage(64, 64, 4)
+        img.alphaFill(0)
+        for y in range(64):
+            for x in range(64):
+                d = abs(x - 31.5)
+                outer = y < 40 and d <= (y + 2) * 0.80
+                inner = y < 40 and d <= (y - 14) * 0.80
+                if outer and not inner:
+                    img.setXelA(x, y, 1.0, 0.18, 0.10, 1.0)
+        tex = Texture("threat-chevron")
+        tex.load(img)
+        self.threat_arrow = OnscreenImage(image=tex, pos=(0, 0, 0.6), scale=0.065, parent=self.aspect2d)
+        self.threat_arrow.setTransparency(TransparencyAttrib.MAlpha)
+        self.threat_text = OnscreenText(text="", pos=(0, -0.66), scale=0.046, fg=(1.0, 0.55, 0.45, 1),
+                                        font=self.fonts.title, align=TextNode.ACenter, parent=self.aspect2d,
+                                        mayChange=True, shadow=(0, 0, 0, 0.95), bg=(0.12, 0.0, 0.0, 0.75))
+        self.threat_now: list = []
+        self._threat_heard: dict[str, float] = {}
+        self._threat_sound_at = -99.0
         self._hide_survival_hud()
+
+    def _threat_hud(self, state: Any) -> None:
+        """Final 3D update: warn early about an infected the player can know about (found room or in sight).
+
+        A red chevron at the edge of the screen points at the nearest one, a line says what and how far, a soft growl
+        sounds the first time each one comes in range (at most every 3 s), the minimap rings it and a red ring pulses
+        on the floor under it. Infected in rooms not found yet are never shown."""
+        if not hasattr(self, "threat_arrow"):
+            return
+        threats = state.threats() if hasattr(state, "threats") else []
+        self.threat_now = threats
+        ids = {t["id"] for t in threats}
+        self.map.warned = ids
+        self.view.set_threat_marks(ids)
+        if not threats:
+            self.threat_arrow.hide()
+            self.threat_text.setText("")
+            return
+        t0 = threats[0]
+        yaw = math.radians(self.view.cam_yaw)
+        wx, wy = t0["dx"], -t0["dy"]
+        sx = wx * math.cos(yaw) - wy * math.sin(yaw)
+        sy = wx * math.sin(yaw) + wy * math.cos(yaw)
+        ang = math.atan2(sx, sy)  # 0 = straight ahead on screen
+        a = self.aspect
+        self.threat_arrow.setPos(math.sin(ang) * min(a - 0.15, 0.95), 0, 0.05 + math.cos(ang) * 0.62)
+        self.threat_arrow.setR(math.degrees(ang))
+        self.threat_arrow.show()
+        deg = (math.degrees(ang) + 360) % 360
+        where = ("AHEAD", "AHEAD-RIGHT", "RIGHT", "BEHIND-RIGHT", "BEHIND", "BEHIND-LEFT", "LEFT", "AHEAD-LEFT")[
+            int(((deg + 22.5) % 360) // 45)]
+        metres = t0["distance"] * 1.6
+        hunting = t0["state"] in ("CHASE", "ATTACK")
+        what = "INFECTED" if t0["kind"] == "normal" else f"{t0['kind'].upper()} INFECTED"
+        verb = "IS HUNTING YOU" if hunting else ("IS COMING CLOSER" if t0["approaching"] else "NEARBY")
+        more = f"   (+{len(threats) - 1} more)" if len(threats) > 1 else ""
+        self.threat_text.setText(f"! {what} {verb}  -  {where}, {metres:.0f} m{more}")
+        now = globalClock.getFrameTime()  # noqa: F821
+        for t in threats:
+            last = self._threat_heard.get(t["id"], -99.0)
+            if now - last > 12.0 and now - self._threat_sound_at > 3.0:
+                self._threat_heard[t["id"]] = now
+                self._threat_sound_at = now
+                if getattr(self, "autoplay", None) is None:
+                    self.audio.sfx("zombie_growl", max(0.25, 0.7 - t["distance"] * 0.06), rate=0.9)
+                break
 
 
 def _panda_path(path: Any) -> Any:

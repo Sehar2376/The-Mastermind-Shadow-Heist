@@ -191,7 +191,8 @@ class HeadquartersState(OptionsState):
         if story is not None:
             self._options.append(MenuOption(settings.TEXT_MENU_TRAINING, self._training))
             self._options.append(MenuOption(settings.TEXT_MENU_TECH_CHART, self._tech_chart))
-            self._options.append(MenuOption(settings.TEXT_MENU_CHARACTERS, self._characters))
+            if not getattr(manager, "demo_mode", False):  # the automatic --demo keeps its original menu and script
+                self._options.append(MenuOption(settings.TEXT_MENU_CHARACTERS, self._characters))
         self._options.append(MenuOption(settings.TEXT_MENU_EXIT, manager.request_quit))
 
     def _new_game(self) -> None:

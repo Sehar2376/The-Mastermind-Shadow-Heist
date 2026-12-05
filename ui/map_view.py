@@ -52,6 +52,8 @@ class MapView:
         self.frame: NodePath | None = None
         self.markers: NodePath = self.root.attachNewNode("markers")
         self.enemy_markers: list[tuple[str, str, float, float, bool]] = []  # (id, type, x, y, alarmed) drawn now
+        self.warned: set[str] = set()  # final 3D update: infected the early warning is about (ringed)
+        self._icon_tex = None
         self.highlight = None  # Delivery A: the hiding spot the survival assistant points to (a pulsing ring)
         self.labels: NodePath = self.root.attachNewNode("labels")
         self.legend: NodePath | None = None
@@ -123,7 +125,7 @@ class MapView:
                 ("Terminal solved", (0.35, 1, 0.45, 1), self.font, 0.045), ("Exit", (1, 0.7, 0.2, 1), self.font, 0.045),
                 ("Notes and clues", (1, 0.85, 0.3, 1), self.font, 0.045),
                 ("Place to check", (0.6, 0.8, 1, 1), self.font, 0.045),
-                ("Infected (diamond): normal", ENEMY_COLOURS["normal"], self.font, 0.04),
+                ("Infected (skull on a diamond): normal", ENEMY_COLOURS["normal"], self.font, 0.04),
                 ("   fast", ENEMY_COLOURS["fast"], self.font, 0.04), ("   strong", ENEMY_COLOURS["strong"], self.font, 0.04),
                 ("   screamer", ENEMY_COLOURS["screamer"], self.font, 0.04),
                 ("Hiding spot found", (0.25, 0.95, 0.45, 1), self.font, 0.04),
@@ -219,6 +221,19 @@ class MapView:
             n.setR(45)
             n.setColor(*col)
 
+    def _zombie_icon(self, gx: float, gy: float, size: float) -> None:
+        """A small zombie head (skull face: dark eye holes, jagged mouth) over the infected's coloured diamond."""
+        if self._icon_tex is None:
+            self._icon_tex = zombie_icon_texture()
+        sx, sy = self._to_screen(gx, gy)
+        half = max(0.012, size * self.scale / 2)
+        cm = CardMaker("infected-icon")
+        cm.setFrame(-half, half, -half, half)
+        n = self.markers.attachNewNode(cm.generate())
+        n.setPos(sx, 0, sy)
+        n.setTexture(self._icon_tex)
+        n.setTransparency(TransparencyAttrib.MAlpha)
+
     def _ring(self, gx: float, gy: float, w: float, h: float, colour: tuple[float, float, float, float]) -> None:
         ls = LineSegs("ring")
         ls.setThickness(2.0)
@@ -298,6 +313,10 @@ class MapView:
             kind = getattr(enemy, "kind", "normal")
             alarmed = enemy.state.name in ("CHASE", "ATTACK") or getattr(enemy, "screaming", 0.0) > 0
             self._diamond(enemy.x, enemy.y, 1.4 * (pulse if alarmed else 1.0), ENEMY_COLOURS.get(kind, ENEMY_COLOURS["normal"]))
+            self._zombie_icon(enemy.x, enemy.y, 1.9 * (pulse if alarmed else 1.0))  # final 3D update: a zombie symbol
+            if enemy.enemy_id in self.warned:
+                size = 3.2 + 1.2 * abs(math.sin(ClockObject.getGlobalClock().getFrameTime() * 5.0))
+                self._ring(enemy.x - size / 2, enemy.y - size / 2, size, size, (1.0, 0.85, 0.2, 1))
             self.enemy_markers.append((enemy.enemy_id, kind, round(enemy.x, 2), round(enemy.y, 2), alarmed))
         # Delivery A: hiding spots the player has FOUND (green H squares); the assistant's target pulses
         for spot in getattr(sim, "discovered_spots", ()):
@@ -319,3 +338,26 @@ class MapView:
 
     def show(self) -> None:
         self.root.show()
+
+
+def zombie_icon_texture() -> Texture:
+    """32x32 zombie head: a pale skull with dark eye sockets and a jagged mouth, transparent outside."""
+    img = PNMImage(32, 32, 4)
+    img.alphaFill(0)
+    for y in range(32):
+        for x in range(32):
+            u, v = (x - 15.5) / 15.5, (y - 14.0) / 15.5
+            head = u * u / 0.62 + v * v / 0.70 < 1.0 and y < 27
+            jaw = 21 <= y < 30 and abs(x - 15.5) < 8.5 - (y - 21) * 0.45
+            if not (head or jaw):
+                continue
+            r = g = b = 0.92
+            for ex in (10.0, 21.0):  # eye sockets
+                if (x - ex) ** 2 / 9.0 + (y - 14.0) ** 2 / 12.0 < 1.0:
+                    r, g, b = 0.75, 0.0, 0.0
+            if 22 <= y <= 25 and 9 <= x <= 22 and (x + (y % 2)) % 3 == 0:  # teeth gaps
+                r = g = b = 0.05
+            img.setXelA(x, y, r, g, b, 1.0)
+    tex = Texture("zombie-icon")
+    tex.load(img)
+    return tex

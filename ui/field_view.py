@@ -56,8 +56,9 @@ _FOG_THIRD = (0.13, 0.09, 0.065, 0.045, 0.03)
 _AMB_SHADED = (0.07, 0.12, 0.18, 0.26, 0.36)
 _AMB_FIXED = (0.30, 0.42, 0.55, 0.68, 0.82)
 _EXPOSURE = (-0.4, 0.15, 0.55, 0.95, 1.35)
-SHOULDER = 0.32            # over-the-shoulder offset to the right
+SHOULDER = 0.16            # a small offset to the right (final 3D update: mostly centred behind the player)
 PIVOT_Z = 1.02             # the point the camera orbits (just above the player's shoulder)
+CAM_TOP = 1.60             # highest camera point in third person (ceiling 1.78, beams from 1.68, pipes from 1.60)
 CAM_MARGIN = 0.28          # the camera keeps this far from a wall
 ACTIVE_LIGHTS = 5          # nearest ceiling lights switched on at a time (plus flashlight, fill and exit)
 
@@ -206,7 +207,7 @@ class FieldView:
         self.exit_light: NodePath | None = None
         self.cam_yaw, self.cam_dist, self.cam_pitch = 0.0, 8.5, 63.0  # overhead (classic) view
         self.camera_mode = THIRD_PERSON
-        self.tp_dist, self.tp_pitch = 2.6, 20.0
+        self.tp_dist, self.tp_pitch = 3.0, 28.0  # final 3D update: elevated, behind and above the player
         self.brightness = 2  # third person: distance behind, look-down angle (mouse / keys)
         self.pipeline: Pipeline | None = None
         self.flashlight: NodePath | None = None
@@ -261,6 +262,10 @@ class FieldView:
         self._trail: list[tuple[float, float]] = []
         world = state.sim.world
         self._world_ref = world
+        self._room_rects = {name: rect for name, rect in state.sim.level.rooms}
+        self._model_blocked = False
+        if hasattr(self, "_room_tops"):
+            del self._room_tops  # measured again for this level's room models
         self.slide_doors = []
         self._lights()
         # floor
@@ -346,6 +351,7 @@ class FieldView:
             node.setColor(0.95, 0.9, 0.3, 1)
         self._build_followers(state, lead)
         self.enemy_kinds: dict[str, str] = {}
+        self.threat_rings: dict[str, NodePath] = {}
         self._enemy_real: set[str] = set()
         for enemy in state.sim.enemies:
             kind = getattr(enemy, "kind", "normal")
@@ -366,6 +372,10 @@ class FieldView:
                 self._enemy_real.add(enemy.enemy_id)
             self.enemies[enemy.enemy_id] = body
             self.enemy_kinds[enemy.enemy_id] = kind
+            # final 3D update: a red warning ring on the floor under an infected the player has been warned about
+            ring = self._glow(body.root, 1.25, (1.0, 0.15, 0.08, 0.0))
+            ring.hide()
+            self.threat_rings[enemy.enemy_id] = ring
         # a soft fill lamp that follows the player, the flashlight (shadows with the shader pipeline) + fog
         lamp = PointLight("player-lamp")
         lamp.setColor((0.55, 0.50, 0.46, 1))
@@ -382,6 +392,10 @@ class FieldView:
         self.dust = DustMotes(self.scene)
         self.apparitions = Apparitions(self.scene, world, self.arch.corridor_tiles, state.level_code)
         self._cam_pos = None
+        try:
+            self._measure_room_models()
+        except Exception:  # noqa: BLE001 - only a camera nicety: never stop a level for it
+            self._model_blocked = False
         self._apply_camera_mode()
 
     @staticmethod
@@ -838,6 +852,18 @@ class FieldView:
         self._camera(px, py, dt)
         return events
 
+    def set_threat_marks(self, ids: set[str]) -> None:
+        """Final 3D update: pulse a red ring on the floor under each infected the player is being warned about."""
+        t = globalClock.getFrameTime()  # noqa: F821
+        pulse = 0.55 + 0.35 * abs(math.sin(t * 4.0))
+        for eid, ring in getattr(self, "threat_rings", {}).items():
+            if eid in ids:
+                ring.show()
+                ring.setColorScale(1.0, 0.15, 0.08, pulse)
+                ring.setScale(0.9 + 0.2 * pulse)
+            else:
+                ring.hide()
+
     # ----- Delivery B: lights ------------------------------------------------------------------------------------
     def _add_pool_light(self, pos: tuple[float, float, float], colour: tuple[float, float, float], tag: str) -> None:
         """A ceiling light: its glowing panel is always drawn; its PointLight is switched on only when it is one of the
@@ -962,8 +988,9 @@ class FieldView:
     def _apply_camera_mode(self) -> None:
         third = self.camera_mode in (THIRD_PERSON, FIRST_PERSON)  # "inside" views: ceiling on, no cut-away
         lens = self.base.camLens
-        lens.setNearFar(0.05 if third else 0.3, 60.0)
-        lens.setFov(75 if self.camera_mode == FIRST_PERSON else 70 if third else 50)
+        # third person: a 0.25 near plane hides the few room-model parts (beams, ramps) the camera passes close to
+        lens.setNearFar(0.05 if self.camera_mode == FIRST_PERSON else 0.25 if third else 0.3, 60.0)
+        lens.setFov(75 if third else 50)
         if self.player is not None:
             self.player.root.show() if self.camera_mode != FIRST_PERSON else self.player.root.hide()
         if self.arch is not None:
@@ -1035,13 +1062,25 @@ class FieldView:
                 best = (free / total, pivot, want, free, total)
             if free >= total * 0.95:
                 break
+        if best[3] < 0.9:  # backed against a wall: try a little to either side (diagonally behind), same view
+            pivot = (px, -py, PIVOT_Z)
+            for swing in (35.0, -35.0, 70.0, -70.0):
+                a = yaw + math.radians(swing)
+                bx, by = math.sin(a), math.cos(a)
+                want = [px - bx * back, -py - by * back, PIVOT_Z + self.tp_dist * math.sin(pitch) * 0.85]
+                free = self._free_distance(pivot, want)
+                if free > best[3] + 0.35:
+                    best = (free / back, pivot, want, free, max(1e-6, back))
         _ratio, pivot, want, free, total = best
         self.camera_blocked = free < total - 1e-3
         if self.camera_blocked:
             f = free / total
             want[0] = pivot[0] + (want[0] - pivot[0]) * f
             want[1] = pivot[1] + (want[1] - pivot[1]) * f
-        want[2] = min(want[2], 1.45)  # under the corridor pipes and trays
+        want[2] = min(want[2], self._camera_ceiling(want[0], want[1]), self._camera_ceiling(px, -py))
+        # pulled in close by a wall: come down toward shoulder height instead of looking straight down on the head
+        near = math.hypot(want[0] - px, want[1] + py)
+        want[2] = min(want[2], PIVOT_Z + 0.18 + near * 0.28)
         if self._cam_pos is None or dt <= 0:
             self._cam_pos = tuple(want)
         else:
@@ -1049,8 +1088,39 @@ class FieldView:
             k = 1.0 if self.camera_blocked else k  # a wall: snap in front of it at once (never clip through)
             self._cam_pos = tuple(c + (w - c) * k for c, w in zip(self._cam_pos, want))
         self.base.camera.setPos(*self._cam_pos)
-        look_z = PIVOT_Z - 0.08 - math.sin(pitch) * 0.6
-        self.base.camera.lookAt(pivot[0] + fx * 2.5, pivot[1] + fy * 2.5, look_z)
+        # look at the floor some way AHEAD of the player: the whole character stays in view, and so does the floor in
+        # front (to steer, and to see what comes); the steeper the pitch, the closer the point
+        ahead = 2.0 + 1.4 * (1.0 - min(1.0, max(0.0, pitch / math.radians(28.0))))
+        look_z = 0.10 + 0.5 * (1.0 - min(1.0, max(0.0, pitch / math.radians(28.0))))
+        tx, ty = pivot[0] + fx * ahead, pivot[1] + fy * ahead
+        self.base.camera.lookAt(tx, ty, look_z)
+        # keep the feet in view too when a wall has pulled the camera in close: tilt down just enough
+        cx, cy, cz = self._cam_pos
+        half_v = math.radians(self.base.camLens.getFov()[1] / 2.0)
+        base_angle = math.atan2(cz - look_z, max(0.05, math.hypot(tx - cx, ty - cy)))
+        feet_angle = math.atan2(cz - 0.02, max(0.05, math.hypot(px - cx, -py - cy)))
+        head_angle = math.atan2(cz - 1.15, max(0.05, math.hypot(px - cx, -py - cy)))
+        angle = min(max(base_angle, feet_angle - half_v * 0.8), head_angle + half_v * 0.8)  # the head stays in view
+        if angle > base_angle + 1e-4:
+            self.base.camera.setP(-math.degrees(angle))
+
+    def _camera_ceiling(self, wx: float, wy: float) -> float:
+        """How high the third-person camera may go at a world point: under the corridor beams, and inside a room
+        model, under that model's own ceiling or roof parts (some approved rooms are lower than the corridors)."""
+        if not hasattr(self, "_room_tops"):
+            self._room_tops = {}
+            for room, (_node, holder) in getattr(self, "_skin_nodes", {}).items():
+                bounds = holder.getTightBounds()
+                if bounds:
+                    self._room_tops[room] = bounds[1].z
+        gx, gy = int(math.floor(wx)), int(math.floor(-wy))
+        for room, (x, y, w, h) in getattr(self, "_room_rects", {}).items():
+            if x <= gx < x + w and y <= gy < y + h and room in self._room_tops:
+                top = self._room_tops[room]
+                if top < 1.45:  # a low room model (walls only, no ceiling at camera height): nothing to hit
+                    return CAM_TOP
+                return max(1.30, min(CAM_TOP, top - 0.18))
+        return CAM_TOP
 
     def _clear(self, a: tuple[float, float], b: tuple[float, float, float]) -> bool:
         """True when the straight line from a to b (world X, Y) stays in walkable space with the camera margin."""
@@ -1075,7 +1145,49 @@ class FieldView:
                 if not world.in_bounds(gx, gy) or not world.walkable(gx, gy) or \
                         (world.tile_at(gx, gy) == "D" and not world.door_open(gx, gy)):  # a closed door blocks it too
                     return max(0.0, total * (k - 1) / steps)
+            # final 3D update: furniture and inner walls of the approved room models (measured once per level)
+            if self._model_blocked and f * total > 0.55 and \
+                    self._model_hit(int(math.floor(wx * 2)), int(math.floor(-wy * 2))):
+                return max(0.0, total * (k - 1) / steps)
         return total
+
+    def _measure_room_models(self) -> None:
+        """Final 3D update: get ready to find where the room models have something at camera height (shelves,
+        machines, inner walls). Probed lazily, half a tile at a time, only where the camera actually goes, and
+        remembered for the level (a vertical probe from 1.55 down to 0.95 against that room's model only)."""
+        from panda3d.core import BitMask32, CollisionHandlerQueue, CollisionNode, CollisionSegment, CollisionTraverser
+        self._model_cache: dict[tuple[int, int], bool] = {}
+        self._probe_trav, self._probe_queue = CollisionTraverser("camera-probe"), CollisionHandlerQueue()
+        self._probe_seg = CollisionSegment(0, 0, 1.55, 0, 0, 0.95)
+        node = CollisionNode("camera-probe")
+        node.addSolid(self._probe_seg)
+        node.setFromCollideMask(BitMask32.bit(20))  # Panda's default "visible geometry" mask
+        node.setIntoCollideMask(BitMask32.allOff())
+        if getattr(self, "_probe_np", None) is not None:
+            self._probe_np.removeNode()
+        self._probe_np = self.base.render.attachNewNode(node)
+        self._probe_trav.addCollider(self._probe_np, self._probe_queue)
+        self._model_blocked = True  # probing is on for this level
+        self.model_probe_seconds = 0.0
+
+    def _model_hit(self, sx: int, sy: int) -> bool:
+        """Is there room-model geometry at camera height in half-tile cell (sx, sy)? (probed once, then cached)"""
+        cache = self._model_cache
+        if (sx, sy) in cache:
+            return cache[(sx, sy)]
+        hit = False
+        gx, gy = sx // 2, sy // 2
+        for room, (x0, y0, w, h) in getattr(self, "_room_rects", {}).items():
+            if x0 <= gx < x0 + w and y0 <= gy < y0 + h and room in getattr(self, "_skin_nodes", {}):
+                x, y = (sx + 0.5) / 2.0, (sy + 0.5) / 2.0
+                self._probe_seg.setPointA(x, -y, 1.55)
+                self._probe_seg.setPointB(x, -y, 0.95)
+                self._probe_queue.clearEntries()
+                self._probe_trav.traverse(self._skin_nodes[room][1])
+                hit = self._probe_queue.getNumEntries() > 0
+                break
+        cache[(sx, sy)] = hit
+        return hit
 
     def _aim_flashlight(self, px: float, py: float) -> None:
         if self.flashlight is None:

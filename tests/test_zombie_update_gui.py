@@ -174,11 +174,13 @@ def test_darker_material_is_darker_but_never_black_under_two_lights(app):
     enemy = state.sim.enemies[0]
     body = app.view.enemies[enemy.enemy_id]
     state.sim.pause()
+    app.view.set_camera_mode("third")  # final 3D update: whatever an earlier test chose
     app.view.cam_yaw = 90.0  # Delivery B: the shoulder camera looks east, at the infected
     app.view._cam_pos = None
     for offset in (1.2, 4.0):  # lamp close / lamp far
         state.sim.player.x, state.sim.player.y = enemy.x - offset, enemy.y
         app.view.update(state, 1 / 30, False, "walk")
+        app.view.set_threat_marks(set())  # final 3D update: no warning ring in the measured area
         means = []
         for tinted in (False, True):
             body.model.setColorScale(*(ZOMBIE_TINT if tinted else (1, 1, 1, 1)))

@@ -85,13 +85,14 @@ def test_the_camera_follows_the_player(app):
     after = app.camera.getPos()
     px, py = state.sim.player.x, state.sim.player.y
     # Delivery B: the default camera is over the right shoulder (smooth follow, a small offset to the side)
-    assert after.x > before.x and after.x == pytest.approx(px, abs=0.6) and after.y < -py
+    # (final 3D update: elevated and mostly centred; backed against a wall it may sit diagonally behind)
+    assert after.x > before.x and after.x == pytest.approx(px, abs=1.0) and after.y < -py
     assert app.field_nodes["player"].getPos().x == pytest.approx(px) and app.field_nodes["player"].getPos().y == pytest.approx(-py)
     # the classic overhead view (V) still follows exactly
-    app.view.toggle_camera_mode()
+    app.view.set_camera_mode("overhead")
     frames(app, 2)
     assert app.camera.getPos().x == pytest.approx(px) and app.camera.getPos().y < -py
-    app.view.toggle_camera_mode()
+    app.view.set_camera_mode("third")
 
 
 def test_keys_move_the_player_and_run_is_faster_than_walk_and_sneak_slower(app):

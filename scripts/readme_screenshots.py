@@ -206,10 +206,13 @@ def field_shots() -> None:
         shot(app, "20_save_confirm", 5)
         app.close_popup()
         st.sim.resume()
-    app.view.toggle_camera_mode()
+    app.view.set_camera_mode("overhead")
     place(app, st, 16, 3, 0)
     shot(app, "28_overhead_view", 20)
-    app.view.toggle_camera_mode()
+    app.view.set_camera_mode("first")
+    place(app, st, 16, 4, 20)
+    shot(app, "28b_first_person_view", 10)
+    app.view.set_camera_mode("third")
     # Ryan's route
     app2 = new_app("ryan", 0)
     st2 = field(app2, "1.1", "ryan", real=True)
@@ -223,9 +226,21 @@ def survival() -> None:
     sim = st.sim
     enemy = sim.enemies[0]
     # a zombie encounter with the WARNING banner
-    sim.player.x, sim.player.y = enemy.x - 2.2, enemy.y
-    app.view.cam_yaw = 90
+    import math as _m
+    etile = (int(enemy.x), int(enemy.y))
+    def room_behind(t):  # how far the camera can go back behind a player standing at t, facing the infected
+        dx, dy = enemy.x - (t[0] + 0.5), (t[1] + 0.5) - enemy.y
+        n = max(1e-6, _m.hypot(dx, dy))
+        pivot = (t[0] + 0.5, -(t[1] + 0.5), 1.02)
+        return app.view._free_distance(pivot, [pivot[0] - dx / n * 2.6, pivot[1] - dy / n * 2.6, 1.5])
+    options = [(x, y) for y in range(etile[1] - 6, etile[1] + 7) for x in range(etile[0] - 6, etile[0] + 7)
+               if sim.world.in_bounds(x, y) and sim.world.walkable(x, y) and sim.world.line_of_sight((x, y), etile)
+               and 3.0 <= _m.hypot(x - etile[0], y - etile[1]) <= 5.5]
+    stand = max(options, key=room_behind)
+    sim.player.x, sim.player.y = stand[0] + 0.5, stand[1] + 0.5
+    app.view.cam_yaw = _m.degrees(_m.atan2(enemy.x - sim.player.x, -(enemy.y - sim.player.y))) % 360
     app.view._cam_pos = None
+    st.visited.add(sim.room_at(etile) or "")
     enemy.state = EnemyState.CHASE
     app._warning_cooldown = 0
     app._last_enemy_states = {enemy.enemy_id: "PATROL"}
@@ -235,6 +250,15 @@ def survival() -> None:
         app.warning.update(1 / 30)
         app._update_horror_fx(st, 1 / 30)
     shot(app, "22_zombie_encounter_warning", 0)
+    # the early warning before it has seen you: chevron, line, floor ring, zombie symbol on the minimap
+    app.warning.time = 0
+    app.warning.root.hide()
+    enemy.state = EnemyState.PATROL
+    for _ in range(6):
+        app.refresh(light=True, dt=0.0)
+        app._update_horror_fx(st, 1 / 30)
+    app.vignette.update(10.0, 0.0, False, enabled=False)
+    shot(app, "33_zombie_early_warning", 0)
     # the assistant pointing to a found hiding spot
     app.warning.time = 0
     app.warning.root.hide()
@@ -342,6 +366,8 @@ def cinematics() -> None:
             break
     for _ in range(20):
         ap.update(sim, 0.05)
+    app.view.set_camera_mode("first")  # seen through the character's eyes
+    app.view.tp_pitch = 12.0
     app.view._cam_pos = None
     for _ in range(4):
         app.refresh(light=True, dt=0.0)
