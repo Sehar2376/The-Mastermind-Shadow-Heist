@@ -419,9 +419,15 @@ def _collection_screen(state: CharacterCollectionState) -> list[str]:
         lines.append(f" {mark} {i + 1:2d}. " + (f"{e.name} - {e.role}" if not e.locked else "??? (locked: not met yet)"))
     entry = state.entries[state.selected] if state.entries else None
     if entry is not None and not entry.locked:
-        lines += ["", f"  {entry.name.upper()}"]
+        lines += ["", f"  {entry.name.upper()}  -  {entry.role}" + (f"  [{entry.kind}]" if entry.kind else "")]
         if entry.first_seen:
             lines += _wrap(f"First met: {entry.first_seen}", "  ", "  ")
+        facts = state.facts(entry.cid) if hasattr(state, "facts") else None
+        if facts:
+            seen = ", ".join(facts["levels"]) or "-"
+            lines.append(f"  So far: {facts['scenes']} scenes, {facts['lines']} lines heard (levels {seen})")
+        if entry.skills:
+            lines.append("  Skills: " + "  ".join(f"{k.title()} {v}/10" for k, v in entry.skills))
         if entry.bio:
             lines += _wrap(entry.bio, "  ", "  ")
     return lines

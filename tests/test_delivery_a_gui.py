@@ -45,6 +45,10 @@ def texts(app):
     return out
 
 
+def _all_text(app):
+    return " ".join(app.page_text)
+
+
 def go(app, state):
     app.manager.switch(state)
     app.manager.apply_pending()
@@ -136,6 +140,12 @@ def test_collection_shows_locked_silhouettes_and_met_characters(app):
     app._select_character(5)
     app.update_frame(0.1)
     assert state.selected == 5
+    app._select_character(0)
+    assert "PLAYABLE LEAD" in _all_text(app) and "LEVELS LED" in _all_text(app) and "SKILL FILE" in _all_text(app)
+    assert "ABILITIES" in _all_text(app) and "Analysis 9" in _all_text(app)
+    app.press("arrow_right")
+    app.release("arrow_right")
+    assert state.selected == 1
     app.escape()
     app.manager.apply_pending()
     app.refresh()

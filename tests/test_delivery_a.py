@@ -436,3 +436,38 @@ def test_hold_is_still_stealth(tmp_path):
     assert not math.isnan(state.sim.blood)
     state.sim.hold_breath()
     assert state.sim.stealth_active and state.sim.player_hidden and state.sim.in_hiding is None
+
+
+# ===== character page details (review of 4 Dec: "add more info, no empty space") ==============================
+def test_entries_carry_kind_and_skills_from_the_data_only():
+    campaign = load_campaign()
+    e = {x.cid: x for x in collection.entries(campaign, {"emma": 1, "noah": 1, "professor": 1})}
+    assert e["emma"].kind == "PLAYABLE LEAD" and dict(e["emma"].skills) == {"logic": 7, "technology": 4,
+                                                                          "analysis": 9, "observation": 5}
+    assert e["noah"].kind == "FROM THE MEMORIES" and e["noah"].skills == ()  # no invented numbers
+    assert e["professor"].kind == "RADIO CONTACT"
+    assert e["sophia"].locked and e["sophia"].skills == () and e["sophia"].kind == ""
+
+
+def test_story_facts_count_only_what_was_reached():
+    campaign = load_campaign()
+    early = collection.story_facts(campaign, "emma", {"1.1"})
+    later = collection.story_facts(campaign, "emma", {"1.1", "1.2", "1.3"})
+    assert 0 < early["lines"] < later["lines"] and early["levels"] == ["1.1"]
+    assert collection.story_facts(campaign, "sophia", {"1.1"}) == {"scenes": 0, "lines": 0, "levels": []}
+    assert collection.story_facts(campaign, "emma", set())["lines"] == 0
+
+
+def test_collection_state_counts_levels_led_and_browses_left_right(tmp_path):
+    from core.extra_states import CharacterCollectionState
+    profile = PlayerProfile()
+    profile.mark_completed("emma", "1.1")
+    manager = new_state_manager(profile=profile, campaign=load_campaign())
+    state = CharacterCollectionState(manager)
+    assert state.led == {"emma": 1, "ryan": 0} and state.levels_total == 9
+    assert state.facts("emma")["levels"] == ["1.1"]
+    state.handle_action(Action.NAV_RIGHT)
+    assert state.selected == 1
+    state.handle_action(Action.NAV_LEFT)
+    state.handle_action(Action.NAV_LEFT)
+    assert state.selected == 0

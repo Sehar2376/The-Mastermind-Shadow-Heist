@@ -51,6 +51,27 @@ Scope: Delivery A only. The 3D upgrade (Delivery B) has not been started.
 - Test-mode sessions never change the collection.
 - The text game has the same screen.
 
+### Character page, revised after the first review (4 Dec)
+The page now fills the screen in a character-select layout.
+- **Left:**
+  - name, role and a badge (PLAYABLE LEAD, TEAM MEMBER, RADIO CONTACT or FROM THE MEMORIES);
+  - a progress bar: LEVELS LED for Emma and Ryan, STORY LEVELS WITH THEM for everyone else;
+  - three fact rows: FIRST MET, SCENES SO FAR and LINES HEARD;
+  - ABILITIES: three tiles with strength pips.
+- **Centre:** the 3D model on a glowing pedestal ring under a soft spotlight.
+- **Right:**
+  - an emblem with the character's initial;
+  - a SKILL FILE with four bars out of 10 (logic, technology, analysis, observation);
+  - the biography and SEEN IN LEVELS.
+- **Bottom:** a row of character tiles. Click a tile, or use the left and right arrow keys or A and D, to switch.
+
+Every number comes from real data:
+- skills from `characters.json`;
+- scenes, lines and levels counted from the story up to the levels the player has reached (never later);
+- levels led from the profile.
+
+Characters with no data (memory characters, Rourke) show "No skill file" and "Unknown" abilities. Nothing is invented. Locked characters show the same layout with every field locked. The text game's page also shows the skills and the "so far" facts.
+
 ### Character visuals: white clothing
 - **Cause:** glTF materials leave `metallicFactor` at its default of 1.0 when a metal/rough texture is present. Panda's fixed-function lighting then draws them with a black diffuse and a white, unfocused specular, which shows as a white glare.
   - This affected Emma's and Ryan's outfits, Sophia, and the Anna-based models.
@@ -109,9 +130,9 @@ All runs were in a Linux sandbox using the Panda3D software renderer, offscreen.
 
 | Check | Result |
 |---|---|
-| Full suite with Panda3D | **1850 passed**, 0 failed |
-| Full suite without Panda3D | **1724 passed**, 11 skipped (window tests) |
-| New Delivery A logic tests (`test_delivery_a.py`) | 36 passed |
+| Full suite with Panda3D | **1853 passed**, 0 failed |
+| Full suite without Panda3D | **1727 passed**, 11 skipped (window tests) |
+| New Delivery A logic tests (`test_delivery_a.py`) | 39 passed |
 | New Delivery A window tests (`test_delivery_a_gui.py`) | 13 passed |
 | Auto-Play check, Emma (all 9 levels) | PASS: 0 restarts; real save and profile untouched |
 | Auto-Play check, Ryan (all 9 levels) | PASS: same |

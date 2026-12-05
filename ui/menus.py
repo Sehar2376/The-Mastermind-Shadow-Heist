@@ -389,6 +389,9 @@ class MenuScreens:
 
     # ----- the character collection ----------------------------------------------------------------------------------
     def _collection_screen(self, state: Any) -> None:
+        """A character-select style page: profile and abilities on the left, the 3D model on a lit pedestal in the
+        middle, the skill file and biography on the right, every character as a tile along the bottom. Locked
+        characters show the same layout with every field locked (no spoilers)."""
         self._enter_mode("collection")
         a = self.aspect
         self.console.setText(self._render(state, wide=True))
@@ -400,59 +403,235 @@ class MenuScreens:
         self._clear_buttons()
         self._clear_cards()
         entries = state.entries
-        met = sum(1 for e in entries if not e.locked)
-        self._label("CHARACTERS", -a + 0.10, 0.84, 0.085, theme.WHITE, self.fonts.title, TextNode.ALeft)
-        self._label(f"{met} OF {len(entries)} MET", -a + 0.10, 0.75, 0.036, theme.GREY_TEXT, self.fonts.title,
-                    TextNode.ALeft)
-        # left: the list (portrait tiles; locked = black tile with a lock)
-        list_r = -a + 0.92
-        self._panel(-a + 0.08, list_r, -0.82, 0.70, alpha=0.6)
-        rows = len(entries)
-        step = min(0.15, 1.46 / max(1, rows))
-        for i, e in enumerate(entries):
-            y = 0.62 - i * step
-            sel = i == state.selected
-            b = DirectButton(frameSize=(0, list_r - (-a + 0.10) - 0.02, -step * 0.46, step * 0.46),
-                             frameColor=((0.45, 0.03, 0.05, 0.9) if sel else (0, 0, 0, 0), (0.55, 0.03, 0.05, 0.9),
-                                         (0.35, 0.02, 0.04, 0.8), (0, 0, 0, 0)),
-                             relief=DGG.FLAT, pos=(-a + 0.10, 0, y), command=self._select_character, extraArgs=[i],
-                             parent=self.aspect2d, clickSound=self._click, rolloverSound=self._hover)
-            self._buttons.append(b)
-            thumb = step * 0.40
-            self._portrait_or_silhouette(e, b, 0.02 + thumb, 0, thumb)
-            OnscreenText(text=e.name.upper() if not e.locked else "? ? ?", pos=(0.06 + 2 * thumb, 0.005),
-                         scale=min(0.042, step * 0.32), fg=theme.WHITE if not e.locked else GREY, font=self.fonts.title,
-                         align=TextNode.ALeft, parent=b)
-            OnscreenText(text=e.role if not e.locked else "locked", pos=(0.06 + 2 * thumb, -step * 0.26),
-                         scale=min(0.03, step * 0.22), fg=theme.RED_TEXT if not e.locked else GREY,
-                         font=self.fonts.text, align=TextNode.ALeft, parent=b)
-        # centre: the full-body model (or a large portrait / silhouette)
         entry = entries[state.selected] if entries else None
-        self._show_collection_model(entry, -a + 0.95, a - 1.30)
-        # right: name, role, biography
-        info_l = a - 1.25
-        self._panel(info_l, a - 0.08, -0.82, 0.70, alpha=0.6)
+        met = sum(1 for e in entries if not e.locked)
+        self.page_text = []
+        holder = self.aspect2d.attachNewNode("collection-page")
+        self._cards.append(holder)
+        self._collection_header(holder, a, met, len(entries))
+        left_l, left_r = -a + 0.08, -a + 0.98
+        right_l, right_r = a - 0.98, a - 0.08
+        self._collection_stage(holder, left_r + 0.04, right_l - 0.04)
+        self._show_collection_model(entry, left_r + 0.04, right_l - 0.04)
         if entry is not None:
-            if entry.locked:
-                self._label("? ? ?", info_l + 0.06, 0.58, 0.08, GREY, self.fonts.title, TextNode.ALeft)
-                self._label("Not met yet. This character appears later in the story.", info_l + 0.06, 0.46, 0.040,
-                            theme.GREY_TEXT, align=TextNode.ALeft, wrap=(a - 0.15 - info_l) / 0.040)
-            else:
-                self._label(entry.name.upper(), info_l + 0.06, 0.58, 0.07, theme.WHITE, self.fonts.title, TextNode.ALeft,
-                            wrap=(a - 0.15 - info_l) / 0.07)
-                self._label(entry.role, info_l + 0.06, 0.48, 0.042, theme.RED_TEXT, align=TextNode.ALeft,
-                            wrap=(a - 0.15 - info_l) / 0.042)
-                text = entry.bio or "The story has not told more about them yet."
-                self._label(text, info_l + 0.06, 0.36, 0.040, theme.TEXT, align=TextNode.ALeft,
-                            wrap=(a - 0.15 - info_l) / 0.040)
-                if entry.first_seen:
-                    self._label("FIRST MET", info_l + 0.06, -0.58, 0.032, theme.GREY_TEXT, self.fonts.title,
-                                TextNode.ALeft)
-                    self._label(entry.first_seen, info_l + 0.06, -0.65, 0.034, theme.TEXT, align=TextNode.ALeft,
-                                wrap=(a - 0.15 - info_l) / 0.034)
-        back = self._mbutton("<  BACK", self.state_back, -a + 0.25, -0.92, 0.30, 0.07, 0.036, style="small",
+            self._collection_profile(holder, state, entry, left_l, left_r)
+            self._collection_file(holder, state, entry, right_l, right_r)
+        self._collection_roster(state, a)
+        back = self._mbutton("<  BACK", self.state_back, -a + 0.25, -0.93, 0.30, 0.07, 0.036, style="small",
                              font=self.fonts.title)
         back["text"] = "<  BACK"
+        self._label("< >  or click a tile to choose", a - 0.08, -0.95, 0.026, theme.GREY_TEXT, align=TextNode.ARight)
+
+    # pieces of the collection page -------------------------------------------------------------------------------
+    def _ctext(self, parent: Any, text: str, x: float, y: float, scale: float, fg: Any = theme.WHITE, font: Any = None,
+              align: Any = TextNode.ALeft, wrap: float | None = None) -> OnscreenText:
+        self.page_text = getattr(self, "page_text", []) + [text]  # what the page says (tests, screen readers)
+        return OnscreenText(text=text, pos=(x, y), scale=scale, fg=fg, font=font or self.fonts.text, align=align,
+                            parent=parent, wordwrap=wrap, mayChange=False)
+
+    def _cbox(self, parent: Any, l: float, r: float, b: float, t: float, fill: Any = (0.02, 0.0, 0.0, 0.62),
+             edge: Any = theme.RED, line: float = 0.004) -> DirectFrame:
+        box = DirectFrame(frameColor=fill, frameSize=(l, r, b, t), parent=parent)
+        for frame in ((l, r, t - line, t), (l, r, b, b + line), (l, l + line, b, t), (r - line, r, b, t)):
+            DirectFrame(frameColor=edge, frameSize=frame, parent=box)
+        return box
+
+    def _cbar(self, parent: Any, l: float, r: float, y: float, fraction: float, colour: Any = theme.RED,
+             h: float = 0.018) -> None:
+        DirectFrame(frameColor=(0.20, 0.18, 0.18, 0.9), frameSize=(l, r, y - h / 2, y + h / 2), parent=parent)
+        if fraction > 0:
+            DirectFrame(frameColor=colour, frameSize=(l, l + (r - l) * max(0.0, min(1.0, fraction)), y - h / 2,
+                                                       y + h / 2), parent=parent)
+
+    def _collection_header(self, parent: Any, a: float, met: int, total: int) -> None:
+        self._ctext(parent, "CHARACTERS", -a + 0.10, 0.86, 0.075, font=self.fonts.title)
+        self._ctext(parent, f"{met} OF {total} MET", -a + 0.10, 0.79, 0.032, theme.GREY_TEXT, self.fonts.title)
+        # the top rail: two red wings and a centre plate, like a character-select header
+        DirectFrame(frameColor=(0.55, 0.04, 0.05, 0.85), frameSize=(-a + 0.95, -0.36, 0.865, 0.885), parent=parent)
+        DirectFrame(frameColor=(0.55, 0.04, 0.05, 0.85), frameSize=(0.36, a - 0.08, 0.865, 0.885), parent=parent)
+        plate = self._cbox(parent, -0.34, 0.34, 0.83, 0.92, fill=(0.08, 0.0, 0.01, 0.9))
+        self._ctext(plate, "THE EREBOS FILES", 0, 0.858, 0.034, theme.WHITE, self.fonts.title, TextNode.ACenter)
+
+    def _collection_stage(self, parent: Any, left: float, right: float) -> None:
+        """A soft spotlight column and a glowing pedestal ring behind the 3D model (drawn in 2D, under it)."""
+        cx = (left + right) / 2
+        half = min(0.42, (right - left) / 2 - 0.02)
+        light = OnscreenImage(image=self._spot_texture(), pos=(cx, 0, 0.12), scale=(half, 1, 0.72), parent=parent)
+        light.setTransparency(TransparencyAttrib.MAlpha)
+        ring = OnscreenImage(image=self._ring_texture(), pos=(cx, 0, -0.50), scale=(half * 0.95, 1, 0.11),
+                             parent=parent)
+        ring.setTransparency(TransparencyAttrib.MAlpha)
+
+    def _spot_texture(self) -> Any:
+        if getattr(self, "_spot_tex", None) is None:
+            from panda3d.core import PNMImage, Texture
+            img = PNMImage(64, 128, 4)
+            for y in range(128):
+                v = y / 127.0  # 0 top .. 1 bottom
+                for x in range(64):
+                    u = abs(x / 63.0 - 0.5) * 2
+                    alpha = max(0.0, 1 - u ** 2) * (0.10 + 0.22 * v)
+                    img.setXelA(x, y, 0.95, 0.80, 0.70, alpha)
+            tex = Texture("coll-spot")
+            tex.load(img)
+            self._spot_tex = tex
+        return self._spot_tex
+
+    def _ring_texture(self) -> Any:
+        if getattr(self, "_ring_tex", None) is None:
+            from panda3d.core import PNMImage, Texture
+            size = 128
+            img = PNMImage(size, size, 4)
+            for y in range(size):
+                for x in range(size):
+                    d = math.hypot(x / (size - 1) - 0.5, y / (size - 1) - 0.5) * 2
+                    rim = max(0.0, 1 - abs(d - 0.86) / 0.10)
+                    disc = 0.35 if d < 0.80 else 0.0
+                    glow = max(0.0, 1 - abs(d - 0.86) / 0.30) * 0.35
+                    alpha = min(1.0, rim + glow + disc * 0.6)
+                    if d >= 1.0:
+                        alpha = 0.0
+                    if rim > 0.05 or glow > 0.05:
+                        img.setXelA(x, y, 0.95, 0.12 + 0.6 * rim, 0.08, alpha)
+                    else:
+                        img.setXelA(x, y, 0.12, 0.10, 0.10, alpha)
+            tex = Texture("coll-ring")
+            tex.load(img)
+            self._ring_tex = tex
+        return self._ring_tex
+
+    def _collection_profile(self, parent: Any, state: Any, entry: Any, l: float, r: float) -> None:
+        """Left: name, role, kind, a progress bar, three fact rows and the abilities."""
+        w = r - l
+        locked = entry.locked
+        self._ctext(parent, "? ? ?" if locked else entry.name.upper(), l + 0.02, 0.58, 0.075 if len(entry.name) < 16
+                   else 0.058, GREY if locked else theme.WHITE, self.fonts.title, wrap=w / 0.06)
+        self._ctext(parent, "NOT MET YET" if locked else entry.role.upper(), l + 0.02, 0.50, 0.036,
+                   GREY if locked else theme.RED_TEXT, self.fonts.title, wrap=w / 0.036)
+        if not locked and entry.kind:
+            badge = self._cbox(parent, l + 0.02, l + 0.02 + 0.03 + 0.021 * len(entry.kind), 0.405, 0.455,
+                              fill=(0.30, 0.02, 0.03, 0.85), edge=theme.RED, line=0.003)
+            self._ctext(badge, entry.kind, l + 0.035, 0.42, 0.026, theme.WHITE, self.fonts.title)
+        facts = state.facts(entry.cid) if not locked else {"scenes": 0, "lines": 0, "levels": []}
+        total = getattr(state, "levels_total", 9)
+        if entry.cid in getattr(state, "led", {}):
+            label, done = "LEVELS LED", state.led[entry.cid]
+        else:
+            label, done = "STORY LEVELS WITH THEM", len(facts["levels"])
+        self._ctext(parent, label, l + 0.02, 0.33, 0.028, theme.GREY_TEXT, self.fonts.title)
+        self._ctext(parent, "-" if locked else f"{done}/{total}", r - 0.02, 0.33, 0.028, theme.WHITE, self.fonts.title,
+                   TextNode.ARight)
+        self._cbar(parent, l + 0.02, r - 0.02, 0.29, 0 if locked else done / max(1, total), theme.RED, 0.016)
+        rows = (("FIRST MET", "-" if locked else (entry.first_seen.split(" (")[0] or "-")),
+                ("SCENES SO FAR", "-" if locked else str(facts["scenes"])),
+                ("LINES HEARD", "-" if locked else str(facts["lines"])))
+        for k, (name, value) in enumerate(rows):
+            top = 0.22 - k * 0.105
+            self._cbox(parent, l + 0.02, r - 0.02, top - 0.085, top, fill=(0.03, 0.0, 0.0, 0.7),
+                      edge=(0.55, 0.05, 0.06, 0.9), line=0.003)
+            self._ctext(parent, name, l + 0.05, top - 0.055, 0.030, theme.TEXT, self.fonts.title)
+            self._ctext(parent, value if len(value) <= 24 else value[:23] + "...", r - 0.05, top - 0.055, 0.030,
+                       theme.AMBER if not locked else GREY, self.fonts.text, TextNode.ARight)
+        # abilities
+        y = -0.15
+        DirectFrame(frameColor=(0.45, 0.05, 0.06, 0.9), frameSize=(l + 0.02, l + w * 0.30, y - 0.002, y + 0.002),
+                    parent=parent)
+        DirectFrame(frameColor=(0.45, 0.05, 0.06, 0.9), frameSize=(r - w * 0.30, r - 0.02, y - 0.002, y + 0.002),
+                    parent=parent)
+        self._ctext(parent, "ABILITIES", (l + r) / 2, y - 0.012, 0.030, theme.WHITE, self.fonts.title, TextNode.ACenter)
+        tiles = self._abilities(entry)
+        tw = (w - 0.04 - 0.04 * 2) / 3
+        for k, (glyph, name, level) in enumerate(tiles[:3]):
+            x0 = l + 0.02 + k * (tw + 0.04)
+            tile = self._cbox(parent, x0, x0 + tw, -0.42, -0.21, fill=(0.04, 0.0, 0.0, 0.8),
+                             edge=GREY if locked else theme.RED, line=0.004)
+            if locked:
+                self._lock_icon(tile, x0 + tw / 2, -0.31, 0.045)
+            else:
+                self._ctext(tile, glyph, x0 + tw / 2, -0.335, 0.075, theme.AMBER, self.fonts.title, TextNode.ACenter)
+            self._ctext(parent, "?" if locked else name, x0 + tw / 2, -0.47, 0.026, theme.TEXT, self.fonts.text,
+                       TextNode.ACenter, wrap=tw / 0.026)
+            for d in range(5):  # five pips under each ability (filled by its strength out of 10)
+                on = not locked and d < round(level / 2)
+                DirectFrame(frameColor=theme.AMBER if on else (0.25, 0.22, 0.22, 0.9),
+                            frameSize=(x0 + 0.01 + d * (tw - 0.02) / 5, x0 + (d + 1) * (tw - 0.02) / 5,
+                                       -0.535, -0.525), parent=parent)
+
+    @staticmethod
+    def _abilities(entry: Any) -> list[tuple[str, str, int]]:
+        """Three ability tiles from real data: a lead's field abilities (the keys the player really has) and every
+        character's strongest skills from characters.json. Characters without data get none (no invention)."""
+        names = {"logic": ("L", "Logic"), "technology": ("T", "Technology"), "analysis": ("A", "Analysis"),
+                 "observation": ("O", "Observation")}
+        best = sorted(entry.skills, key=lambda kv: -kv[1])
+        out = [(names[k][0], f"{names[k][1]} {v}", v) for k, v in best if k in names]
+        if entry.kind == "PLAYABLE LEAD":
+            out = out[:1] + [("C", "Hold breath (C)", 10), ("H", "Hide (H)", 10)]
+        while len(out) < 3:
+            out.append(("-", "Unknown", 0))
+        return out[:3]
+
+    def _collection_file(self, parent: Any, state: Any, entry: Any, l: float, r: float) -> None:
+        """Right: an emblem, the skill file (four bars out of 10) and the biography or the story notes."""
+        cx = (l + r) / 2
+        emblem = OnscreenImage(image=self._ring_texture(), pos=(cx, 0, 0.66), scale=(0.13, 1, 0.13), parent=parent)
+        emblem.setTransparency(TransparencyAttrib.MAlpha)
+        letter = "?" if entry.locked else entry.name.replace("Dr. ", "").replace("The ", "")[:1].upper()
+        self._ctext(parent, letter, cx, 0.625, 0.10, theme.WHITE, self.fonts.title, TextNode.ACenter)
+        box = self._cbox(parent, l + 0.02, r - 0.02, 0.06, 0.50, fill=(0.03, 0.0, 0.0, 0.70), edge=theme.RED,
+                        line=0.004)
+        self._ctext(box, "SKILL FILE", l + 0.06, 0.445, 0.030, theme.GREY_TEXT, self.fonts.title)
+        skills = dict(entry.skills)
+        for k, name in enumerate(("logic", "technology", "analysis", "observation")):
+            y = 0.37 - k * 0.085
+            value = skills.get(name)
+            self._ctext(box, name.upper(), l + 0.06, y, 0.028, theme.TEXT, self.fonts.title)
+            self._ctext(box, "-" if entry.locked or value is None else f"{value}/10", r - 0.06, y, 0.028,
+                       theme.AMBER if value is not None and not entry.locked else GREY, self.fonts.title,
+                       TextNode.ARight)
+            self._cbar(box, l + 0.06, r - 0.06, y - 0.03, 0 if entry.locked or value is None else value / 10.0,
+                      theme.AMBER if k % 2 == 0 else theme.RED, 0.016)
+        if not entry.locked and not entry.skills:
+            self._ctext(box, "No skill file: known only from the story.", cx, 0.09, 0.026, theme.GREY_TEXT,
+                       align=TextNode.ACenter)
+        # biography, or what the story has shown of them
+        self._ctext(parent, "BIOGRAPHY" if entry.bio else "IN THE STORY", l + 0.02, -0.02, 0.030, theme.GREY_TEXT,
+                   self.fonts.title)
+        if entry.locked:
+            text = "Not met yet. This character appears later in the story."
+        elif entry.bio:
+            text = entry.bio
+        else:
+            facts = state.facts(entry.cid)
+            where = ", ".join(facts["levels"]) or "the story so far"
+            text = f"Appears in: {where}." + (f" First heard in {entry.first_seen}." if entry.first_seen else "")
+        self._ctext(parent, text, l + 0.02, -0.09, 0.033, theme.TEXT if not entry.locked else GREY,
+                   wrap=(r - l - 0.04) / 0.033)
+        if not entry.locked and entry.bio:
+            facts = state.facts(entry.cid)
+            if facts["levels"]:
+                self._ctext(parent, "SEEN IN LEVELS  " + "  ".join(facts["levels"]), l + 0.02, -0.62, 0.028,
+                           theme.AMBER, self.fonts.title, wrap=(r - l - 0.04) / 0.028)
+
+    def _collection_roster(self, state: Any, a: float) -> None:
+        """Bottom: one tile per character (portrait, or a padlock while locked); the chosen one is outlined red."""
+        entries = state.entries
+        n = max(1, len(entries))
+        tile = min(0.15, (2 * a - 1.0) / n - 0.02)
+        x0 = -(n * (tile + 0.02) - 0.02) / 2
+        y = -0.80
+        for i, e in enumerate(entries):
+            x = x0 + i * (tile + 0.02)
+            sel = i == state.selected
+            b = DirectButton(frameSize=(0, tile, -tile / 2, tile / 2),
+                             frameColor=((0.55, 0.04, 0.05, 0.95) if sel else (0.06, 0.02, 0.02, 0.85),
+                                         (0.55, 0.04, 0.05, 0.95), (0.35, 0.02, 0.04, 0.9), (0.05, 0.05, 0.05, 0.8)),
+                             relief=DGG.FLAT, pos=(x, 0, y), command=self._select_character, extraArgs=[i],
+                             parent=self.aspect2d, clickSound=self._click, rolloverSound=self._hover)
+            self._buttons.append(b)
+            self._portrait_or_silhouette(e, b, tile / 2, 0, tile / 2 - 0.012)
+            if sel:
+                DirectFrame(frameColor=theme.RED, frameSize=(0, tile, -tile / 2 - 0.012, -tile / 2 - 0.004), parent=b)
 
     def _select_character(self, index: int) -> None:
         state = self.manager.current
@@ -467,7 +646,7 @@ class MenuScreens:
                 OnscreenImage(image=self.loader.loadTexture(path.as_posix()), pos=(x, 0, y), scale=(half, 1, half),
                               parent=parent)
                 return
-        if entry.cid == "professor" or entry.cid == "rourke" or entry.locked:
+        if entry.cid == "professor" or entry.cid == "rourke" or entry.locked or not entry.portrait:
             name = "silhouette_rourke.png" if entry.cid == "rourke" and not entry.locked else "silhouette_radio.png"
             path = theme.UI_DIR / "portraits" / name
             if path.is_file():
@@ -493,7 +672,7 @@ class MenuScreens:
         if model_id is None:
             holder = self.aspect2d.attachNewNode("collection-portrait")
             self._cards.append(holder)
-            self._portrait_or_silhouette(entry, holder, (left + right) / 2, 0.0, 0.42)
+            self._portrait_or_silhouette(entry, holder, (left + right) / 2, 0.02, 0.36)
             return
         from ui.field_view import AnimatedBody
         node, used = self.view.load(model_id if model_id != "player" else "player", "models/box")
@@ -525,10 +704,10 @@ class MenuScreens:
         if getattr(self, "_coll_root", None) is None:
             root = NodePath("collection-scene")
             amb = AmbientLight("coll-amb")
-            amb.setColor((0.38, 0.33, 0.33, 1))
+            amb.setColor((0.55, 0.50, 0.50, 1))
             root.setLight(root.attachNewNode(amb))
             key = DirectionalLight("coll-key")
-            key.setColor((0.95, 0.88, 0.80, 1))
+            key.setColor((1.15, 1.05, 0.95, 1))
             k = root.attachNewNode(key)
             k.setHpr(-35, -25, 0)
             root.setLight(k)
@@ -539,11 +718,11 @@ class MenuScreens:
             root.setLight(r)
             cam = Camera("coll-cam")
             lens = PerspectiveLens()
-            lens.setFov(28)
+            lens.setFov(22)
             cam.setLens(lens)
             cam_np = root.attachNewNode(cam)
             cam_np.setPos(0, -6.2, 1.05)
-            cam_np.lookAt(0, 0, 0.9)
+            cam_np.lookAt(0, 0, 0.92)
             self._coll_root, self._coll_cam = root, cam_np
             self._coll_turn = root.attachNewNode("turntable")
         return self._coll_turn
@@ -552,16 +731,16 @@ class MenuScreens:
         a = self.aspect
         l, r = (left + a) / (2 * a), (right + a) / (2 * a)
         if getattr(self, "_coll_dr", None) is None:
-            dr = self.win.makeDisplayRegion(l, r, 0.08, 0.86)
+            dr = self.win.makeDisplayRegion(l, r, 0.18, 0.86)
             dr.setSort(5)
             dr.setClearDepthActive(True)
             dr.setCamera(self._coll_cam)
             self._coll_dr = dr
         else:
-            self._coll_dr.setDimensions(l, r, 0.08, 0.86)
+            self._coll_dr.setDimensions(l, r, 0.18, 0.86)
             self._coll_dr.setActive(True)
         lens = self._coll_cam.node().getLens()
-        lens.setAspectRatio(max(0.2, (r - l) * self.win.getXSize()) / max(1, 0.78 * self.win.getYSize()))
+        lens.setAspectRatio(max(0.2, (r - l) * self.win.getXSize()) / max(1, 0.68 * self.win.getYSize()))
 
     def _collection_clear_model(self) -> None:
         body = getattr(self, "collection_body", None)

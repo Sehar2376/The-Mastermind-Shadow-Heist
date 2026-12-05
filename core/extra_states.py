@@ -69,6 +69,29 @@ class CharacterCollectionState(State):
         from story.collection import entries
         self.entries = entries(manager.campaign, collection_reveals(manager)) if manager.campaign is not None else []
         self.selected = 0
+        # what the player has really reached (finished levels + the saved next level): for the "so far" facts
+        self.levels_total = manager.campaign.level_count() if manager.campaign is not None and \
+            callable(getattr(manager.campaign, "level_count", None)) else 9
+        self.led = {}
+        reached: set[str] = set()
+        if manager.campaign is not None:
+            for lead in manager.campaign.leads:
+                done = set(manager.profile.completed_levels(lead))
+                self.led[lead] = len(done)
+                reached |= done
+            progress = manager.campaign_save.progress
+            if progress is not None:
+                reached |= {row[0] for row in progress.results} | {progress.next_level}
+        self.reached = reached
+        self._facts: dict[str, dict] = {}
+
+    def facts(self, cid: str) -> dict:
+        """Scenes, lines and levels of this character the player has reached so far (never later ones)."""
+        if cid not in self._facts:
+            from story.collection import story_facts
+            self._facts[cid] = story_facts(self.manager.campaign, cid, self.reached) if self.manager.campaign else \
+                {"scenes": 0, "lines": 0, "levels": []}
+        return self._facts[cid]
 
     def select(self, index: int) -> None:
         if 0 <= index < len(self.entries):
@@ -77,9 +100,9 @@ class CharacterCollectionState(State):
     def handle_action(self, action: Action) -> None:
         if action in (Action.BACK, Action.CONFIRM):
             self.manager.pop()
-        elif action is Action.NAV_DOWN:
+        elif action in (Action.NAV_DOWN, Action.NAV_RIGHT):
             self.select(min(len(self.entries) - 1, self.selected + 1))
-        elif action is Action.NAV_UP:
+        elif action in (Action.NAV_UP, Action.NAV_LEFT):
             self.select(max(0, self.selected - 1))
 
 

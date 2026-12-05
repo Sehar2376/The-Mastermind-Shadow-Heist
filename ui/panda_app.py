@@ -409,6 +409,11 @@ class MastermindApp(MenuScreens, ShowBase):
     # ----- input ----------------------------------------------------------------------------------------------
     def press(self, key: str) -> None:
         self.held.add(key)
+        if self._mode == "collection" and key in ("arrow_left", "arrow_right", "a", "d"):  # Delivery A: browse tiles
+            state = self.manager.current
+            if hasattr(state, "select"):
+                state.select(state.selected + (1 if key in ("arrow_right", "d") else -1))
+                self.refresh()
 
     def release(self, key: str) -> None:
         self.held.discard(key)

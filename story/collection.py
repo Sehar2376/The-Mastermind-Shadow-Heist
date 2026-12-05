@@ -90,10 +90,52 @@ class Entry:
     portrait: str | None  # portrait id (assets/ui/portraits/<id>.png) or None
     model: str | None  # 3D model asset id, or None
     first_seen: str  # where the player met them (scene title), "" while locked
+    kind: str = ""  # PLAYABLE LEAD / TEAM MEMBER / RADIO CONTACT / FROM THE MEMORIES ("" while locked)
+    skills: tuple[tuple[str, int], ...] = ()  # (skill, 0-10) from characters.json; () when the data has none
 
     @property
     def locked(self) -> bool:
         return self.stage == 0
+
+
+KIND = {"emma": "PLAYABLE LEAD", "ryan": "PLAYABLE LEAD", "sophia": "TEAM MEMBER", "daniel": "TEAM MEMBER"}
+SKILL_ORDER = ("logic", "technology", "analysis", "observation")
+
+
+def _skills(char: Any) -> tuple[tuple[str, int], ...]:
+    data = getattr(char, "skills", None) or {}
+    if hasattr(data, "items"):
+        values = dict(data.items())
+    else:  # a skill record with attributes
+        values = {k: getattr(data, k, None) for k in SKILL_ORDER}
+    return tuple((k, int(values[k])) for k in SKILL_ORDER if isinstance(values.get(k), (int, float)))
+
+
+def story_facts(campaign: Any, cid: str, codes: set[str]) -> dict:
+    """What the player has really seen of a character: scenes and lines in the levels reached so far (`codes`, plus
+    the opening and the intros/outros of missions whose levels were reached). {'scenes', 'lines', 'levels'}."""
+    order = [lv.code for m in campaign.missions for lv in m.levels]
+    reached_missions = {code.split(".")[0] for code in codes}
+    scenes = lines = 0
+    levels: list[str] = []
+    for where, scene in story_scenes_in_order(campaign):
+        base = where.rstrip("+")
+        if where == "opening":
+            seen = bool(codes)
+        elif base.startswith("M"):
+            seen = base[1:] in reached_missions
+        else:
+            seen = base in codes
+        if not seen:
+            continue
+        said = sum(1 for line in getattr(scene, "lines", ()) if (speaker_id(getattr(line, "who", "") or "") or ("",))[0] == cid)
+        if said:
+            scenes += 1
+            lines += said
+            if base in order and base not in levels:
+                levels.append(base)
+    levels.sort(key=order.index)
+    return {"scenes": scenes, "lines": lines, "levels": levels}
 
 
 def first_scene_titles(campaign: Any) -> dict[str, tuple[str, str]]:
@@ -123,25 +165,26 @@ def entries(campaign: Any, revealed: dict[str, int]) -> list[Entry]:
             if stage >= 2:
                 out.append(Entry(cid, 2, "Professor Voss", "The Professor - revealed",
                                  (char.bio if char else "") + " At the end of Level 3.3 he arrives in person: Voss.",
-                                 "professor", MODELS["professor"], seen))
+                                 "professor", MODELS["professor"], seen, "REVEALED", _skills(char)))
             else:
                 out.append(Entry(cid, 1, char.name if char else "The Professor", "Voice on the radio",
-                                 char.bio if char else "", None, None, seen))
+                                 char.bio if char else "", None, None, seen, "RADIO CONTACT", _skills(char)))
             continue
         if cid == "rourke":
             if stage >= 2:
                 out.append(Entry(cid, 2, "Dr. Nadia Rourke", "Biochemist, Erebos Institute (her own words, Log 311)",
-                                 "", None, None, seen))
+                                 "", None, None, seen, "FROM THE LOGS"))
             else:
-                out.append(Entry(cid, 1, "Rourke", "Met in a memory", "", None, None, seen))
+                out.append(Entry(cid, 1, "Rourke", "Met in a memory", "", None, None, seen, "FROM THE MEMORIES"))
             continue
         char = _character(campaign, cid)
         if char is not None:
-            out.append(Entry(cid, stage, char.name, char.role, char.bio, PORTRAITS.get(cid), MODELS.get(cid), seen))
+            out.append(Entry(cid, stage, char.name, char.role, char.bio, PORTRAITS.get(cid), MODELS.get(cid), seen,
+                             KIND.get(cid, "CHARACTER"), _skills(char)))
         else:  # a character of the memories: only what the story itself says (name, and where they appear)
             name = {"noah": "Noah", "leah": "Leah", "ines": "Ines", "hale": "Hale"}.get(cid, cid.title())
             out.append(Entry(cid, stage, name, "Appears in a memory" if where[1] else "Appears in the story", "",
-                             PORTRAITS.get(cid), None, seen))
+                             PORTRAITS.get(cid), None, seen, "FROM THE MEMORIES"))
     return out
 
 
