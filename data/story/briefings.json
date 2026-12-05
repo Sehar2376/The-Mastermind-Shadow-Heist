@@ -1,0 +1,30 @@
+{
+  "default": {
+    "secondary": [
+      "Finish as fast as the best route (every extra minute costs points).",
+      "Use no hints (the top rating needs none; every hint costs points).",
+      "Avoid puzzle lockouts (each one adds minutes to your time)."
+    ]
+  },
+  "levels": {
+    "1.1": {
+      "situation": [
+        "Calder Ridge, midnight. Erebos has been sealed since 2045. The official record says it was lost in a mine collapse.",
+        "The entrance door is dead and the facility is dark. Ryan has cut the gate lock. The Professor's voice on the relay will guide you in."
+      ],
+      "background": [
+        "Erebos was a research institute under the mountain. Rumor links it to the start of Hollow Syndrome.",
+        "Nobody left in order: the yard still holds vehicles with their keys in the ignition."
+      ],
+      "important": [
+        "The infected follow sound. Plan quiet, short routes.",
+        "Notes and radio calls appear the first time you enter a room. Read them."
+      ],
+      "roles": {
+        "emma": "The Researcher. Reads documents and notices small details. You will spot what others walk past.",
+        "ryan": "The Engineer. Fixes power, wiring and locks, and reads structures. You will get the machines running."
+      },
+      "syndrome": true
+    }
+  }
+}

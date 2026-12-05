@@ -1,0 +1,2769 @@
+{
+  "title": "Mastermind: Shadow Heist",
+  "tagline": "Who really wants to save humanity?",
+  "characters_file": "characters.json",
+  "leads": [
+    "emma",
+    "ryan"
+  ],
+  "opening": {
+    "id": "opening_world",
+    "title": "2049 - The Hollow Syndrome",
+    "lines": [
+      "Black screen. Rain. A radio hisses between stations.",
+      {
+        "who": "Narrator",
+        "text": "Year 2049. The world did not end with a bang. It ended with a quiet question: what was your name again?"
+      },
+      {
+        "who": "Narrator",
+        "text": "It started with small things. A word that would not come. A face that felt almost familiar. Doctors called it a neurological condition. The people who lived beside it called it Hollow Syndrome."
+      },
+      "Forty-one million people have been diagnosed. Cities are divided by Quiet Lines: fenced districts where the worst affected are kept. Survivors wear name tags and carry memory journals.",
+      "Beyond the fences, at night, the infected walk the streets. They are fast. They are terrifyingly strong. They follow sound.",
+      "Nobody knows what causes it. The official theory is an environmental neurotoxin. The rumor, whispered but never printed, begins under a mountain called Calder Ridge, at a closed research institute named Erebos. The official record says Erebos was lost in a mine collapse in 2045.",
+      "Tonight two people are going in anyway. A voice on an old radio calls itself the Professor, and has promised to guide them. You play as {lead}."
+    ]
+  },
+  "ending": {
+    "title": "Project Erebos",
+    "lines": [
+      "PROJECT EREBOS",
+      "MISSION SUCCESSFUL",
+      "Original Formula Recovered",
+      "Four Subjects Eliminated",
+      "Global Deployment Authorized",
+      "HUMANITY HAS FALLEN.",
+      {
+        "who": "Voss",
+        "text": "Let the new world begin."
+      },
+      "A slow montage under falling rain. A city crossing. A school yard. A train platform. In each, ordinary people stop at the same instant and lift their heads toward the same distant sound, a tone too low to hear.",
+      "Cut to the care home. Noah sits at the window. On the glass beside him a name has been written twice in the condensation and wiped half away. A nurse touches his shoulder. He turns, and smiles, calm and perfectly kind.",
+      {
+        "who": "Noah",
+        "text": "Do you need anything?"
+      },
+      "It is the phrase of the Sleepers. He used to ask whether he was safe. Now he asks what you need.",
+      {
+        "who": "",
+        "text": "Sector 6. The rebuilt wall, the row of painted names, the small plaque under the last one.",
+        "lead": "ryan"
+      },
+      {
+        "who": "",
+        "text": "The man selling flowers sets out his buckets beside the wall. Nobody stops at LEAH MITCHELL today.",
+        "lead": "ryan"
+      },
+      {
+        "who": "",
+        "text": "Then, like everyone else in the street, he stops, and lifts his head toward a sound too low to hear.",
+        "lead": "ryan"
+      },
+      "Cut to black.",
+      "THE END."
+    ]
+  },
+  "missions": [
+    {
+      "id": "mission_1",
+      "title": "The Forgotten Facility",
+      "summary": "Enter Erebos with the voice on the radio and find out what the facility was really doing.",
+      "team": [
+        "emma",
+        "ryan"
+      ],
+      "outro": {
+        "id": "m1_lift_suspicion",
+        "title": "The Service Lift",
+        "lines": [
+          "The lab is quiet. The radio is silent. Emma and Ryan wait beside the service lift while it groans its way up from somewhere far below.",
+          {
+            "who": "Ryan",
+            "text": "He was right about the lift."
+          },
+          {
+            "who": "Emma",
+            "text": "He has been right about everything. The junctions. The valve order. Which door sticks. Which panel is live."
+          },
+          {
+            "who": "Ryan",
+            "text": "He said he knew people who worked here. People who worked here don't usually remember which door sticks four years later."
+          },
+          {
+            "who": "Emma",
+            "text": "Maybe they told him. Maybe he read the plans."
+          },
+          {
+            "who": "Ryan",
+            "text": "I read plans for a living, Em. Plans don't tell you which door sticks."
+          },
+          {
+            "who": "Emma",
+            "text": "Then we ask him. Properly."
+          },
+          {
+            "who": "Ryan",
+            "text": "Now?"
+          },
+          {
+            "who": "Emma",
+            "text": "At the bottom. Before we go one step further, he tells us who he is."
+          },
+          "The lift arrives with a shudder. They step in."
+        ]
+      },
+      "result": "The team recovered the encrypted data drive. Erebos researched memory and obedience, and the original serum is missing from its case.",
+      "levels": [
+        {
+          "code": "1.1",
+          "file": "level_1_1.json",
+          "outro": {
+            "title": "Inside",
+            "lines": [
+              "The first thing Emma and Ryan understood is that nobody left. Erebos was not evacuated. It stopped.",
+              "Coffee mugs with dried rings sit beside keyboards. Coats hang on hooks. Three vehicles in the yard still have their keys in the ignition. A wall clock is stopped at 9:40, and a calendar is turned to August 2045.",
+              {
+                "who": "",
+                "text": "Emma looks at the mugs the way she would look at a ward left in a hurry. Half-drunk. Nothing knocked over. Nobody was hurt in this room. They just stopped.",
+                "lead": "emma"
+              },
+              {
+                "who": "",
+                "text": "Ryan reads the ceiling out of habit. No sag, no fresh cracks, no rubble. Whatever stopped this room, it was not the ceiling.",
+                "lead": "ryan"
+              },
+              "Nobody packed. Nobody ran in order. Something happened, and everyone stopped what they were doing.",
+              "The Main Door opens onto the security wing, dark and humming."
+            ],
+            "id": "l11_inside"
+          },
+          "intro": {
+            "id": "l11_radio",
+            "title": "Calder Ridge",
+            "lines": [
+              "The chain parts. Rain. A rusted gate swings inward onto darkness. On the entrance wall, a relay crackles into life by itself.",
+              {
+                "who": "Professor (radio)",
+                "text": "You can hear me? Good. Stay close to each other and move slowly. Nobody has walked these floors in years, and the lower levels were never cleared. If you hear anything, stop, and tell me."
+              },
+              {
+                "who": "Ryan",
+                "text": "If I hear anything, I am going to scream. Does that count as telling you?"
+              },
+              {
+                "who": "Professor (radio)",
+                "text": "It counts. Try to scream quietly."
+              },
+              "The static ticks twice while he waits, then settles.",
+              {
+                "who": "Professor (radio)",
+                "text": "Your first task is a simple one. Find a security card, bring the generator back, and open the Main Door. Everything we want is behind it."
+              },
+              {
+                "who": "Professor (radio)",
+                "text": "I will be with you, one voice away. If you find a switch, tell me before you flip it. This building was built to punish the curious."
+              },
+              "The gate opens onto darkness."
+            ]
+          },
+          "outro_then": [
+            {
+              "id": "l11_guard_post",
+              "title": "The Guard Post",
+              "lines": [
+                "The security wing is warmer than the yard. While Ryan checks the next door frame, Emma waits by the guard desk. A clipboard hangs on a nail: a duty roster in a careful hand. Under reason for absence, the same two words are written again and again: not recorded.",
+                {
+                  "who": "Emma",
+                  "text": "Not recorded."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "What?"
+                },
+                {
+                  "who": "Emma",
+                  "text": "Nothing. I have seen those words before. On a form I read every week."
+                },
+                "She does not put the clipboard down straight away."
+              ]
+            },
+            {
+              "kind": "flashback",
+              "title": "The Message",
+              "subtitle": "Emma Carter - fourteen days earlier",
+              "trigger": "the-clipboard",
+              "transition_in": "The clipboard is cold in her hand. Then it is a different clipboard, at the foot of a bed: a care home, fourteen days ago.",
+              "transition_out": "The care home fades. The roster is still in her hand, and Ryan is calling her name from the next door.",
+              "lines": [
+                "A care home on the east side of the city. Evening. Rain on the window. Visiting hours are almost over, and Emma has not moved from her brother's bedside.",
+                "On the clipboard at the foot of the bed the admission sheet is in a nurse's careful hand. Admitted March 2044. Transferred from Lowfield Community Hospital. Under reason for transfer, and under onset, the nurse has written the same two words: not recorded. Emma has read it a hundred times.",
+                {
+                  "who": "Noah",
+                  "text": "Is it raining?"
+                },
+                {
+                  "who": "Emma",
+                  "text": "It is. It's been raining for days."
+                },
+                {
+                  "who": "Noah",
+                  "text": "Em... that's your name. Right? Em."
+                },
+                "She laughs and does not let herself cry. Her phone lights up with a number she does not know: an audio-only message. She steps into the corridor, beside a vending machine humming to itself.",
+                {
+                  "who": "Professor",
+                  "text": "Dr. Carter. Please do not hang up. I read your paper on the early blood marker. Twice. The reviewers who rejected it were wrong."
+                },
+                {
+                  "who": "Emma",
+                  "text": "Who is this? How did you get this number?"
+                },
+                {
+                  "who": "Professor",
+                  "text": "From the letter you sent the review committee about Erebos. I apologize for that. It was the only way to reach you that I trusted."
+                },
+                "Emma says nothing. Nobody has said the word Erebos to her in eight months without lowering their voice.",
+                {
+                  "who": "Professor",
+                  "text": "You asked why a research institute vanished and nobody would open its files. It was closed on purpose. Inside is the original of a medicine that was built to give memory back. Something went badly wrong, and I believe what is happening to all of us began there. But the original is still inside. If there is a road back for people like Noah, I believe it begins with that sample."
+                },
+                {
+                  "who": "Emma",
+                  "text": "You are telling me there is a cure."
+                },
+                {
+                  "who": "Professor",
+                  "text": "I am telling you there is the beginning of one. I will not promise more than I know."
+                },
+                {
+                  "who": "Emma",
+                  "text": "Then give them to the authorities."
+                },
+                {
+                  "who": "Professor",
+                  "text": "The authorities signed the order that called Erebos a mine collapse. Anyone who asks the wrong office the wrong question loses their funding. You know how that feels."
+                },
+                "She does. Her paper is in a drawer, stamped with three rejections. Page eleven carries a footnote no reviewer ever commented on: the pattern in these scans is too tidy for a disease.",
+                {
+                  "who": "Emma",
+                  "text": "My brother is in Drift."
+                },
+                {
+                  "who": "Professor",
+                  "text": "I know. I am sorry. I would not use him to persuade you. I am telling you because if there is a path toward helping people like Noah, I believe it begins in that building, and I think you are the only person who would recognize it."
+                },
+                "He does not ask for money. He does not ask for anything except her time. That, more than the offer, is what she keeps coming back to.",
+                {
+                  "who": "Emma",
+                  "text": "Have you been inside?"
+                },
+                {
+                  "who": "Professor",
+                  "text": "I knew people who worked there, years ago. I left before the worst of it. I will not pretend I do not carry that."
+                },
+                {
+                  "who": "Professor",
+                  "text": "There is an entrance that is not on any map. You would not go alone. I have written to one other person, an engineer. Take your time. I will call once more tomorrow night. If you say no, I will never contact you again."
+                },
+                "Through the glass of the ward door she can see Noah, turned toward the window, one finger moving on the fogged glass. His name. Then, pressed harder, his name again.",
+                {
+                  "who": "Emma",
+                  "text": "Tomorrow. Tell me where."
+                },
+                "She goes back in and sits down. Noah does not turn round.",
+                "She has already decided. She just has not said it aloud."
+              ],
+              "id": "fb_emma_recruit"
+            },
+            {
+              "id": "l11_next_door",
+              "title": "The Next Door",
+              "lines": [
+                {
+                  "who": "Ryan",
+                  "text": "Carter? Door's open. You went somewhere."
+                },
+                {
+                  "who": "Emma",
+                  "text": "Fourteen days ago. A phone call."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "Good call or bad call?"
+                },
+                {
+                  "who": "Emma",
+                  "text": "I will tell you when we are out."
+                },
+                "She hangs the clipboard back on its nail, perfectly straight, and follows him into the dark."
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.2",
+          "file": "level_1_2.json",
+          "outro": {
+            "id": "l12_the_crack",
+            "title": "The Crack",
+            "lines": [
+              "The Control Room hums back to life. On the way through, Ryan stops at a corridor wall and lays his glove flat against a crack that runs from the floor to the ceiling.",
+              {
+                "who": "Ryan",
+                "text": "Somebody patched this with the wrong mix. You can always tell. It weeps."
+              },
+              {
+                "who": "Emma",
+                "text": "You touch every wall we pass."
+              },
+              {
+                "who": "Ryan",
+                "text": "Occupational hazard. And a long story."
+              },
+              {
+                "who": "Emma",
+                "text": "We have a long corridor."
+              },
+              "He does not answer. His thumb is still on the crack."
+            ]
+          },
+          "outro_then": [
+            {
+              "kind": "flashback",
+              "title": "The Wall",
+              "subtitle": "Ryan Mitchell - twelve days earlier",
+              "trigger": "the-crack",
+              "transition_in": "The crack is rough under his glove. Then it is another crack, in another wall: Sector 6, twelve days ago, a little after midnight.",
+              "transition_out": "The street fades. The control room hums. Ryan takes his hand off the wall.",
+              "lines": [
+                "Sector 6, after midnight. The quarantine wall stands where it was rebuilt: sheet steel over the gap, a warning sign, and a row of names painted beside it by a charity. A small plaque under the last name reads: THE REMEMBERED, a project of the Halden-Marsh Foundation. Ryan runs a gloved hand along a crack that is not in the official report.",
+                "Under the plaque, someone has written in black marker: ASK THE ENGINEER. Someone else has tried to scrub it off. Not hard enough.",
+                {
+                  "who": "Ryan",
+                  "text": "Same crack. Same side. Every time."
+                },
+                "His work phone buzzes. Unknown number, no name. He almost lets it ring.",
+                {
+                  "who": "Professor",
+                  "text": "Mr. Mitchell. Forgive the hour. I read the warning you filed before the Sector 6 wall went up. Eleven pages. I suspect I am the only person who read past the first."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "Who is this?"
+                },
+                {
+                  "who": "Professor",
+                  "text": "Someone who would like an engineer who reads past the first page."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "That's a line. What do you actually want?"
+                },
+                {
+                  "who": "Professor",
+                  "text": "I will show you rather than tell you. Look at your tablet. I have sent you a drawing of the gatehouse, guard post and generator room of the Erebos facility on Calder Ridge. It is in no public record. Check it against anything you like."
+                },
+                "Ryan does. He pulls the old mine survey from his firm's archive, the one nobody ever scanned past page nine, and lays the drawing over it. The bolt pattern on the gatehouse door matches to the millimeter. A footnote he has never noticed names the same generator.",
+                {
+                  "who": "Ryan",
+                  "text": "That's not possible. That's... in a footnote."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "So you've been inside."
+                },
+                {
+                  "who": "Professor",
+                  "text": "I knew people who worked there, years ago. I left before the worst of it."
+                },
+                {
+                  "who": "Professor",
+                  "text": "I am not calling about your wall. What is in that building could help a great many people, if someone can reach it. I need someone who can open what is mechanical and restore what is electrical. I have asked a neuroscientist, Dr. Emma Carter, to read what you cannot."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "Give me one reason I shouldn't hang up."
+                },
+                {
+                  "who": "Professor",
+                  "text": "None. You can. Most people would. I will only say that no one else is going to look."
+                },
+                "Ryan looks along the row of painted names and stops at one he does not read aloud. He looks at it for a long time.",
+                {
+                  "who": "Ryan",
+                  "text": "If there is something in there that helps people, somebody should go and get it. It might as well be somebody useful."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "What does Carter get out of this?"
+                },
+                {
+                  "who": "Professor",
+                  "text": "A chance. The same as you."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "Send me the coordinates. And if this is a trap, I am going to be extremely sarcastic about it."
+                },
+                {
+                  "who": "Professor",
+                  "text": "I would expect nothing less. Take your time, Mr. Mitchell. Think it over."
+                },
+                "He does not think it over. He is already folding the survey into his bag."
+              ],
+              "id": "fb_ryan_recruit"
+            },
+            {
+              "id": "l12_short_version",
+              "title": "The Short Version",
+              "lines": [
+                {
+                  "who": "Emma",
+                  "text": "Well?"
+                },
+                {
+                  "who": "Ryan",
+                  "text": "Short version. A wall, a phone call, and a drawing of this mountain that I should never have had. Long version when I have slept."
+                },
+                {
+                  "who": "Emma",
+                  "text": "Same voice?"
+                },
+                {
+                  "who": "Ryan",
+                  "text": "Same voice. Very polite. Never asked for a penny."
+                },
+                {
+                  "who": "Emma",
+                  "text": "Mine neither."
+                },
+                {
+                  "who": "",
+                  "text": "Emma has noticed he touches every wall they pass, and that his hand is steadier on a wall than anywhere else. She does not ask. Not yet.",
+                  "lead": "emma"
+                },
+                "They walk on, a little closer together than before."
+              ]
+            }
+          ]
+        },
+        {
+          "code": "1.3",
+          "file": "level_1_3.json",
+          "outro": {
+            "id": "l13_granola",
+            "title": "The Last Granola Bar",
+            "lines": [
+              "The Research Laboratory goes quiet behind them. Ryan sits on the edge of a bench, digs in his pocket, and holds out the last granola bar.",
+              {
+                "who": "Ryan",
+                "text": "Rule two. You carry the granola bars. You carried them, I ate two of them. That one is yours."
+              },
+              {
+                "who": "Emma",
+                "text": "That was a rule?"
+              },
+              {
+                "who": "Ryan",
+                "text": "You agreed to it. An hour before the gate, in the rain. You said three."
+              },
+              "Emma takes it. For the first time since the gate, she nearly laughs.",
+              {
+                "who": "",
+                "text": "Ryan watches her eat it. Somebody should look after the person who looks after everybody else. He does not say that out loud either.",
+                "lead": "ryan"
+              }
+            ]
+          },
+          "outro_then": [
+            {
+              "id": "fb_first_meeting",
+              "kind": "flashback",
+              "title": "The Lay-by",
+              "subtitle": "Emma Carter and Ryan Mitchell - the night of the descent",
+              "trigger": "rule-two",
+              "transition_in": "Rule two. The wrapper crinkles in her hand. Then it is rain on the roof of a lay-by: the Calder Ridge service road, an hour before the gate.",
+              "transition_out": "The lay-by fades. The bench in the lab is cold, and she is still holding the granola bar.",
+              "lines": [
+                "A gravel lay-by on the Calder Ridge service road. A parked car with its lights off. Emma stands beside it with a rucksack, stiff as a post. Headlights sweep the trees. A man walks out of the dark on foot, carrying a hard case. He is wearing a hard hat.",
+                {
+                  "who": "Ryan",
+                  "text": "Emma Carter? The neuroscientist? I am Ryan. Please tell me those are not white trainers."
+                },
+                {
+                  "who": "Emma",
+                  "text": "They are grey."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "They will squeak."
+                },
+                {
+                  "who": "Emma",
+                  "text": "On what? It is a mine."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "On concrete. Wet concrete. Trust me, it is the last sound you want to hear in a corridor."
+                },
+                "She looks at his case, his hard hat, the way he has already stepped to the culvert wall and is pressing the mortar with his thumb.",
+                {
+                  "who": "Emma",
+                  "text": "You were checking the drainage before you said hello."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "I check everything before I say hello. It keeps the roof up. What do you do?"
+                },
+                {
+                  "who": "Emma",
+                  "text": "I read brains for a living. If there is a person in there who is not infected, I will know before you do. And I can read lab notes."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "Okay. That is useful. You read the paper, I keep the roof up."
+                },
+                "Ryan is already kneeling at the drain, pressing the mortar with his thumb.",
+                {
+                  "who": "Emma",
+                  "text": "He wrote to you too. The Professor."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "Sent me a drawing of this mountain that nobody is supposed to have. Then a train ticket. Very polite kidnapper."
+                },
+                {
+                  "who": "Emma",
+                  "text": "So why say yes?"
+                },
+                {
+                  "who": "Ryan",
+                  "text": "Somebody has to keep the roof up. Why did you?"
+                },
+                "Emma touches her coat pocket, where the photograph is. She does not take it out.",
+                {
+                  "who": "Emma",
+                  "text": "Somebody has to read the notes."
+                },
+                "They both know the other one did not really answer. Neither of them pushes.",
+                {
+                  "who": "Ryan",
+                  "text": "Okay. Rule one: nobody dies. Rule two: you carry the granola bars."
+                },
+                {
+                  "who": "Emma",
+                  "text": "Three granola bars."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "Three. Okay. I like you."
+                },
+                "They walk up the service road together, a metre apart, not speaking."
+              ]
+            },
+            {
+              "id": "l13_seventy_minutes",
+              "title": "Seventy Minutes",
+              "lines": [
+                {
+                  "who": "Emma",
+                  "text": "We had known each other for an hour."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "Seventy minutes. I counted. It is a thing."
+                },
+                "Emma breaks the bar in half and gives him the bigger piece. Neither of them mentions it."
+              ]
+            }
+          ]
+        }
+      ],
+      "intro": {
+        "id": "m1_gate",
+        "title": "At the Gate",
+        "lines": [
+          "Calder Ridge, midnight. Rain hammers a rusted gate at the end of a service road. The mine entrance behind it has been sealed for four years. Two people stand in front of it.",
+          "Ryan Mitchell crouches at the chain with a flashlight in his teeth, reading the hinges the way other people read faces.",
+          {
+            "who": "Ryan",
+            "text": "Hinges are oiled. The lock's older than the rust on it, but somebody has been looking after this gate. The report says nobody has been up here since 2045."
+          },
+          "Emma Carter has not looked at the gate at all. She is looking at the guard hut window. In the dust of the glass, someone has written a name. Then, pressed harder, the same name again.",
+          {
+            "who": "Emma",
+            "text": "Somebody wrote this twice. They were afraid they would forget it."
+          },
+          {
+            "who": "Ryan",
+            "text": "Or they were really proud of it."
+          },
+          {
+            "who": "Emma",
+            "text": "Ryan."
+          },
+          {
+            "who": "Ryan",
+            "text": "Sorry. Defence mechanism. I make jokes near concrete. It is a whole thing."
+          },
+          "Emma takes a worn photograph from her coat and looks at it for one second: a boy at a window. She puts it away. Ryan sees, and says nothing. He rests his palm flat on the gatepost, the way a man touches a wall he is afraid of.",
+          {
+            "who": "Ryan",
+            "text": "Ground rules. If a floor creaks, we stop. If a wall is cracked, I say so and you do not argue with me about it."
+          },
+          {
+            "who": "Emma",
+            "text": "And if somebody is standing very still in a corridor?"
+          },
+          {
+            "who": "Ryan",
+            "text": "Then we are also very still, and hope it is a statue."
+          },
+          {
+            "who": "Emma",
+            "text": "The infected follow sound. If we are quiet, we are furniture."
+          },
+          {
+            "who": "Ryan",
+            "text": "I have never been so comfortable being furniture."
+          },
+          "He sets the bolt cutters on the chain."
+        ]
+      },
+      "outro_then": [
+        {
+          "id": "m1_going_down",
+          "title": "Going Down",
+          "lines": [
+            "The service lift groans downward. A single bulb ticks above them. The floor indicator went out years ago, so Ryan has started counting.",
+            {
+              "who": "Ryan",
+              "text": "Thirty-one. Thirty-two. I'm told it goes faster if you count in the right accent."
+            },
+            {
+              "who": "Emma",
+              "text": "Who told you that?"
+            },
+            {
+              "who": "Ryan",
+              "text": "Nobody. I'm testing it."
+            },
+            "Emma opens her bag, closes it, opens it again.",
+            {
+              "who": "Emma",
+              "text": "Did you eat?"
+            },
+            {
+              "who": "Ryan",
+              "text": "Technically. I looked at a sandwich very hard this morning."
+            },
+            {
+              "who": "Emma",
+              "text": "Ryan."
+            },
+            {
+              "who": "Ryan",
+              "text": "I have three sandwiches. One is for an emergency, one is for a worse emergency, and one is a decision I made at a petrol station."
+            },
+            {
+              "who": "Emma",
+              "text": "Give me the decision."
+            },
+            "She eats half of it standing very straight and says nothing about it. He watches her pretend it is fine.",
+            {
+              "who": "Ryan",
+              "text": "It's terrible, isn't it."
+            },
+            {
+              "who": "Emma",
+              "text": "It is a crime."
+            },
+            "Ryan pulls off his gloves and holds them out without looking at her. Her hands have not stopped shaking since the generator.",
+            {
+              "who": "Emma",
+              "text": "I'm fine."
+            },
+            {
+              "who": "Ryan",
+              "text": "They're not for you. They're for the mountain. It's cold, and I would like to hear you complain about something else."
+            },
+            "She puts them on. They are far too big.",
+            {
+              "who": "Ryan",
+              "text": "Very surgical."
+            },
+            {
+              "who": "Emma",
+              "text": "Thirty-three."
+            },
+            "He grins at the ceiling. They go on counting."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mission_2",
+      "title": "The Hidden Identity",
+      "summary": "Go deeper, meet a rescue officer who knows the beacon, and decide how far to trust the Professor.",
+      "team": [
+        "emma",
+        "ryan",
+        "sophia"
+      ],
+      "intro": {
+        "title": "A New Teammate",
+        "lines": [
+          "The lift stops in a low concrete corridor that smells of wet stone. Emma unclips the radio from her belt before the gate is even open.",
+          {
+            "who": "Emma",
+            "text": "Professor. Before we go any further, there is something we need to ask you."
+          },
+          {
+            "who": "Professor (radio)",
+            "text": "Of course. Ask."
+          },
+          "Ryan steps out first and catches his wrench on the gate. It falls, and rings off the pipes like a bell.",
+          "Nobody breathes. Far down the corridor, something starts to move toward the sound. Shuffling. Then more of it.",
+          {
+            "who": "Professor (radio)",
+            "text": "Do not run. They follow noise. Walk backward. Slowly."
+          },
+          "A shape fills the end of the corridor. Then another. Their heads are tilted, listening.",
+          {
+            "who": "Ryan",
+            "text": "Please be a very tall janitor."
+          },
+          "A light hits them from behind. Three shots, fast and clean. The shapes drop. A fourth comes out of the dark at Emma's shoulder, and a fourth shot puts it down.",
+          {
+            "who": "",
+            "text": "Emma looks at the fallen shapes before she looks at the shooter. Stage four. Hollowing. She has read about it for years. She has never stood this close to it.",
+            "lead": "emma"
+          },
+          {
+            "who": "Sophia",
+            "text": "Down. Now. Hands where I can see them."
+          },
+          {
+            "who": "Ryan",
+            "text": "Hands are up. Hands are extremely up."
+          },
+          {
+            "who": "Sophia",
+            "text": "Next time you drop something, drop it on one of them."
+          },
+          {
+            "who": "Emma",
+            "text": "Thank you. Who are you?"
+          },
+          {
+            "who": "Sophia",
+            "text": "Sophia. Who are you, and what are you doing down here?"
+          },
+          {
+            "who": "Emma",
+            "text": "Emma Carter. This is Ryan Mitchell. We were sent to find some research records."
+          },
+          {
+            "who": "Sophia",
+            "text": "Sent by whom?"
+          },
+          {
+            "who": "Ryan",
+            "text": "A voice on a radio. It sounds worse when you say it out loud."
+          },
+          {
+            "who": "Emma",
+            "text": "And you? What are you doing here?"
+          },
+          {
+            "who": "Sophia",
+            "text": "Looking for people who went missing in this building. That is all you need to know."
+          },
+          "She does not lower the gun all the way.",
+          {
+            "who": "Sophia",
+            "text": "I don't know you. For all I know, you work for whoever sealed this place."
+          }
+        ],
+        "id": "m2_arrival"
+      },
+      "outro": {
+        "title": "Down to the Archives",
+        "lines": [
+          "A records note says that Dr. Rourke filed what she could not delete in the Forgotten Archives, Level 7. The Professor urges them on.",
+          {
+            "who": "Professor (radio)",
+            "text": "The archives. If Dr. Rourke left a trail, it begins there."
+          },
+          {
+            "who": "Ryan",
+            "text": "And the Director?"
+          },
+          {
+            "who": "Professor (radio)",
+            "text": "He is somewhere above you. Do not stop."
+          },
+          "On the stairs down, the infected find them one more time. They run. Ryan's pack catches on a rail and tears open, and everything in it goes over the edge into black water: the sandwiches, the spare batteries, all of it.",
+          {
+            "who": "Ryan",
+            "text": "That was all our food."
+          },
+          {
+            "who": "Sophia",
+            "text": "Keep running."
+          },
+          "At the bottom they count what is left. Two bottles of water. One square of chocolate in Ryan's jacket pocket, which he does not mention. One torch, and its beam has started to dim.",
+          {
+            "who": "Ryan",
+            "text": "Level seven. Of course. Nothing useful is ever on the floor you are standing on."
+          },
+          "Sophia switches the torch off to save the battery and goes first, in the dark."
+        ]
+      },
+      "result": "The research team hid the original serum on purpose, and the rescue beacon that killed Unit 9 was bait, switched on from inside by the Director.",
+      "levels": [
+        {
+          "code": "2.1",
+          "file": "level_2_1.json",
+          "outro": {
+            "id": "l21_knot",
+            "title": "A Knot",
+            "lines": [
+              "In the barracks passage Ryan is lashing a loose cable out of the way with a strap and a great deal of confidence.",
+              {
+                "who": "Sophia",
+                "text": "That won't hold."
+              },
+              {
+                "who": "Ryan",
+                "text": "It's a knot. Knots hold. It's their whole thing."
+              },
+              {
+                "who": "Sophia",
+                "text": "It's a reef. It holds until you load it from one side, and then it opens like a flower."
+              },
+              {
+                "who": "Ryan",
+                "text": "I've never seen a flower open that fast."
+              },
+              "She takes the strap out of his hands and undoes it in one pull.",
+              {
+                "who": "Sophia",
+                "text": "Bowline. The rabbit comes out of the hole, round the tree, back down the hole. Say it."
+              },
+              {
+                "who": "Ryan",
+                "text": "I'm not saying that."
+              },
+              {
+                "who": "Sophia",
+                "text": "Then you'll tie it wrong."
+              },
+              {
+                "who": "Ryan",
+                "text": "The rabbit comes out of the hole. Round the tree. Back down the hole. Why does the rabbit do all the work?"
+              },
+              {
+                "who": "Sophia",
+                "text": "Because the rabbit doesn't get a vote. Again."
+              },
+              "He ties it six times. On the sixth it holds when she hauls on it with her whole weight. She does not smile. She nods once, which from Sophia is a parade.",
+              {
+                "who": "Ryan",
+                "text": "I'll be good at this by Tuesday."
+              },
+              {
+                "who": "Sophia",
+                "text": "It's Tuesday somewhere."
+              },
+              {
+                "who": "",
+                "text": "When nobody is looking, Ryan ties it a seventh time. Just to be sure.",
+                "lead": "ryan"
+              }
+            ]
+          }
+        },
+        {
+          "code": "2.2",
+          "file": "level_2_2.json",
+          "outro": {
+            "id": "l22_the_question",
+            "title": "The Question",
+            "lines": [
+              "The research lab. On Whitlock's terminal the unsent message still glows: Run. Before anyone has read the panel beside it, the radio speaks.",
+              {
+                "who": "Professor (radio)",
+                "text": "The left cabinet. The bottom drawer sticks; lift it as you pull. The access code is on a card taped underneath."
+              },
+              "Ryan lifts the drawer as he pulls. It opens. The card is taped underneath.",
+              {
+                "who": "Ryan",
+                "text": "Okay. That is the thing again."
+              },
+              {
+                "who": "Emma",
+                "text": "The bottom of the lift. We were going to ask him."
+              },
+              {
+                "who": "Ryan",
+                "text": "And then a lot of people tried to eat us, and I forgot my own name."
+              },
+              {
+                "who": "Sophia",
+                "text": "Ask him what?"
+              },
+              {
+                "who": "Emma",
+                "text": "Who he is."
+              },
+              "She unclips the radio and holds it close."
+            ]
+          },
+          "outro_then": [
+            {
+              "title": "The Professor's Story",
+              "lines": [
+                {
+                  "who": "Emma",
+                  "text": "Who are you? The truth, this time. You knew the valve order. You knew about the lift. You knew which drawer sticks. Nobody remembers which drawer sticks."
+                },
+                "A long silence. Then he speaks, and his voice is lower.",
+                {
+                  "who": "Professor (radio)",
+                  "text": "You are right to ask. I should have told you sooner. I was afraid you would turn back."
+                },
+                {
+                  "who": "Professor (radio)",
+                  "text": "I worked at Erebos. A clinical consultant, brought in for the human trials. I watched the formula being made, step by step, in that building. I left in 2043, when the first unstable cases appeared. I begged the Director to stop. He would not."
+                },
+                {
+                  "who": "Professor (radio)",
+                  "text": "He is called the Director. I will not say his name."
+                },
+                {
+                  "who": "Professor (radio)",
+                  "text": "In 2045 the team secretly called me back to help them shut it down. I was inside the night the doors sealed. I got out through an old service shaft. Samuel pushed me into it. He told me to run. I ran. I have not forgiven myself."
+                },
+                {
+                  "who": "Emma",
+                  "text": "You told me you left before the worst of it."
+                },
+                {
+                  "who": "Professor (radio)",
+                  "text": "I did. And then Samuel called me back. I left that part out. It is the part I am least proud of."
+                },
+                {
+                  "who": "Sophia",
+                  "text": "Then why are you not down here yourself?"
+                },
+                {
+                  "who": "Professor (radio)",
+                  "text": "Because the Director believes I died in this mountain. If he learns I am alive, he will find me, and he will kill me. I am the last man who watched that formula being made. If anyone can turn it around into a cure, it is me, and he knows it. That is why I hid my name. That is why I cannot walk through that gate."
+                },
+                {
+                  "who": "Professor (radio)",
+                  "text": "And that is why I chose you. Not because you were brave. Because you wanted to know. Emma wrote to a committee about Erebos when everyone told her to stop. Ryan filed eleven pages nobody read. People who want the truth that badly do not sell it."
+                },
+                {
+                  "who": "Professor (radio)",
+                  "text": "The Director wants the original serum. He cannot find it, and I cannot reach it. You can. Please. Not for me. For people like Noah."
+                },
+                "The name Whitlock and the word run match the unsent message on the terminal.",
+                {
+                  "who": "Sophia",
+                  "text": "Whitlock's message. Run. That is the same word."
+                },
+                {
+                  "who": "Professor (radio)",
+                  "text": "It is the last thing Samuel ever gave me. I would rather not talk about it."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "That is... actually a lot of answers."
+                },
+                {
+                  "who": "Emma",
+                  "text": "It explains the valves, the lift, the drawer. And he never once pushed us."
+                },
+                "Nobody says anything else. Emma switches the radio off."
+              ],
+              "id": "l22_professor_story"
+            },
+            {
+              "id": "l22_quiet_room",
+              "title": "The Quiet Room",
+              "lines": [
+                "The radio is off. The team has found a dry storeroom and agreed, without saying so, to stop for ten minutes. Emma sits on an upturned crate and looks at her hands.",
+                "Ryan sits down beside her, not close. He takes a pencil and the back of a ration card and starts to draw. He says nothing. Sophia pours water into the lid of her bottle and sets it by Emma's boot without looking, then turns her back to keep watch.",
+                "Nobody talks for a while. It is the first time since the gate that nobody has to.",
+                {
+                  "who": "Emma",
+                  "text": "Thank you."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "For what?"
+                },
+                {
+                  "who": "Emma",
+                  "text": "For not saying anything wise."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "I'm saving it for later. It's devastating. You'd cry."
+                },
+                {
+                  "who": "Sophia",
+                  "text": "Drink the water."
+                },
+                "Emma drinks the water. Ryan turns the ration card around. It is a very bad drawing of a dog in a hard hat.",
+                {
+                  "who": "Ryan",
+                  "text": "Structural dog."
+                },
+                {
+                  "who": "Sophia",
+                  "text": "It has no ears."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "Safety regulations."
+                },
+                "Emma laughs once, surprised, as if it had been taken from her. Nobody mentions it.",
+                {
+                  "who": "",
+                  "text": "Emma takes her own pulse without meaning to. Ninety-two. She lets it go.",
+                  "lead": "emma"
+                }
+              ]
+            },
+            {
+              "id": "l22_radio_back",
+              "title": "The Radio",
+              "lines": [
+                "Ten minutes are up. Nobody moves. Then Emma reaches over and turns the radio back on, very low, the way you leave a light on in a hall.",
+                "Ryan finds the ration card and holds it up to the speaker, like a child showing a drawing to a window.",
+                {
+                  "who": "Ryan",
+                  "text": "For the record, I drew a dog in a hard hat. Structural dog."
+                },
+                {
+                  "who": "Professor (radio)",
+                  "text": "A hard hat. I approve."
+                },
+                "Somewhere under the static, something ticks twice while he waits.",
+                {
+                  "who": "Professor (radio)",
+                  "text": "I am not going to say anything useful. I only thought a room is easier with a voice in it."
+                },
+                {
+                  "who": "Emma",
+                  "text": "Is there anyone waiting for you? When this is over."
+                },
+                {
+                  "who": "Professor (radio)",
+                  "text": "I used to read to someone who could not follow the story. It did not seem to matter. They liked that I was there."
+                },
+                {
+                  "who": "Emma",
+                  "text": "That sounds like a good way to spend an evening."
+                },
+                {
+                  "who": "Professor (radio)",
+                  "text": "It was. Keep talking to the people you love, Emma. Even when they cannot follow."
+                },
+                "Nobody answers. Emma leaves the radio on."
+              ]
+            }
+          ],
+          "intro": {
+            "id": "l22_snap",
+            "title": "Containment",
+            "lines": [
+              "The Containment Zone. Glass chambers in a long row, most of them cracked. Something inside the third one turns its head as they pass.",
+              {
+                "who": "Ryan",
+                "text": "Good news, the door is open. Bad news, so is everything behind it."
+              },
+              {
+                "who": "Sophia",
+                "text": "Is everything a joke to you? We are one wrong step from dying down here, and you are doing stand-up."
+              },
+              {
+                "who": "Ryan",
+                "text": "Yeah. Sorry."
+              },
+              "He walks ahead and checks the next door in silence. For a while nobody says anything at all.",
+              "Ryan is out of earshot, testing a hinge with his thumb. The radio speaks very quietly, only to the two women.",
+              {
+                "who": "Professor (radio)",
+                "text": "Go gently with Mr. Mitchell. Three years ago he designed the quarantine wall in Sector 6. He warned them, in eleven pages, what would happen if they poured less concrete than he drew. They poured less anyway, to save money. It held for six days."
+              },
+              {
+                "who": "Sophia",
+                "text": "And then?"
+              },
+              {
+                "who": "Professor (radio)",
+                "text": "And then it did not. His sister lived on the other side of it."
+              },
+              "Sophia looks at Ryan's back for a long moment."
+            ]
+          },
+          "intro_then": [
+            {
+              "id": "fb_ryan_wall",
+              "kind": "flashback",
+              "title": "The Remembered",
+              "subtitle": "Ryan Mitchell - Sector 6, three years earlier",
+              "trigger": "sophia-snaps",
+              "transition_in": "Ryan's thumb stops on the hinge. The cold of the chamber becomes the cold of a street in Sector 6, three years ago.",
+              "transition_out": "The street is gone. The hinge is under his thumb, and the chambers are quiet again.",
+              "lines": [
+                "Sector 6, the first week of the quarantine. Sirens three streets away. A concrete wall across the end of a road, the shuttering boards still on it.",
+                {
+                  "who": "Leah",
+                  "text": "You built that? It's very ugly."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "It's not supposed to be pretty. It's supposed to stand."
+                },
+                {
+                  "who": "Leah",
+                  "text": "Then it'll stand. You always over-engineer everything. You over-engineered my bookshelf."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "Your bookshelf is still up."
+                },
+                {
+                  "who": "Leah",
+                  "text": "Exactly. Go home, Ry. I'll call you tomorrow. I'll bring the good biscuits."
+                },
+                "She waves through the gap before it is sealed. She is on the inside, with the clinic, because she is a doctor and the clinic is where she works.",
+                "Six days later, at two in the morning, the concrete splits along a seam he had marked in red on page four. Forty-one people are on the wrong side when the crowd comes through.",
+                "Three years later. A row of names painted on the rebuilt wall. Ryan stands in front of one of them: LEAH MITCHELL. He makes a joke to the man selling flowers. The man laughs. Ryan smiles too, but only with his mouth."
+              ]
+            },
+            {
+              "id": "l22_after_wall",
+              "title": "The Torch",
+              "lines": [
+                "Ryan comes back from the door.",
+                {
+                  "who": "Ryan",
+                  "text": "Door is open. You're welcome."
+                },
+                "Nobody laughs. Sophia holds out her spare torch. He takes it.",
+                {
+                  "who": "Sophia",
+                  "text": "You were right about the knot, by the way. It held."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "I'll put it on my headstone."
+                },
+                "This time Emma smiles. So, very slightly, does Sophia.",
+                {
+                  "who": "",
+                  "text": "Ryan takes the torch and checks the next hinge with it. Concrete, steel, hinges. Things that tell you the truth if you look at them properly.",
+                  "lead": "ryan"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "2.3",
+          "file": "level_2_3.json"
+        }
+      ],
+      "intro_then": [
+        {
+          "title": "The Corridor",
+          "lines": [
+            "Nobody moves for a moment. Then she lowers the gun the rest of the way, but she keeps her hand near it.",
+            {
+              "who": "Emma",
+              "text": "Then come with us. We are going down anyway."
+            },
+            {
+              "who": "Sophia",
+              "text": "You need someone who can keep you alive in the dark, and I need people who can open doors I cannot. That is the whole deal. It is not friendship."
+            },
+            {
+              "who": "Professor (radio)",
+              "text": "A rescue specialist. How fortunate. I am sorry about Captain Hale. Your unit did not deserve what was done to it."
+            },
+            "Somewhere under the static, something ticks twice while he waits for her to answer.",
+            "Sophia says nothing. She switches her flashlight back on and walks ahead.",
+            {
+              "who": "Ryan",
+              "text": "Okay. First job?"
+            },
+            {
+              "who": "Sophia",
+              "text": "Can you tie a knot?"
+            },
+            {
+              "who": "Ryan",
+              "text": "I can tie my shoes. Most days. Both of them, if it is an emergency."
+            },
+            "Emma clips the radio back onto her belt. Whatever she meant to ask at the bottom of the lift, the corridor has knocked it clean out of her head."
+          ],
+          "id": "m2_sophia_return"
+        }
+      ]
+    },
+    {
+      "id": "mission_3",
+      "title": "The Truth Behind Erebos",
+      "summary": "Read the true history of Erebos, open a vault with four locks, and face whoever is waiting on the other side.",
+      "team": [
+        "emma",
+        "ryan",
+        "sophia",
+        "daniel"
+      ],
+      "intro": {
+        "title": "The Fourth Member",
+        "lines": [
+          "Level 7 is a cathedral of paper. Shelves rise into the dark. Somewhere between the stacks, slow footsteps. Then something scraping along the floor.",
+          "Sophia lifts one hand: stop. Emma pulls Ryan behind a shelf. Nobody breathes.",
+          {
+            "who": "Ryan",
+            "text": "Tell me that is a librarian."
+          },
+          "Two aisles over, a man is pressed flat against the shelves with a camera held to his chest. An infected in a torn grey uniform stands an arm's length from him, head tilted, listening to him breathe.",
+          "Sophia does not draw the gun. One shot in here would wake the whole floor. She goes the long way round the shelf and puts it down from behind with a length of pipe. It makes less noise than the man's heartbeat.",
+          "The man's camera goes off by accident. The flash lights up all four faces. Sophia's hand goes to the gun on her hip.",
+          {
+            "who": "Daniel",
+            "text": "Don't shoot. I'm not dead. I'm a journalist."
+          },
+          {
+            "who": "Ryan",
+            "text": "In fairness, from here that is a hard call."
+          },
+          {
+            "who": "Daniel (to Sophia)",
+            "text": "Thank you. That was very quiet. It does not mean I trust you. It means I am alive."
+          },
+          {
+            "who": "",
+            "text": "Emma looks him over the way she would a patient in triage. Thin, dry lips, steady hands. Three days, rationed hard. Before anything else, she asks how much water he has left.",
+            "lead": "emma"
+          },
+          {
+            "who": "Sophia",
+            "text": "Name."
+          },
+          {
+            "who": "Daniel",
+            "text": "Daniel Hayes. I write for a living. Wrote. The paper stopped printing my stories about the same time the threats started."
+          },
+          {
+            "who": "Emma",
+            "text": "How long have you been in here?"
+          },
+          {
+            "who": "Daniel",
+            "text": "Three days. Rations, silence and a very good sense of when to hold my breath. You lot make a lot of noise, by the way."
+          },
+          {
+            "who": "Ryan",
+            "text": "How did you even get in?"
+          },
+          {
+            "who": "Daniel",
+            "text": "Through a vent on the north face. It drops a long way. I was not the first person to use it. There is a man at the bottom who never got out. Years ago, by the look of him. I took his badge for the record. It is face down in my notebook. I have not had the stomach to turn it over."
+          },
+          {
+            "who": "",
+            "text": "Ryan works out the drop from the north-face vent in his head and decides not to say the number out loud.",
+            "lead": "ryan"
+          },
+          {
+            "who": "Sophia",
+            "text": "A press pass won't open a door in here. What are you after?"
+          },
+          {
+            "who": "Daniel",
+            "text": "Answers. And before I tell you anything, I would like to know whose side you are on."
+          },
+          {
+            "who": "Emma",
+            "text": "Ours. We are looking for what the people who worked here left behind."
+          },
+          {
+            "who": "Daniel",
+            "text": "Three strangers with a radio, deep in a building somebody is still paying to keep alive. You could be his people. The Director's. Forgive me if I don't hand you my notebook yet."
+          },
+          {
+            "who": "Ryan",
+            "text": "We were about to say the same about you."
+          },
+          {
+            "who": "Daniel",
+            "text": "Good. I would think less of you if you weren't."
+          },
+          {
+            "who": "Sophia",
+            "text": "I said the same thing to them. Two days ago."
+          },
+          {
+            "who": "Daniel",
+            "text": "And?"
+          },
+          {
+            "who": "Sophia",
+            "text": "They make terrible jokes and they haven't shot me. It is a start."
+          },
+          {
+            "who": "Daniel",
+            "text": "Then here is what I will give you. Not all of it. Enough to start. It begins with a very ordinary invoice."
+          },
+          "He opens the notebook. Tucked inside are photocopies: bank statements, one payment highlighted in yellow, month after month."
+        ],
+        "id": "m3_arrival"
+      },
+      "outro": {
+        "id": "m3_release",
+        "title": "The Release",
+        "lines": [
+          "He slips the container into his coat. From the other pocket he takes a small flat device, the size of a cigarette case.",
+          {
+            "who": "Voss",
+            "text": "The medical file says four stages. Fog, Flat, Drift, Hollowing. There is a fifth. I never published it. When a mind has hollowed all the way, one thing is left inside it: a tone I built, and the voice that comes with it. They do not hear you. They hear me."
+          },
+          {
+            "who": "Ryan",
+            "text": "That is how you walked in here. Past all of them."
+          },
+          {
+            "who": "Voss",
+            "text": "As easily as a man walks through his own garden."
+          },
+          {
+            "who": "Daniel",
+            "text": "Then why send us? If they let you walk anywhere, why not come yourself?"
+          },
+          {
+            "who": "Voss",
+            "text": "Because I did not know where it was. Four locks in four people's memories, and no map. And because, Daniel, when there are people who will carry the lamp into the dark for you, gladly, believing it was their own idea, why would anyone walk in front?"
+          },
+          "He presses a single key. The vents along the ceiling breathe out a thin grey gas, sweet and stinging. Eyes stream. Every breath burns. A long low tone, felt more than heard, passes through the corridor, and every wall panel in the Core Annex slides open at once.",
+          "Behind the walls is Holding Ring B, a service corridor Voss quietly filled over four years: first with the sixteen staff he reassigned there in 2045, then with the last unstable subjects he could gather. The tone calls them, and they pour into the corridor in dozens.",
+          {
+            "who": "Voss",
+            "text": "I have kept them for you. They have been so patient."
+          },
+          "The infected move around him like water around a rock. None of them touches him. He walks to a service door behind the incinerator, the container in his coat, and does not look back.",
+          "Emma is still standing at the east end, where she handed it over. Daniel has caught her by the coat. He hauls her back west toward the vault door, and she fights him for two steps, until she sees what is now between her and the incinerator.",
+          "The incinerator door stays shut. The two panels stay dark. The sample the four of them came to destroy is in Voss's coat, and nobody has burned anything.",
+          "Sophia had dropped back to the west end to cover the lift, so she is the only one still near it. The lift is the only way out, through a narrow doorway at the west end, but the wave is already between her and the others.",
+          {
+            "who": "Daniel",
+            "text": "One of us gets out. One of us tells it. That is all that matters now."
+          },
+          {
+            "who": "Sophia",
+            "text": "Come to me. All of you. I'm holding this door. I'm not leaving anyone behind."
+          },
+          "They cannot reach her."
+        ]
+      },
+      "result": "The vault was opened and the original sample is in Voss's hands. Emma gave it up to save her brother.",
+      "levels": [
+        {
+          "code": "3.1",
+          "file": "level_3_1.json",
+          "outro": {
+            "id": "l31_late_shift",
+            "title": "The Camp",
+            "lines": [
+              "Two ladders high in the stacks, someone made a camp long before Daniel did: a sleeping bag gone stiff with cold, a camping stove, four tins stacked very neatly, and a radio with its battery taken out.",
+              {
+                "who": "Daniel",
+                "text": "I found this the first day. I didn't know whose it was. I didn't touch anything."
+              },
+              "He takes something from his notebook, where he has kept it flat between two pages, and holds it out to Sophia. An identification badge. NORTHERN RESCUE UNIT 9. CAPT. M. HALE. Under the name, in marker, one word: ASH.",
+              "Sophia does not take it at once. Then she does. Ryan, for once, says nothing at all. He sits down on the floor next to her, close enough that their shoulders touch.",
+              {
+                "who": "Sophia",
+                "text": "He always stacked the tins like that. Labels facing out. He said it was so the next person knew what they were eating in the dark."
+              },
+              "Halfway through the last word her voice goes. She looks down at the badge and for a long moment says nothing at all.",
+              "Emma kneels in front of her and puts both hands over Sophia's, around the badge.",
+              {
+                "who": "Emma",
+                "text": "You don't have to tell us."
+              },
+              {
+                "who": "Sophia",
+                "text": "I know. I want to."
+              }
+            ]
+          },
+          "outro_then": [
+            {
+              "kind": "flashback",
+              "title": "Unit 9",
+              "subtitle": "Sophia Reed - January 2048",
+              "trigger": "the-badge",
+              "transition_in": "The badge is cold in her hand. Then the cold is snow, and the archive is a mountain road in January 2048.",
+              "transition_out": "The snow melts into stone. The badge is still in her hand. Ryan's shoulder is still against hers.",
+              "lines": [
+                "Northern Rescue Unit 9, forward base on the Calder Ridge road. Snow instead of rain. Four rescuers, one radio van, and a sealed gate that has not opened in two years.",
+                {
+                  "who": "Hale",
+                  "text": "Listen up. Twenty missing from the Erebos Institute and no word since the lockdown. Last night, after two years of silence, their distress beacon woke up. We go in at first light."
+                },
+                {
+                  "who": "Sophia",
+                  "text": "Captain, I should go in with you."
+                },
+                {
+                  "who": "Hale",
+                  "text": "You've got the best nose for trouble I know, Reed, which is why I need you out here on overwatch. If I go quiet for ten minutes, you call it."
+                },
+                {
+                  "who": "Sophia",
+                  "text": "And then?"
+                },
+                {
+                  "who": "Hale",
+                  "text": "And then you do not come in after me. That is an order."
+                },
+                {
+                  "who": "Sophia",
+                  "text": "I don't take that one."
+                },
+                {
+                  "who": "Hale",
+                  "text": "I know. That's why I'm giving it."
+                },
+                "At the gate he stops, turns round, and walks back to the van. He takes off his scarf and wraps it round her neck, badly, the way he always does.",
+                {
+                  "who": "Hale",
+                  "text": "Sunday. My mother's. She is making that terrible stew again, and she has set a place for you. Don't make me eat it alone."
+                },
+                {
+                  "who": "Sophia",
+                  "text": "Go on. Before I change my mind about the order."
+                },
+                {
+                  "who": "Hale",
+                  "text": "You never change your mind. That's why you are the one who stays."
+                },
+                "He grins, raps the roof of the van once with his knuckles, and walks back to the gate.",
+                "Marcus Hale, whom everyone calls Ash, smiles at everything dangerous. He, Lena Ortiz and Jonah Pike go through the gate. Sophia stays in the van with the radio and a cold cup of coffee.",
+                {
+                  "who": "Hale",
+                  "text": "Reed, the door's open. It shouldn't be. Lights are on down here. Someone's been--"
+                },
+                {
+                  "who": "Sophia",
+                  "text": "Ash? Say again, Ash."
+                },
+                "Static. Ten minutes by the clock. She counts every second of them.",
+                {
+                  "who": "Sophia",
+                  "text": "Unit 9, all stations. Ash, answer me."
+                },
+                "Nothing answers. She breaks the order and runs for the gate. It is locked from the inside, and the keypad is dead.",
+                "By morning there are men in clean coats and a sealed file. A mine collapse, they say. Unit 9 is stood down. The families are told the same.",
+                {
+                  "who": "Sophia",
+                  "text": "There was no collapse. I heard his voice. Ten minutes before, he was walking."
+                },
+                "She quits the unit within the month. Security work pays the rent. At night she follows the beacon records, door log by door log, until one maintenance entrance turns up on a map nobody was supposed to keep.",
+                {
+                  "who": "Sophia",
+                  "text": "Somebody lied about this. I'm going to find out who, and I'm going to bring them home."
+                },
+                "She tells no one she is going. There is no one left to tell."
+              ],
+              "id": "fb_sophia"
+            },
+            {
+              "id": "l31_after_unit9",
+              "title": "The True Version",
+              "lines": [
+                "The archive comes back. Sophia is crying without a sound, the way people do when they have practised not doing it. Emma does not let go of her hands. Ryan does not make a joke. Daniel looks away, to give her that.",
+                {
+                  "who": "Sophia",
+                  "text": "That's the true version. I never told anyone the true version."
+                },
+                {
+                  "who": "Emma",
+                  "text": "Thank you for telling us."
+                },
+                {
+                  "who": "Sophia",
+                  "text": "Two days ago I thought you were his people. Whoever sealed this place."
+                },
+                {
+                  "who": "Emma",
+                  "text": "And now?"
+                },
+                {
+                  "who": "Sophia",
+                  "text": "Now I think you are idiots. My idiots."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "That is the nicest thing anyone has ever called me."
+                },
+                "Daniel turns his notebook over in his hands. Then he opens it to a page he has kept folded down since the day he arrived.",
+                {
+                  "who": "Daniel",
+                  "text": "You told the true version. I owe you mine."
+                }
+              ]
+            },
+            {
+              "id": "fb_daniel_letters",
+              "kind": "flashback",
+              "title": "The Letters",
+              "subtitle": "Daniel Hayes - three months after the invoice",
+              "trigger": "the-true-version",
+              "transition_in": "The folded page opens. The archive dims into a newsroom at night, and a message that arrives through a cable that should not exist.",
+              "transition_out": "The newsroom fades. The camp lamp hisses. Daniel folds the page back down.",
+              "lines": [
+                "Three months later a message arrives, encrypted, signed with a single letter. It comes through the only cable still running out of that mountain: the ventilation monitor someone is still paying for.",
+                {
+                  "who": "Rourke",
+                  "text": "You asked the wrong office the right question. They will stop you. I can give you what they will not. Every word I send is shifted by three, the way my husband taught me. Not for secrecy. For luck."
+                },
+                {
+                  "who": "Daniel",
+                  "text": "Dr. Nadia Rourke. Biochemist, Erebos. She's on the list of the missing."
+                },
+                "For a few months she writes to him, never more than a paragraph, never anything he can print without proof. Then: I will give you the full story. Then silence.",
+                "Her last message is a bundle of encrypted files and one sentence.",
+                {
+                  "who": "Rourke",
+                  "text": "If I go quiet, look for the archive."
+                },
+                "Daniel meant to go. He had the coordinates and a car. He also had rent, and an editor who had promised to fire him. He waited a month. Then another.",
+                {
+                  "who": "Daniel",
+                  "text": "I waited. That is the thing I never put in the stories."
+                },
+                "Three years later he drives to Calder Ridge with a camera, a notebook and a ventilation shaft's coordinates hidden in a dead woman's files. He tells no one. He hopes to find her alive. He expects to find her grave. He wants to know who kept paying for the air."
+              ]
+            },
+            {
+              "id": "l31_late_shift_crackers",
+              "title": "Late Shift",
+              "lines": [
+                {
+                  "who": "Daniel",
+                  "text": "She wrote to me for months. She said she had hidden something down here. Something a man would kill to have. She never said what."
+                },
+                {
+                  "who": "Emma",
+                  "text": "We are looking for the same thing."
+                },
+                {
+                  "who": "Daniel",
+                  "text": "I had guessed. That is why I am still talking to you."
+                },
+                "Daniel opens the last tin of crackers and passes it along the row.",
+                {
+                  "who": "Daniel",
+                  "text": "Things I have eaten in Erebos. One: crackers."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "Short list."
+                },
+                {
+                  "who": "Daniel",
+                  "text": "I am building toward something."
+                },
+                {
+                  "who": "Daniel",
+                  "text": "Does it get better?"
+                },
+                {
+                  "who": "Sophia",
+                  "text": "No. You get better at carrying it up stairs."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "That should be on a mug."
+                },
+                {
+                  "who": "Sophia",
+                  "text": "Don't put it in your notebook."
+                },
+                {
+                  "who": "Daniel",
+                  "text": "I'm not."
+                },
+                "He is. She lets him. She passes him the last cracker, clips the badge to her jacket where she can feel it, and turns the lamp down."
+              ]
+            }
+          ]
+        },
+        {
+          "code": "3.2",
+          "file": "level_3_2.json",
+          "outro": {
+            "title": "LOG 311 - Dr. Rourke's Testimony",
+            "lines": [
+              "RECORD 311 DECRYPTED. The last entry of Dr. Nadia Rourke types itself onto the screen, line by line. The group stands in a half-circle. Sophia stands at the door, watching the stairs.",
+              {
+                "who": "Dr. Rourke",
+                "text": "This is Log 311. Dr. Nadia Rourke, biochemist, Erebos Institute. If you are reading this, I am dead, and someone found the one terminal he did not purge. I will try to say everything in order. I have had a long time to practise."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "The man who did this is Dr. Alexander Voss. Say his name out loud when you have finished reading. I want it said by someone who is not afraid of him."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "I should tell you who he was, because you will want to believe he was always a monster. It is a comfort, and it is not true. When I met Alexander in 2027 he was the kindest man in any room. He remembered birthdays. He remembered the name of your mother's hospital. In eighteen years I never once heard him raise his voice."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "When he listened to you he tapped two fingers on whatever was nearest, like a man playing a very quiet piano. He was tall. Silver already at the temples. His mother had died of dementia. She stopped knowing him two years before the end."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "That is why the serum exists. Please understand that. We built Formula X-17 to give people their memories back. Seventeen versions, nine years. The day a monkey recognised its cage mate after six months of nothing, Alexander cried in the corridor. I watched him do it. So did Samuel. We thought we were curing the worst thing there is."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "It worked. It rebuilt the pathways dementia burns. We delivered it as an aerosol, no surgery, so a frightened old person could simply breathe in. And then we discovered what a rebuilt brain can do. It can be written to."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "A memory that was lost could be restored. But a memory could also be placed. A feeling could be turned down like a lamp. And a choice... Thomas Ellery was seventy-one, a retired teacher, our first human success. He woke up, he knew his daughters, he wept. And then he began to agree with everyone. Whatever you said, he said yes, and meant it. Not out of weakness. The part of him that argued had simply gone quiet."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "Alexander named him Lazarus. I hated that name. I still think of him standing at the window, waiting for someone to tell him what to do."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "Samuel measured it. In stable subjects, the serum suppresses independent decision-making. They are calm. They are kind. They obey the nearest confident voice. We called them stable because the alternative was worse."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "The alternative is what you have met in the corridors. About one subject in three: the serum overwrites too much and the brain begins to collapse inward. First the speech. Then the memory it just gave back. Then the restraint. We called that stage hollowing, because that is how the scans looked. A hollow where a person had been. They become violent. They are not evil, whatever you have seen down here. They are what is left when a mind is torn out of the room."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "Alexander wanted to understand them. That is what he told us. Then he wanted to understand how to aim the serum."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "I can tell you the day I understood. 2041. Samuel found the suggestion logs. Alexander had been testing audio inductions on stable subjects, without telling us, to change what they wanted. A woman who had lost her son. He told her that grief was a message she could stop receiving. She stopped. She smiled. She thanked him. In his log he wrote: Therapeutic. In the margin he had written something else. Scale?"
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "That was the first time he said when instead of if. When it scales. When one voice can reach everyone. He said it so gently. He believed it was kindness. That is the thing I most need you to understand. He was never cruel to anyone he meant to use. He was tender."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "He stopped telling us things. He said we were sentimental about free will. He said free will was a luxury that had made the world cruel. Samuel said a world without it was not a world. Alexander said Samuel was tired."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "March 2044. The carrier escaped. Exhaust Shaft 4. A fault, a drop in pressure, and the aerosol poured out of the mountain and into the valley. The town of Lowfield, nine thousand people. The first. Within a week they had Fog. Within a month, Drift. The world named it Hollow Syndrome. They took the word from our word. I saw it on a news feed and I was sick in a sink."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "We could have warned them on the first day. We told Alexander to call the authorities. He said he would. He did not. He waited eleven days. He sat in his office and watched the numbers. He said the data from an uncontrolled spread was the only chance anyone would ever have to understand what the carrier did in the wild. People were dying, and he was taking notes."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "I want to be fair. I think part of him knew. I think after those eleven days he could not turn back, because if he turned back, then all of it, his mother, the years, the eleven days, all of it would have been for nothing. So he went forward. That is how it happens. Not one terrible decision. A hundred reasonable ones."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "August 2045. The four of us voted. Tomas, Samuel, Priya and I. Shut it down. Destroy X-17. Publish everything. We wrote the letter. We were going to send it that night. Alexander read it, and he said, very calmly, that he would be in his office, and would we please think it over. Then the doors closed. All of them. He had built Erebos to protect its secrets, and he used it on us."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "Julian Mercer was with us that night too. Our clinical consultant. He had left in 2043, when the first cases broke, and Samuel begged him to come back and help us shut it down. When the doors closed, Samuel got Julian out, somehow, and told him to run. I never learned whether he made it. I hope he is somewhere far away, hating all of us."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "That night I took the original sample. Only the original. Every batch after the first carries the strain that makes them hollow. The original is the pure one. With it, Alexander could make subjects who obey and never break. Without it he can only make what you have seen."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "We could not destroy it. The incinerator on Level 9 needs two of us, one at each authorization panel, to authorize it. The lockdown had cut its power. So we hid it. We built a vault, Vault Zero, behind the Core Annex, on no map. It has four locks. Tomas built the power. Samuel built the memory. Priya built the password. I built the chemistry. Each of us knows only our own lock. No one knows all four."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "I made sure of that on purpose, so that no one could be made to open it. Not even me. Especially not me. If it is forced, it burns what is inside. That was the point."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "Then he began to ask. He took us to the Cells, one at a time. He sat with each of us. He never touched us. People will not believe that. He sat across a table and spoke so softly and asked where it was. He had a little phrase he said every time, to every one of us, a kindness like a key in a lock. I cannot say it anymore. I cannot."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "Tomas refused. Samuel refused, for four days. Priya refused. Alexander killed them, one by one. I will not describe how. I heard enough through the walls. When he had finished, he thanked each of them. I heard that, too."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "He never found me. I have counted three hundred and eleven days since the doors closed. For most of them I lived in the old ventilation control room, where one cable still ran out of the mountain. That is how I wrote to a reporter."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "Eleven days ago, when the footsteps began, I moved to this block, because it is lined with lead and nothing travels out of it, no signal, no sound. He does not know where I am."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "He does not know where the vault is. He knows only that it is somewhere inside Erebos, because the sample never left, and because Priya told him so at the end. I think she meant it as defiance. I think she meant it as a joke. That is all he has."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "He cannot force the vault. He cannot guess it. So he will wait. He is patient. You have no idea how patient. And when he understands that no one here will open it for him, he will find people who can. People with a reason to come."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "So if you are reading this, you came a long way for it. Whoever brought you, and whatever they promised: trust what is in this record, not the promise. Do not hand it to anyone."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "I should have destroyed it. That is the part I cannot forgive. I came down here to reach the incinerator and I could not reach it alone, and I could not open the vault alone, and I could not keep running. Tonight I heard footsteps on the stair. Patient ones. The kind that are not in a hurry. If he finds me he will sit with me. He will ask me gently. And I do not know that I am stronger than Samuel. I do not want to find out."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "So I am going to make sure he never gets the chance."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "I have left a trail. It is not a map. Alexander would have found a map. It is four people's memories, and he does not have those. Go down. Past the sixth cell there is a lift that goes lower than the plans admit. At the bottom, four doors. Mine is the chemistry: do not use the card upstairs, use the final formula in the true bay. Tomas's is the wiring, sorted like the colours in his daughter's drawing."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "Samuel's is the Memory Room: put the three photographs in the order we lost them. Priya's is a password: three words we swore to one another. The thing he made. The first one he woke. And what we must do. You have heard all three before. You walked through them to get here."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "Understand what it is. It is not a medicine. It is the carrier. Every case of Hollow Syndrome on this earth began as a breath of what is in that box. If anyone has told you it is a cure, they told you what you wanted to hear. There is no cure yet. Someone will have to find one from these records, slowly, the honest way. It will not come out of that vault."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "Take the sample to the incinerator. Both panels. Burn it. Please do not keep it for a cure. There is none in it."
+              },
+              {
+                "who": "Dr. Rourke",
+                "text": "That is all. I am tired. The lamp is going. Daniel, if you are reading this, I should have sent it sooner. I am sorry."
+              },
+              "The entry ends. The terminal logs one last event, time-stamped the same night: movement on the stair, slow and unhurried."
+            ],
+            "kind": "document",
+            "id": "rec_log_311"
+          },
+          "intro": {
+            "id": "l32_team_talk",
+            "title": "Team Talk",
+            "lines": [
+              "Morning, or what passes for it on Level 7. Sophia is already on her feet, the badge clipped to her jacket. Her eyes are still red. Nobody mentions it.",
+              {
+                "who": "Ryan",
+                "text": "Right. Team talk. I have prepared notes."
+              },
+              {
+                "who": "Sophia",
+                "text": "You have not."
+              },
+              {
+                "who": "Ryan",
+                "text": "I have one note. Here it is. Captain Hale is not going to get justice by himself. He is busy. He is a badge. Somebody has to do it for him, and frankly you are the only one of us who can shoot."
+              },
+              {
+                "who": "Sophia",
+                "text": "That's your note?"
+              },
+              {
+                "who": "Ryan",
+                "text": "Also, crying is excellent for the skin and terrible for stairs, and we have a lot of stairs. So we cry later. I will hold the tissues. Very professionally."
+              },
+              "Sophia looks at him for a long moment.",
+              {
+                "who": "Sophia",
+                "text": "Move, Mitchell."
+              },
+              {
+                "who": "Ryan",
+                "text": "Moving."
+              },
+              "She is almost smiling when she walks past him. Almost."
+            ]
+          }
+        },
+        {
+          "code": "3.3",
+          "file": "level_3_3.json",
+          "intro": {
+            "id": "l33_after_testimony",
+            "title": "After the Testimony",
+            "lines": [
+              "Nobody speaks for a long time. Daniel has sat down on the floor with his back to the wall. Emma's hand is over her mouth.",
+              "Ryan sits down next to Daniel and takes something wrapped in foil out of his jacket: the last square of a chocolate bar that has survived three floors, a stairwell, and a man who swore he had lost all his food.",
+              {
+                "who": "Ryan",
+                "text": "I was saving it for a worse day. I think this qualifies."
+              },
+              {
+                "who": "Daniel",
+                "text": "I don't need"
+              },
+              {
+                "who": "Ryan",
+                "text": "Half. It has gone a bit soft."
+              },
+              {
+                "who": "Daniel",
+                "text": "So has everything."
+              },
+              {
+                "who": "Daniel",
+                "text": "She wrote to me for months. I thought she was waiting for me to be brave."
+              },
+              {
+                "who": "Sophia",
+                "text": "She was waiting for someone to come. You came."
+              },
+              {
+                "who": "Sophia",
+                "text": "She asked for his name said out loud."
+              },
+              {
+                "who": "Daniel",
+                "text": "Alexander Voss."
+              },
+              "Nobody answers. The name sits in the room.",
+              {
+                "who": "Ryan",
+                "text": "Voss is the Director. The man the Professor warned us about."
+              },
+              {
+                "who": "Emma",
+                "text": "And the consultant. Julian Mercer. Left in 2043, called back by Samuel, got out the night the doors closed. That is the Professor. That is exactly the story he told us."
+              },
+              {
+                "who": "Ryan",
+                "text": "So he was telling the truth."
+              },
+              {
+                "who": "Emma",
+                "text": "About that."
+              },
+              {
+                "who": "Emma",
+                "text": "Not about the rest. He told me the sample was the beginning of a cure. She says it is the carrier. She says it is the thing that did all of this."
+              },
+              {
+                "who": "Sophia",
+                "text": "Then he lied to you."
+              },
+              {
+                "who": "Emma",
+                "text": "Or he hoped. He watched it being made. Maybe he believes there is a road back in it. Maybe there is."
+              },
+              {
+                "who": "Daniel",
+                "text": "She spent years with it. She says there isn't."
+              },
+              {
+                "who": "Emma",
+                "text": "Lowfield. March 2044."
+              },
+              {
+                "who": "Ryan",
+                "text": "Em?"
+              },
+              {
+                "who": "Emma",
+                "text": "It is on Noah's admission sheet. Transferred from Lowfield. It doesn't say why. It doesn't say when it started. Nobody wrote that down."
+              },
+              {
+                "who": "Ryan",
+                "text": "That doesn't have to mean anything."
+              },
+              {
+                "who": "Emma",
+                "text": "No. It doesn't have to."
+              },
+              {
+                "who": "Sophia",
+                "text": "Then that thing may have made him what he is. And you want to keep it."
+              },
+              {
+                "who": "Emma",
+                "text": "I want to keep him."
+              },
+              "Silence. Somewhere far above them, water drips onto paper.",
+              {
+                "who": "Daniel",
+                "text": "We burn it. I am sorry, Emma. I came here for her, and that is what she asked."
+              },
+              {
+                "who": "Sophia",
+                "text": "We burn it. Hale went in for twenty missing people. This is what took them."
+              },
+              "Ryan looks at Emma and waits. He is the only one who does not say a word.",
+              {
+                "who": "Emma",
+                "text": "We burn it. And then we find the real one. The slow way. Her way."
+              },
+              {
+                "who": "Ryan",
+                "text": "Her way. I will carry the snacks."
+              },
+              "As the lift drops below the lead lining, the receiver crackles. The Professor's voice returns, gentle, a half-second late.",
+              {
+                "who": "Professor (radio)",
+                "text": "Emma. Ryan. You have been silent for a long time. Are you all right?"
+              },
+              {
+                "who": "Emma",
+                "text": "We found Dr. Rourke. She left a testimony. She names him: Alexander Voss."
+              },
+              {
+                "who": "Professor (radio)",
+                "text": "Alexander. I have not heard anyone say it aloud in six years. Thank you for saying it."
+              },
+              {
+                "who": "Emma",
+                "text": "She says the sample is not a cure. She says it should be burned."
+              },
+              {
+                "who": "Professor (radio)",
+                "text": "Then she was braver than I was. If she says burn it, burn it. I would rather lose the hope than let him have it. Is there a way down?"
+              },
+              {
+                "who": "Emma",
+                "text": "A lift past the cells."
+              },
+              {
+                "who": "Professor (radio)",
+                "text": "Then take it. Carefully. The deeper levels hold the worst of him."
+              }
+            ]
+          },
+          "outro": {
+            "id": "l33_final_vault",
+            "title": "The Professor Arrives",
+            "lines": [
+              "The corridor of the Core Annex runs west to east. At its west end is the lift, behind a narrow doorway. Halfway along it is the round vault door. At its east end is the incinerator door. The four are walking east with the sample, toward the incinerator, when a hidden door beside it opens.",
+              "A man steps into the light and stands between them and the incinerator door. He is tall, thin, in a plain dark coat, his hair gone almost white. He stops six meters away and says nothing. He is listening. His hand rests on the steel rail beside him, and two fingers tap it: two soft taps, very quiet.",
+              "Emma knows the sound before she knows the man. The gate relay on the first night: something ticking under the static. The corridor where Sophia stayed silent. The storeroom, the radio on low, a drawing of a dog held up to the speaker. Every time he waited for an answer.",
+              {
+                "who": "Emma",
+                "text": "It was you. Every time you listened."
+              },
+              "She takes the photograph from the Memory Room out of her coat: the team on the mountain path, uncut. The tall man beside Rourke, one hand on her shoulder. Thirty years younger. The same face.",
+              {
+                "who": "Voss",
+                "text": "Hello, Emma."
+              },
+              "His voice is the one from the radio, but without the static. Deeper, softer, and far more familiar.",
+              {
+                "who": "Sophia",
+                "text": "Captain Hale. You said his name on the first night. I never told you his name."
+              },
+              {
+                "who": "Ryan",
+                "text": "Professor?"
+              },
+              {
+                "who": "Voss",
+                "text": "I answer to that. I have answered to worse. My name is Alexander Voss."
+              },
+              {
+                "who": "Voss",
+                "text": "Please. Take your time."
+              },
+              {
+                "who": "Daniel",
+                "text": "That's it. That's the phrase. The one she couldn't say."
+              },
+              {
+                "who": "Emma",
+                "text": "No. You are Mercer. The consultant. Samuel pushed you into the old service shaft and told you to run."
+              },
+              {
+                "who": "Daniel",
+                "text": "The old service shaft?"
+              },
+              "Daniel takes the badge out of his notebook, the one he has kept face down for four days, and turns it over for the first time. CLINICAL CONSULTANT. DR. J. MERCER.",
+              {
+                "who": "Daniel",
+                "text": "The vent on the north face drops straight into the old service shaft. This man is at the bottom of it. He has been there since the doors closed. He never ran anywhere."
+              },
+              {
+                "who": "Voss",
+                "text": "Julian. A good man. Samuel did push him into that shaft, and did tell him to run, and somebody had already cut the ladder. Julian told me his whole story once, over coffee, years before. It was a very good story. When I needed one, I wore it."
+              },
+              {
+                "who": "Ryan",
+                "text": "You are wearing a dead man."
+              },
+              {
+                "who": "Voss",
+                "text": "I find the most believable lies are made of true bricks."
+              },
+              {
+                "who": "Ryan",
+                "text": "I trusted you. I never told you about Leah. I never told anyone. And you told them for me."
+              },
+              {
+                "who": "Voss",
+                "text": "I read the names painted on your wall in Sector 6. It was very moving."
+              },
+              {
+                "who": "Emma",
+                "text": "You told us the Director was hunting you."
+              },
+              {
+                "who": "Voss",
+                "text": "And you believed me. I confess I was rather proud of that."
+              },
+              {
+                "who": "Emma",
+                "text": "Whitlock. Samuel told me to run. You used his last message."
+              },
+              {
+                "who": "Voss",
+                "text": "I read it on his terminal, the night he died. He never sent it to anyone. He never gave me anything."
+              },
+              {
+                "who": "Voss",
+                "text": "I knew the sample was somewhere in Erebos. I did not know where. Four locks, built from four people's private lives, and I had been so careful to remove the four people who could open them. I tried once with a rescue team. They were brave and in a hurry. They opened the wrong door."
+              },
+              {
+                "who": "Sophia",
+                "text": "Marcus."
+              },
+              {
+                "who": "Voss",
+                "text": "Captain Hale was very persistent. I am sorry, Sophia. I truly am."
+              },
+              {
+                "who": "Voss",
+                "text": "And you, Daniel. Nadia was careful about everything except one thing. She answered your letters."
+              },
+              {
+                "who": "Emma",
+                "text": "Her testimony is true, every word. And you told us a sad story and let us walk through the dark for you."
+              },
+              {
+                "who": "Voss",
+                "text": "I did not make the dark. I only walked behind you with a light."
+              },
+              {
+                "who": "Voss",
+                "text": "So I changed my method. I stopped sending bait and began sending kindness. I read everything you ever wrote. Emma, your paper, your letter, the footnote on page eleven. Ryan, your eleven pages, and the names on the wall. Sophia, every beacon request you filed, every one refused. Daniel, your stories, and the month you waited."
+              },
+              {
+                "who": "Voss",
+                "text": "I did not choose you for your skills. Skills can be hired. I chose you for what you loved, and for what you could not forgive yourselves. That is the handle on every human being. Find it, hold it gently, and you can carry a person anywhere."
+              },
+              {
+                "who": "Voss",
+                "text": "That is not cruelty. It is the oldest truth in medicine. We break where we feel. My mother stopped knowing me two years before the end. Every morning she was afraid of the stranger by her bed, and every morning I told her who I was and watched it frighten her again. People call forgetting the tragedy. It was the fear."
+              },
+              {
+                "who": "Voss",
+                "text": "Every war you have ever read about began with someone who felt too much. Grief. Pride. Fear. Love. X-17 does not take them away. It turns them down, like a lamp. With the original strain, every subject is stable. Every one. A world that is gentle and quiet and kind. Nobody afraid. Nobody alone."
+              },
+              "It is the gentlest voice they have heard in the whole mountain. For one moment, standing in the dark, it is almost possible to agree with him. That is the most frightening thing about it.",
+              {
+                "who": "Emma",
+                "text": "Drift. The Quiet Lines. Forty-one million people behind fences."
+              },
+              {
+                "who": "Voss",
+                "text": "Waiting. You said it yourself in the chamber, Emma: an instruction set. You stopped one sentence short. An instruction set needs something to run it. The fences were built by people who believed they were holding a plague. For five years they have kept my work fed and warm and safe, and I did not have to ask once."
+              },
+              {
+                "who": "Ryan",
+                "text": "The wall in Sector 6."
+              },
+              {
+                "who": "Voss",
+                "text": "The same consortium paid for it, and cut the concrete by a third. Your calculations were sound, Ryan. I read the invoices. I thought you would want to know. Their economy, not my cruelty. And the paint was mine. I never missed a name."
+              },
+              {
+                "who": "Ryan",
+                "text": "You paid for the paint."
+              },
+              "It should feel like a gift. It lands like a blow: the one thing Ryan wanted most was handed to him by the man who made it necessary."
+            ]
+          },
+          "intro_then": [
+            {
+              "id": "l33_way_down",
+              "title": "The Way Down",
+              "lines": [
+                "The lift past the sixth cell is old and slow, and nobody tries to talk over it. The four of them sit on the floor of the cage with their backs to the bars.",
+                "Daniel writes. He has written everything since the archive: the log, the names, the vote. Ryan watches him fill a page.",
+                {
+                  "who": "Ryan",
+                  "text": "You are going to run out of notebook."
+                },
+                {
+                  "who": "Daniel",
+                  "text": "Then I will write on you."
+                },
+                "Emma holds the photograph of Noah and does not look at it. Sophia keeps one hand on the badge.",
+                {
+                  "who": "",
+                  "text": "If Noah were in this lift he would ask whether it was raining. She has no idea what she would tell him.",
+                  "lead": "emma"
+                },
+                {
+                  "who": "",
+                  "text": "Ryan thinks about a bookshelf, for no reason at all, and laughs once, quietly. Nobody asks.",
+                  "lead": "ryan"
+                },
+                "The lift settles. Sophia hauls the gate open. \"Hands,\" she says, and for once nobody makes a joke."
+              ]
+            }
+          ],
+          "outro_then": [
+            {
+              "id": "l33_the_tablet",
+              "title": "The Tablet",
+              "lines": [
+                {
+                  "who": "Voss",
+                  "text": "They call it Hollow Syndrome. They named it after the one in three I failed. The other two have no name, because they trouble nobody. They sit at their windows and wait to be told what they need."
+                },
+                {
+                  "who": "Emma",
+                  "text": "Noah doesn't ask for anything anymore."
+                },
+                {
+                  "who": "Voss",
+                  "text": "No. That is the kindest thing about it."
+                },
+                {
+                  "who": "Emma",
+                  "text": "A world that obeys you."
+                },
+                {
+                  "who": "Voss",
+                  "text": "A world that is spared. Think of Noah. I could make him calm. Painless. Content for the rest of his life. He would call you by name every morning, and mean it."
+                },
+                {
+                  "who": "Emma",
+                  "text": "He would be a puppet."
+                },
+                {
+                  "who": "Voss",
+                  "text": "He would be happy. I have never understood why people prefer a suffering they choose to a peace they are given."
+                },
+                {
+                  "who": "Emma",
+                  "text": "My scans. They were too tidy. I put it in a footnote."
+                },
+                {
+                  "who": "Voss",
+                  "text": "Written, not burned. You were the only person alive who read them correctly. I admired that. It is part of why I wanted you here."
+                },
+                {
+                  "who": "Emma",
+                  "text": "Did you do this to him? To Noah?"
+                },
+                {
+                  "who": "Voss",
+                  "text": "I never met your brother, Emma. Lowfield was nine thousand people, and then a world. Whether he reached that window by my hand or by the wind, I cannot tell you. I find I am sorry that I cannot."
+                },
+                {
+                  "who": "Daniel",
+                  "text": "Everything you have said is in this notebook. Every word."
+                },
+                {
+                  "who": "Voss",
+                  "text": "Paper is a fragile thing, Daniel. The vault's purge is disarmed. You disarmed it, with your own hands, all four of you, beautifully. I will not take the sample from you. I would like you to give it to me."
+                },
+                {
+                  "who": "Emma",
+                  "text": "No. We burn it."
+                },
+                {
+                  "who": "Voss",
+                  "text": "Then let me show you something first."
+                },
+                "He turns a small tablet toward her. On the screen, live, a room she knows: the care home, the rain on the window. Noah sits in his chair. A man in a clean coat stands behind it, very still, one hand in his pocket.",
+                {
+                  "who": "Voss",
+                  "text": "The Halden-Marsh Foundation pays for that room. It pays for his nurses. It pays for the man behind his chair, who is waiting for a message from me. Your brother has been in my care, Emma, since the day you said yes."
+                },
+                {
+                  "who": "Emma",
+                  "text": "You said you would never use him to persuade me."
+                },
+                {
+                  "who": "Voss",
+                  "text": "And I did not, until now. I keep my promises for exactly as long as they are useful."
+                },
+                {
+                  "who": "Voss",
+                  "text": "Give me the sample, and he sleeps tonight, and wakes tomorrow, and asks whether it is raining. Keep it, and he does not wake."
+                },
+                {
+                  "who": "Sophia",
+                  "text": "Emma. Don't."
+                },
+                {
+                  "who": "Ryan",
+                  "text": "Em..."
+                },
+                "On the screen, Noah lifts one finger to the fogged glass and writes his name. Then, pressed harder, his name again.",
+                "Emma walks forward and puts the container in Voss's hand.",
+                {
+                  "who": "Voss",
+                  "text": "Thank you."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "intro_then": [
+        {
+          "kind": "flashback",
+          "title": "The Invoice",
+          "subtitle": "Daniel Hayes - four years earlier",
+          "trigger": "meeting-daniel",
+          "transition_in": "Daniel's notebook falls open. The page is in a younger, hungrier hand: a newsroom at night, four years ago.",
+          "transition_out": "The page turns. The dust and glue of the archive return, and Daniel closes the photocopies back into the notebook.",
+          "lines": [
+            "A newsroom after midnight, four years earlier. Half the lights are off. Daniel Hayes has been given a dull story about a charity audit, and cannot stop reading the wrong page.",
+            {
+              "who": "Daniel",
+              "text": "Halden-Marsh Foundation. A monthly payment to something called Calder Services. Ventilation maintenance, Calder Ridge."
+            },
+            {
+              "who": "Daniel",
+              "text": "Erebos closed in 2045. A collapsed mine. So who maintains the ventilation in a collapsed mine?"
+            },
+            "He finds the same payment, the same amount, month after month. Someone is still paying for air.",
+            {
+              "who": "Ines",
+              "text": "Drop it, Dan. It's a charity audit."
+            },
+            {
+              "who": "Daniel",
+              "text": "It's a mountain that is being kept breathing."
+            },
+            {
+              "who": "Ines",
+              "text": "Drop it. Please. I mean that kindly."
+            },
+            "He does not drop it. Within a week his tires are slashed, and an anonymous email says one word: STOP. His editor kills the story. He keeps digging at night.",
+            "He prints every statement and keeps them in a notebook he never leaves on his desk. Someone is still paying to keep a dead mountain breathing. He wants to know who."
+          ],
+          "id": "fb_daniel"
+        },
+        {
+          "title": "Rations",
+          "lines": [
+            "The notebook closes. The smell of dust and old glue returns.",
+            {
+              "who": "Daniel",
+              "text": "That is the part I can prove. Someone pays for the air down here. Every single month."
+            },
+            {
+              "who": "Emma",
+              "text": "And the rest?"
+            },
+            {
+              "who": "Daniel",
+              "text": "There was a source. Somebody inside wrote to me, every letter shifted by three, like a schoolchild's code. That is all you get. The rest is mine until I know what you are worth. No offence."
+            },
+            {
+              "who": "Ryan",
+              "text": "Some offence. Mild. Recoverable."
+            },
+            "Ryan sits down heavily on a box of files and puts a hand to his forehead.",
+            {
+              "who": "Ryan",
+              "text": "Speaking of what we are worth. We lost all our food in a stairwell. I am fading. I can see a light. There is a sandwich in it."
+            },
+            {
+              "who": "Sophia",
+              "text": "It has been six hours."
+            },
+            {
+              "who": "Ryan",
+              "text": "Six hours is a long time for a growing engineer. Tell my mother I was brave. Tell her I was very handsome."
+            },
+            "Daniel looks at him for a long moment. Then he unzips his pack: tins, crackers, a bag of dried apricots, a sealed packet of batteries.",
+            {
+              "who": "Daniel",
+              "text": "Three days of food. I rationed for one. Take some before you faint on my evidence."
+            },
+            {
+              "who": "Ryan",
+              "text": "Oh. Oh, thank you. You beautiful, suspicious man. I take back everything I nearly said."
+            },
+            {
+              "who": "Daniel",
+              "text": "You didn't say anything."
+            },
+            {
+              "who": "Ryan",
+              "text": "I thought it very loudly."
+            },
+            {
+              "who": "Ryan",
+              "text": "Ryan Mitchell, by the way. Engineer. Yours forever, or until the apricots run out."
+            },
+            "Daniel tosses the batteries to Sophia without being asked. Her torch has been fading since the stairwell. She catches them, looks at him, and nods once.",
+            {
+              "who": "Sophia",
+              "text": "Thanks."
+            },
+            {
+              "who": "Daniel",
+              "text": "Your light has been dying for an hour. I noticed. Noticing is the job."
+            },
+            {
+              "who": "Daniel",
+              "text": "So here is what I noticed. Mitchell. Engineer. Sector 6."
+            },
+            {
+              "who": "Ryan",
+              "text": "Here we go."
+            },
+            {
+              "who": "Daniel",
+              "text": "I wasn't on that story. But I remember the front page. SECTOR 6 WALL FAILS AFTER SIX DAYS. ENGINEER NAMED. Just the engineer. Nobody else."
+            },
+            {
+              "who": "Daniel",
+              "text": "So which is it? Did you get it wrong?"
+            },
+            {
+              "who": "Ryan",
+              "text": "No. They poured less concrete than I drew. I wrote eleven pages before the first load was poured, saying what would happen if they did, and where. I marked the seam on page four."
+            },
+            {
+              "who": "Daniel",
+              "text": "And?"
+            },
+            {
+              "who": "Ryan",
+              "text": "It went where I marked it."
+            },
+            {
+              "who": "Daniel",
+              "text": "Then why was it only your name on the front page?"
+            },
+            {
+              "who": "Ryan",
+              "text": "Because mine was on the drawing. Theirs was on the cheque."
+            },
+            "Daniel writes it down. He does not apologise. He does not ask again.",
+            "The Professor welcomes him over the radio. Daniel declines an earpiece and keeps his radio on receive only.",
+            {
+              "who": "Daniel",
+              "text": "I don't wear other people's leash."
+            },
+            {
+              "who": "Professor (radio)",
+              "text": "Mr. Hayes. I read your series on the shell companies. It was the first honest reporting I had seen on this place. I am glad you are alive."
+            },
+            {
+              "who": "Daniel",
+              "text": "Funny. Nobody who read it ever said so."
+            }
+          ],
+          "id": "m3_daniel_return"
+        }
+      ],
+      "outro_then": [
+        {
+          "kind": "flashback",
+          "title": "Ten Minutes",
+          "subtitle": "Sophia Reed - the radio van, January 2048",
+          "trigger": "final-moment-sophia",
+          "transition_in": "She braces the pipe against the door frame. Behind her the knocking, ahead of her the dark. Somewhere in her head, a clock starts to run.",
+          "transition_out": "The clock stops. The door shudders under her shoulder. She is not in the van. She is in the doorway, and this time she is not on the wrong side of it.",
+          "lines": [
+            "The radio van. Cold coffee. The clock on the dashboard.",
+            {
+              "who": "Hale",
+              "text": "If I go quiet for ten minutes, you call it."
+            },
+            {
+              "who": "Sophia",
+              "text": "And then?"
+            },
+            {
+              "who": "Hale",
+              "text": "And then you do not come in after me. That is an order."
+            },
+            "She counted every second of those ten minutes. She has been counting ever since. Hale. Ortiz. Pike. Four names, if she counts the one who stayed outside.",
+            "The beacon had been silent for two years. Someone woke it. Someone knew exactly who would come.",
+            {
+              "who": "Sophia",
+              "text": "I still don't take that one, Ash."
+            }
+          ],
+          "id": "cb_sophia_hale"
+        },
+        {
+          "title": "Holding the Door",
+          "lines": [
+            "She plants herself in the doorway with a flare and a length of pipe, so that the others always have somewhere to run to. She unclips the badge and presses it to the door frame, where she can see it. She holds the lift doorway while the corridor between her and the others fills. The gas thickens.",
+            "The vault has a manual pressure door, halfway along the corridor between Sophia and Voss. Ryan, Daniel and Emma reach it. Ryan shoves Daniel and Emma through. The wheel that seals the door is on the corridor side. If he seals it, the two inside get a few more minutes, and a few more minutes is a chance. He turns it."
+          ],
+          "id": "m3_holding_the_door"
+        },
+        {
+          "kind": "flashback",
+          "title": "The Drawing",
+          "subtitle": "Ryan Mitchell - Sector 6, after midnight",
+          "trigger": "final-moment-ryan",
+          "transition_in": "His hands find the iron wheel. For a moment they are somewhere else: a tablet screen, a drawing laid over an old survey, a perfect fit.",
+          "transition_out": "The tablet goes dark. The wheel is cold and heavy in his hands. For the first time in this whole mountain, he is the one choosing what they are for.",
+          "lines": [
+            "The old survey, the new drawing on top of it. The bolt pattern matches to the millimeter.",
+            {
+              "who": "Ryan",
+              "text": "That's not possible. That's... in a footnote."
+            },
+            {
+              "who": "Professor",
+              "text": "I need someone who can open what is mechanical and restore what is electrical."
+            },
+            "He had taken it for a compliment. He had been so grateful to be asked.",
+            "It matched because it was made to match. He was never an engineer to that voice. He was a pair of hands."
+          ],
+          "id": "cb_ryan_leah"
+        },
+        {
+          "title": "The Wheel",
+          "lines": [
+            {
+              "who": "Ryan",
+              "text": "Great. Another door that wants to kill me."
+            },
+            "The door closes. He takes the strap from his pack and ties the wheel to the frame with the knot Sophia taught him in the dark: out of the hole, round the tree, back down. It is the only knot he has ever got right the first time. Through the glass he turns to face the corridor, quiet and steady. He does not make a joke. He thinks of a wall in Sector 6, and of standing in front of it, just once, saying nothing.",
+            "Inside the vault, Daniel shoves Emma into the narrow alcove behind the pedestal, the only place in the room with stone on three sides, and takes the doorway himself. Above the pedestal is the only thing that might be a way out: an air duct, too narrow for him, just wide enough for Emma. He takes out his notebook and writes faster than he has ever written."
+          ],
+          "id": "m3_the_wheel"
+        },
+        {
+          "kind": "flashback",
+          "title": "The Month I Waited",
+          "subtitle": "Daniel Hayes - the newsroom, four years earlier",
+          "trigger": "final-moment-daniel",
+          "transition_in": "The notebook is warm in his hand. It has fallen open to a page from four years ago.",
+          "transition_out": "The keys on the desk fade. The vault door is bending, and he is, for once, on time. It is the only thing he has left to give.",
+          "lines": [
+            "The newsroom. A message on the screen, every letter shifted by three.",
+            {
+              "who": "Rourke",
+              "text": "If I go quiet, look for the archive."
+            },
+            "The car keys are on the desk. He looks at them. He looks at the clock. He decides it can wait until Monday.",
+            {
+              "who": "Ines",
+              "text": "Drop it. Please. I mean that kindly."
+            },
+            {
+              "who": "Daniel",
+              "text": "I waited."
+            },
+            {
+              "who": "Rourke",
+              "text": "I should have sent it sooner. I am sorry."
+            },
+            "She apologized to him. He was the one who had the keys."
+          ],
+          "id": "cb_daniel_rourke"
+        },
+        {
+          "title": "The Notebook",
+          "lines": [
+            "He writes in the hand that never stops: the names, the dates, the tone, the fifth stage, the care home, Julian Mercer at the bottom of the shaft. Emma wrenches at the duct grille with both hands.",
+            "The last line he writes is in capitals. The man responsible for Hollow Syndrome is Dr. Alexander Voss. He called himself the Professor. Remember his voice. It is gentle.",
+            {
+              "who": "Daniel",
+              "text": "You are the smallest. Up the duct. Take this. Get it to anyone. Anyone at all."
+            },
+            {
+              "who": "Emma",
+              "text": "And you?"
+            },
+            {
+              "who": "Daniel",
+              "text": "Right behind you. I'm a terrible liar, so don't look at me."
+            },
+            "The grille will not move. It was welded shut years ago, and the grey gas is coming down through it. Daniel presses the notebook into Emma's hands anyway.",
+            {
+              "who": "Daniel",
+              "text": "Then you hold it. Somebody always finds the notebook."
+            },
+            "He steps in front of the door as it begins to buckle. She sits on the floor of the alcove with her back against the stone, the notebook in one hand and Noah's photograph in the other. The care home's name is written on the back."
+          ],
+          "id": "m3_the_recorder"
+        },
+        {
+          "kind": "flashback",
+          "title": "The Kindest Voice",
+          "subtitle": "Emma Carter - the corridor by the vending machine",
+          "trigger": "final-moment-emma",
+          "transition_in": "The photograph is soft at the edges from being held so often. She closes her eyes, and the vault is a warm corridor in a care home.",
+          "transition_out": "The corridor fades. The stone is cold under her back. In her hand the photograph is exactly as it was.",
+          "lines": [
+            "The vending machine hums. The voice on the phone is as gentle as she remembers.",
+            {
+              "who": "Professor",
+              "text": "I would not use him to persuade you."
+            },
+            "She hears it now the way a lock hears a key.",
+            {
+              "who": "Professor",
+              "text": "Take your time. I will call once more tomorrow night."
+            },
+            {
+              "who": "Emma",
+              "text": "Tomorrow. Tell me where."
+            },
+            "Through the glass, Noah turns toward the window. Somewhere in the same city, there is a sea she meant to show him.",
+            "She said yes to the kindest voice she had heard in eight months. It had known exactly where to put its hand."
+          ],
+          "id": "cb_emma_noah"
+        },
+        {
+          "title": "The Door Gives Way",
+          "lines": [
+            {
+              "who": "Emma",
+              "text": "Is it raining?"
+            },
+            "The door gives way. Daniel is at the threshold, and he is the first thing it takes. The notebook slips out of Emma's hand and falls open on the stone floor, at a page that says DINNER, with four names under it.",
+            "Fade to black on Emma's face. Noah's voice, from the care home that evening: Em... that's your name, right? Em.",
+            {
+              "who": "",
+              "text": "All four are dead. The infected killed them. Voss never raised a hand.",
+              "lead": "emma"
+            }
+          ],
+          "id": "m3_door_gives_way"
+        },
+        {
+          "id": "fb_if_we_get_out",
+          "kind": "flashback",
+          "title": "If We Get Out",
+          "subtitle": "The four of them - the camp on Level 7, the night before",
+          "trigger": "the-notebook-falls",
+          "transition_in": "The notebook lies open on the stone. DINNER. Four names. The page remembers a night two ladders up in the stacks: a camping stove, four tins, and four people who still believed in tomorrow.",
+          "transition_out": "The stove goes out. The stacks are gone. The page lies open on the floor of the vault, and there is nobody left to turn it.",
+          "lines": [
+            "Two ladders up in the stacks. The camping stove hisses. Nobody can sleep.",
+            {
+              "who": "Daniel",
+              "text": "Can I ask something? For the notebook."
+            },
+            {
+              "who": "Ryan",
+              "text": "You have never needed permission."
+            },
+            {
+              "who": "Daniel",
+              "text": "If we get out of here. What is the first thing you do?"
+            },
+            {
+              "who": "Emma",
+              "text": "I take my brother to the sea. He used to ask about it. He doesn't now. I would like him to see it anyway."
+            },
+            {
+              "who": "Ryan",
+              "text": "What would you tell him?"
+            },
+            {
+              "who": "Emma",
+              "text": "That it is very big, and it is all right to be small next to it."
+            },
+            {
+              "who": "Ryan",
+              "text": "Can I come? I will carry the snacks."
+            },
+            {
+              "who": "Emma",
+              "text": "You would eat them."
+            },
+            {
+              "who": "Ryan",
+              "text": "I would eat them. Then I am going to stand at that wall in Sector 6 and not make a single joke. Just once. Then I am going to make a lot of them."
+            },
+            {
+              "who": "Sophia",
+              "text": "I am taking this badge to his mother. She still sets a place for him on Sundays. Then I am going to sleep for a week."
+            },
+            {
+              "who": "Emma",
+              "text": "Daniel?"
+            },
+            {
+              "who": "Daniel",
+              "text": "I publish every word. All of it, with her name on top. Then I learn to cook. Badly. I have decided you are all coming to dinner."
+            },
+            {
+              "who": "Ryan",
+              "text": "Is that a threat?"
+            },
+            {
+              "who": "Daniel",
+              "text": "It is on the record now."
+            },
+            "He writes DINNER at the top of a clean page, and four names under it. Nobody says anything for a while. It is the closest thing to a promise any of them has made down here."
+          ]
+        },
+        {
+          "id": "m3_ryan_card",
+          "kind": "card",
+          "label": "FLASHBACK",
+          "lead": "ryan",
+          "title": "A LITTLE EARLIER",
+          "lines": [
+            "The corridor side of the pressure door. Ryan Mitchell is still alive. On the other side, so are Emma and Daniel."
+          ]
+        },
+        {
+          "id": "m3_ryan_last",
+          "lead": "ryan",
+          "title": "The Corridor Side",
+          "lines": [
+            "A few minutes before the door gave way. Before the notebook fell.",
+            "The wheel is tied off with Sophia's knot. The strap is tight. Through the small glass panel Ryan can see the pedestal, and Daniel writing, and Emma pulling at the duct grille.",
+            "The grey gas lies low along the floor. At the far end of the corridor the first of them step out of the walls, heads tilted, listening.",
+            "There is nowhere to go that is not through them.",
+            "Out of habit he lays his palm on the door frame. Good steel. Good bolts. Somebody built this one properly.",
+            {
+              "who": "Ryan",
+              "text": "Of course they did."
+            }
+          ]
+        },
+        {
+          "id": "fb_ryan_leah_last",
+          "kind": "flashback",
+          "lead": "ryan",
+          "title": "Load-Bearing",
+          "subtitle": "Ryan Mitchell - Leah's flat, four years earlier",
+          "trigger": "final-moment-ryan-leah",
+          "transition_in": "The steel is cold under his palm. Then it is a bookshelf, still wobbling slightly, in a flat that smells of toast.",
+          "transition_out": "The flat is gone. He is back in the corridor, a few minutes before the end, with his back to the door he tied shut. The footsteps are close now.",
+          "lines": [
+            "Leah's flat. A Sunday. A bookshelf that has taken three hours and most of a box of screws.",
+            {
+              "who": "Leah",
+              "text": "It's leaning."
+            },
+            {
+              "who": "Ryan",
+              "text": "It is not leaning. It is load-bearing with personality."
+            },
+            "She is still in scrubs from a night shift, eating cereal out of the box. There is a stethoscope on the radiator and a pager on the arm of the sofa.",
+            {
+              "who": "Leah",
+              "text": "A man at the clinic asked if I was the doctor or the cleaner today. I said yes. He laughed so hard his stitches complained."
+            },
+            {
+              "who": "Ryan",
+              "text": "Why do you do it? Nights. Rubbish pay. People shouting."
+            },
+            {
+              "who": "Leah",
+              "text": "Because somebody has to be in the room when it goes wrong. And I'm good in the room."
+            },
+            {
+              "who": "Leah",
+              "text": "You're good at everything around the room. Walls. Doors. Lights. Same job, really. You just don't have to smile at anyone."
+            },
+            {
+              "who": "Ryan",
+              "text": "I smile at people."
+            },
+            {
+              "who": "Leah",
+              "text": "You make jokes at people. It's different."
+            },
+            "The pager goes. She is already putting her shoes on. She ruffles his hair on the way past, which he hates, which is why she does it.",
+            {
+              "who": "Leah",
+              "text": "Leave the shelf. It'll stand. You always over-engineer everything."
+            },
+            "She never asked him for anything. Not to visit more. Not to be careful. Not to carry on what she started. She went to work every night and came home tired and pleased.",
+            "After the wall, people told him what he was. One front page was enough. A stranger with a marker pen agreed.",
+            "He worked out what he wanted to be on his own, slowly, standing in front of a painted name: somebody who is in the room when it goes wrong."
+          ]
+        },
+        {
+          "id": "m3_ryan_six_minutes",
+          "lead": "ryan",
+          "title": "Six Minutes",
+          "lines": [
+            "Ryan puts his back to the door, the way you stand in front of something you built.",
+            "He had a joke ready for this. It was a good one. He lets it go.",
+            "Voss had been right about the handle. He had been wrong about what was on the other end of it.",
+            {
+              "who": "Ryan",
+              "text": "Six days would be nice. I'll take six minutes."
+            },
+            "The first of them reaches him. Then the rest. There is nowhere to go, and he does not try to go anywhere.",
+            "Ryan Mitchell dies in the corridor, on the outside of the door, with his back against it and the knot still holding. He is the first of the three to die. Behind the glass, Emma and Daniel are still alive.",
+            "The knot holds a few minutes longer than he did. What happens after that has already been told: it is the same moment the door gives way and the notebook falls.",
+            "All four are dead. The infected killed them. Voss never raised a hand."
+          ]
+        },
+        {
+          "id": "m3_the_sea",
+          "title": "The Sea",
+          "lines": [
+            "A beach in grey morning light. Emma walks Noah down to the water. He stops at the edge, very small next to it, and says her name. He does not ask if it is safe.",
+            "Ryan carries the snacks, and eats them. At a rebuilt wall in Sector 6, he stands in front of a painted name and says nothing at all. Then he says a great many things, and the man selling flowers laughs.",
+            "In a small kitchen an old woman sets a place on a Sunday, and Sophia sits down in it, and puts a badge on the table between them.",
+            "Every front page carries the same story, with Nadia Rourke's name on top. The fences come down, one city at a time. People take off their name tags. Four people sit at a table and eat something terrible that Daniel cooked, and nobody tells him.",
+            "It is a good world. It is the world they were walking toward.",
+            "It never happens."
+          ]
+        },
+        {
+          "title": "The File",
+          "lines": [
+            "Voss's private lift rises toward the surface. In the mirrored wall he straightens his coat. Two fingers tap once against the glass. The doors open on a mountain dawn, cold and clean.",
+            "He opens a file on his tablet. Four rows. No names, only numbers: Subject 41-A. Subject 41-B. Subject 41-C. Subject 41-D.",
+            "He knew their names. He knew a brother's, a sister's, a captain's, a source's. He knew what was painted on a wall, and what was written in a notebook on the floor of a vault that nobody will ever open again.",
+            "He marks each row without hurry. Beside each one, a single word appears. He does not read it aloud."
+          ],
+          "id": "m3_the_file"
+        }
+      ]
+    }
+  ],
+  "opening_then": [
+    {
+      "id": "opening_syndrome_file",
+      "kind": "document",
+      "panel": "syndrome",
+      "title": "Medical Research File: Hollow Syndrome",
+      "lines": [
+        "Public medical summary. Four stages, in the order they appear. Not everyone reaches the last."
+      ]
+    }
+  ]
+}

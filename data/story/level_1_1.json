@@ -1,0 +1,138 @@
+{
+  "id": "level_1_1",
+  "title": "The Entrance",
+  "difficulty": "Easy",
+  "briefing": "The research facility has been sealed for years. The entrance door is dead. Find the missing security card, discover the hidden password and restore the power, then reach the main door.",
+  "team_size": 2,
+  "start": "gate",
+  "goal": "door",
+  "checkpoints": [
+    "guard_post",
+    "records",
+    "generator"
+  ],
+  "checkpoint_order": "any",
+  "required_skills": {
+    "logic": 5,
+    "technology": 6
+  },
+  "locations": [
+    {
+      "id": "gate",
+      "name": "Facility Gate",
+      "description": "A rusted gate half-buried in weeds.",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "guard_post",
+      "name": "Guard Post",
+      "description": "A small booth. A security card may still be here.",
+      "x": 5,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "records",
+      "name": "Records Closet",
+      "description": "Old filing cabinets. A password might be written down.",
+      "x": 10,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "door",
+      "name": "Main Door",
+      "description": "The sealed entrance. A keypad blinks weakly.",
+      "x": 15,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "yard",
+      "name": "Service Yard",
+      "description": "Broken crates and a cracked concrete floor.",
+      "x": 5,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "generator",
+      "name": "Generator Room",
+      "description": "A dead generator. It can be restarted.",
+      "x": 10,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "keypad",
+      "name": "Keypad Hall",
+      "description": "A side hall with the door's keypad panel.",
+      "x": 15,
+      "y": 5,
+      "z": 0
+    }
+  ],
+  "connections": [
+    {
+      "from": "gate",
+      "to": "guard_post",
+      "minutes": 3
+    },
+    {
+      "from": "guard_post",
+      "to": "records",
+      "minutes": 3
+    },
+    {
+      "from": "records",
+      "to": "door",
+      "minutes": 3
+    },
+    {
+      "from": "gate",
+      "to": "yard",
+      "minutes": 3
+    },
+    {
+      "from": "yard",
+      "to": "generator",
+      "minutes": 3
+    },
+    {
+      "from": "guard_post",
+      "to": "yard",
+      "minutes": 3
+    },
+    {
+      "from": "generator",
+      "to": "keypad",
+      "minutes": 3
+    },
+    {
+      "from": "keypad",
+      "to": "door",
+      "minutes": 3
+    }
+  ],
+  "on_arrive": {
+    "guard_post": [
+      "Behind the desk you find a dusty security card.",
+      "Above the desk a child's drawing is taped: a rainbow over a stick-figure man with a lunch box, the words Daddy's mountain, and a wobbly M in the corner. A guard's radio still blinks on its charger. The shift board lists the night shift: 4, 7, 2."
+    ],
+    "yard": [
+      "Three vehicles stand in the yard with their keys in the ignition. A former guard stumbles across the concrete toward the sound of the generator, head tilted as if listening to a voice only it can hear.",
+      "Emma and Ryan hide until it passes. The rule is clear: the infected follow noise."
+    ],
+    "generator": [
+      "Professor (radio): \"Good work. Stay together. Your lives are worth more than anything in this building.\""
+    ],
+    "keypad": [
+      "A decoy keypad is wired to the alarm. Ryan: \"Whoever built this didn't want visitors. They wanted to know who tried.\""
+    ],
+    "door": [
+      "The keypad accepts the code. The heavy door slides open."
+    ]
+  }
+}

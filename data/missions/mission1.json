@@ -1,0 +1,135 @@
+{
+  "id": "mission1",
+  "title": "The Clockwork Archive",
+  "difficulty": "Easy",
+  "briefing": "A private archive hides the Ledger of Hours in its vault. The vault code is kept in the Prototype Lab, so the crew must pass through the lab before opening the vault. Find the best route.",
+  "team_size": 2,
+  "start": "atrium",
+  "goal": "vault",
+  "checkpoints": [
+    "lab"
+  ],
+  "checkpoint_order": "any",
+  "required_skills": {
+    "logic": 6,
+    "technology": 6
+  },
+  "locations": [
+    {
+      "id": "atrium",
+      "name": "Atrium",
+      "description": "The grand entrance hall. The crew starts here.",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "gallery",
+      "name": "Grand Gallery",
+      "description": "Long hall lined with display cases.",
+      "x": 4,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "library",
+      "name": "Reading Library",
+      "description": "Quiet shelves and one very old clock.",
+      "x": 8,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "tower",
+      "name": "Clock Tower",
+      "description": "Reached by a slow spiral staircase.",
+      "x": 4,
+      "y": 0,
+      "z": 6
+    },
+    {
+      "id": "corridor",
+      "name": "Service Corridor",
+      "description": "Narrow staff passage.",
+      "x": 0,
+      "y": 4,
+      "z": 0
+    },
+    {
+      "id": "lab",
+      "name": "Prototype Lab",
+      "description": "Holds the vault code. A required stop.",
+      "x": 2,
+      "y": 8,
+      "z": 0
+    },
+    {
+      "id": "archive",
+      "name": "Record Archive",
+      "description": "Filing rooms next to the vault.",
+      "x": 8,
+      "y": 6,
+      "z": 0
+    },
+    {
+      "id": "vault",
+      "name": "The Vault",
+      "description": "The goal.",
+      "x": 12,
+      "y": 6,
+      "z": 0
+    }
+  ],
+  "connections": [
+    {
+      "from": "atrium",
+      "to": "gallery",
+      "minutes": 2
+    },
+    {
+      "from": "atrium",
+      "to": "corridor",
+      "minutes": 2
+    },
+    {
+      "from": "gallery",
+      "to": "library",
+      "minutes": 2
+    },
+    {
+      "from": "gallery",
+      "to": "tower",
+      "minutes": 9
+    },
+    {
+      "from": "tower",
+      "to": "vault",
+      "minutes": 6
+    },
+    {
+      "from": "corridor",
+      "to": "lab",
+      "minutes": 2
+    },
+    {
+      "from": "lab",
+      "to": "archive",
+      "minutes": 3
+    },
+    {
+      "from": "library",
+      "to": "archive",
+      "minutes": 3
+    },
+    {
+      "from": "archive",
+      "to": "vault",
+      "minutes": 2
+    },
+    {
+      "from": "lab",
+      "to": "vault",
+      "minutes": 10
+    }
+  ]
+}

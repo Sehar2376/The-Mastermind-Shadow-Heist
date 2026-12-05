@@ -1,0 +1,123 @@
+{
+  "id": "level_2_2",
+  "title": "The Containment Zone",
+  "difficulty": "Medium",
+  "briefing": "Glass chambers line the walls, some of them broken. A warning reads CONTAINMENT BREACH DETECTED. Press the chamber symbols in the right order, restart the ventilation and unlock the laboratory terminal. Then reach the safe room. Follow that order.",
+  "team_size": 2,
+  "start": "airlock",
+  "goal": "safe_room",
+  "checkpoints": [
+    "chambers",
+    "vents",
+    "terminal"
+  ],
+  "checkpoint_order": "fixed",
+  "required_skills": {
+    "observation": 7,
+    "technology": 6
+  },
+  "locations": [
+    {
+      "id": "airlock",
+      "name": "Airlock",
+      "description": "A sealed airlock. The air smells of chemicals.",
+      "x": 0,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "chambers",
+      "name": "Glass Chambers",
+      "description": "Tall chambers holding things that once were people.",
+      "x": 5,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "empty",
+      "name": "Empty Chambers",
+      "description": "Broken glass on the floor. Something got out.",
+      "x": 5,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "vents",
+      "name": "Ventilation Control",
+      "description": "A panel to restart the air system.",
+      "x": 10,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "terminal",
+      "name": "Lab Access Terminal",
+      "description": "A terminal that asks for the laboratory code.",
+      "x": 10,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "safe_room",
+      "name": "Safe Room",
+      "description": "A reinforced room with a thick door.",
+      "x": 15,
+      "y": 5,
+      "z": 0
+    }
+  ],
+  "connections": [
+    {
+      "from": "airlock",
+      "to": "chambers",
+      "minutes": 3
+    },
+    {
+      "from": "chambers",
+      "to": "empty",
+      "minutes": 3
+    },
+    {
+      "from": "empty",
+      "to": "vents",
+      "minutes": 3
+    },
+    {
+      "from": "vents",
+      "to": "terminal",
+      "minutes": 3
+    },
+    {
+      "from": "chambers",
+      "to": "terminal",
+      "minutes": 6
+    },
+    {
+      "from": "terminal",
+      "to": "safe_room",
+      "minutes": 3
+    }
+  ],
+  "on_arrive": {
+    "airlock": [
+      "The airlock hisses. Behind a long wall of glass, a hundred people stand perfectly still."
+    ],
+    "chambers": [
+      "A screen flashes: WARNING: CONTAINMENT BREACH DETECTED.",
+      "These are the Sleepers: stable subjects, clean, calm and quiet. When the airlock opens, all their heads turn together. Sleepers (in unison): \"Do you need anything?\"",
+      "Professor (radio, low): \"Look at their faces, Emma. Nobody in there is frightened. I have spent a long time wondering whether that should horrify me.\"",
+      "Emma (softly): \"They look like Noah.\"",
+      "Ryan, nervous: \"Stay back!\" The Sleepers step back as one.",
+      "Emma: \"They obey the nearest voice. Ryan, they do what you tell them. This is not a disease. It is an instruction set.\""
+    ],
+    "empty": [
+      "Several chambers are shattered from the inside. Sophia leads the group through the dark using sound and stillness. One mistake brings the whole zone down on them. The Sleepers neither help nor fight; they stand and watch."
+    ],
+    "vents": [
+      "A red tag on the panel reads EXHAUST 4 - FAULT - DO NOT RESTORE. Ryan reads it twice. Ryan: \"This is the shaft that vented the bad air. This is where it started.\""
+    ],
+    "terminal": [
+      "The terminal belonged to Dr. Samuel Whitlock. An unsent message waits on the screen: Priya - don't go back to cold storage for the sample. He is waiting by the door. Run."
+    ]
+  }
+}

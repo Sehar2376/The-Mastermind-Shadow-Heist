@@ -1,0 +1,206 @@
+{
+  "id": "mission3",
+  "title": "The Final Protocol",
+  "difficulty": "Hard",
+  "briefing": "The last mission. Three stops hold the pieces of the final code: the Records Room, the Maintenance Shaft and the Workshop. Visit them in whatever order is fastest, then reach the Command Centre. The only way into the Command Centre from the Records Room is one-way.",
+  "team_size": 3,
+  "start": "dock",
+  "goal": "control",
+  "checkpoints": [
+    "records",
+    "shaft",
+    "workshop"
+  ],
+  "checkpoint_order": "any",
+  "required_skills": {
+    "logic": 8,
+    "technology": 7,
+    "analysis": 7
+  },
+  "locations": [
+    {
+      "id": "dock",
+      "name": "Harbour Dock",
+      "description": "",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "warehouse",
+      "name": "Warehouse",
+      "description": "",
+      "x": 5,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "workshop",
+      "name": "Workshop",
+      "description": "",
+      "x": 10,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "pier",
+      "name": "Pier",
+      "description": "",
+      "x": 15,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "tunnel",
+      "name": "Old Tunnel",
+      "description": "",
+      "x": 0,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "cold_storage",
+      "name": "Cold Storage",
+      "description": "",
+      "x": 5,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "office",
+      "name": "Office Block",
+      "description": "",
+      "x": 10,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "records",
+      "name": "Records Room",
+      "description": "",
+      "x": 15,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "shaft",
+      "name": "Maintenance Shaft",
+      "description": "",
+      "x": 0,
+      "y": 10,
+      "z": 0
+    },
+    {
+      "id": "lab",
+      "name": "Signal Lab",
+      "description": "",
+      "x": 5,
+      "y": 10,
+      "z": 0
+    },
+    {
+      "id": "server_floor",
+      "name": "Server Floor",
+      "description": "",
+      "x": 10,
+      "y": 10,
+      "z": 0
+    },
+    {
+      "id": "control",
+      "name": "Command Centre",
+      "description": "",
+      "x": 15,
+      "y": 10,
+      "z": 0
+    }
+  ],
+  "connections": [
+    {
+      "from": "dock",
+      "to": "warehouse",
+      "minutes": 3
+    },
+    {
+      "from": "warehouse",
+      "to": "workshop",
+      "minutes": 3
+    },
+    {
+      "from": "workshop",
+      "to": "pier",
+      "minutes": 3
+    },
+    {
+      "from": "tunnel",
+      "to": "cold_storage",
+      "minutes": 3
+    },
+    {
+      "from": "cold_storage",
+      "to": "office",
+      "minutes": 3
+    },
+    {
+      "from": "office",
+      "to": "records",
+      "minutes": 3
+    },
+    {
+      "from": "shaft",
+      "to": "lab",
+      "minutes": 3
+    },
+    {
+      "from": "lab",
+      "to": "server_floor",
+      "minutes": 3
+    },
+    {
+      "from": "server_floor",
+      "to": "control",
+      "minutes": 3
+    },
+    {
+      "from": "dock",
+      "to": "tunnel",
+      "minutes": 3
+    },
+    {
+      "from": "tunnel",
+      "to": "shaft",
+      "minutes": 3
+    },
+    {
+      "from": "warehouse",
+      "to": "cold_storage",
+      "minutes": 6
+    },
+    {
+      "from": "cold_storage",
+      "to": "lab",
+      "minutes": 3
+    },
+    {
+      "from": "workshop",
+      "to": "office",
+      "minutes": 3
+    },
+    {
+      "from": "office",
+      "to": "server_floor",
+      "minutes": 3
+    },
+    {
+      "from": "pier",
+      "to": "records",
+      "minutes": 3
+    },
+    {
+      "from": "records",
+      "to": "control",
+      "minutes": 3,
+      "bidirectional": false
+    }
+  ]
+}

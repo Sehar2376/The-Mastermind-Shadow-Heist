@@ -1,0 +1,27 @@
+{
+  "levels": {
+    "T.0": {
+      "clues": {"c_note": "Pinned note in the workshop: the practice code is 1, 2, 3."},
+      "free_clues": {"workshop": ["c_note"]},
+      "goal_needs": [],
+      "puzzles": [
+        {
+          "kind": "keypad",
+          "id": "tr_lock",
+          "room": "workshop",
+          "title": "Practice Lock",
+          "code": "123",
+          "needs": ["c_note"],
+          "gives": [],
+          "description": "A practice lock with a three-button keypad. Practice: type hint once to see how hints work (it costs nothing here), then type your answer.",
+          "success": "The practice lock clicks open. Well done.",
+          "hints": [
+            "Hints come one at a time, only when you ask. This is hint 1: look at the clues listed on this screen.",
+            "Hint 2 explains the idea. The note in the clue list gives the code as three numbers.",
+            "Hint 3 gives the final step: type the three numbers from the note side by side, with no spaces."
+          ]
+        }
+      ]
+    }
+  }
+}

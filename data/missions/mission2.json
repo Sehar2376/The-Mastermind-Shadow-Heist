@@ -1,0 +1,164 @@
+{
+  "id": "mission2",
+  "title": "The Midnight Gala",
+  "difficulty": "Medium",
+  "briefing": "A charity gala fills the old observatory tonight. The crew must reach the control room first, then the ballroom, in that order, before heading for the rooftop. One path is one-way only.",
+  "team_size": 3,
+  "start": "service_gate",
+  "goal": "rooftop",
+  "checkpoints": [
+    "control_room",
+    "ballroom"
+  ],
+  "checkpoint_order": "fixed",
+  "required_skills": {
+    "observation": 7,
+    "analysis": 6,
+    "technology": 5
+  },
+  "locations": [
+    {
+      "id": "service_gate",
+      "name": "Service Gate",
+      "description": "Where the crew arrives.",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "loading_bay",
+      "name": "Loading Bay",
+      "description": "Crates and a quiet back door.",
+      "x": 5,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "description": "Busy and noisy.",
+      "x": 5,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "coat_check",
+      "name": "Coat Check",
+      "description": "A dead end.",
+      "x": 5,
+      "y": 10,
+      "z": 0
+    },
+    {
+      "id": "control_room",
+      "name": "Control Room",
+      "description": "Lighting and alarm panels. First required stop.",
+      "x": 10,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "ballroom",
+      "name": "Ballroom",
+      "description": "The gala itself. Second required stop.",
+      "x": 10,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "balcony",
+      "name": "Balcony",
+      "description": "A zip-line leads from here to the rooftop. One way only.",
+      "x": 10,
+      "y": 10,
+      "z": 0
+    },
+    {
+      "id": "server_nook",
+      "name": "Server Nook",
+      "description": "A cramped network closet.",
+      "x": 15,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "stairwell",
+      "name": "Stairwell",
+      "description": "Eight floors of stairs.",
+      "x": 15,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "rooftop",
+      "name": "Rooftop",
+      "description": "The goal.",
+      "x": 15,
+      "y": 5,
+      "z": 8
+    }
+  ],
+  "connections": [
+    {
+      "from": "service_gate",
+      "to": "loading_bay",
+      "minutes": 3
+    },
+    {
+      "from": "loading_bay",
+      "to": "kitchen",
+      "minutes": 3
+    },
+    {
+      "from": "loading_bay",
+      "to": "control_room",
+      "minutes": 3
+    },
+    {
+      "from": "kitchen",
+      "to": "ballroom",
+      "minutes": 3
+    },
+    {
+      "from": "kitchen",
+      "to": "coat_check",
+      "minutes": 3
+    },
+    {
+      "from": "control_room",
+      "to": "ballroom",
+      "minutes": 3
+    },
+    {
+      "from": "control_room",
+      "to": "server_nook",
+      "minutes": 3
+    },
+    {
+      "from": "ballroom",
+      "to": "stairwell",
+      "minutes": 3
+    },
+    {
+      "from": "ballroom",
+      "to": "balcony",
+      "minutes": 3
+    },
+    {
+      "from": "server_nook",
+      "to": "stairwell",
+      "minutes": 3
+    },
+    {
+      "from": "stairwell",
+      "to": "rooftop",
+      "minutes": 8
+    },
+    {
+      "from": "balcony",
+      "to": "rooftop",
+      "minutes": 6,
+      "bidirectional": false
+    }
+  ]
+}

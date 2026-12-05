@@ -1,0 +1,133 @@
+{
+  "id": "level_1_2",
+  "title": "The Security Room",
+  "difficulty": "Easy",
+  "briefing": "The control room is dark and the security system is locked. Connect the wires to restore power, enter the security code, then arrange the symbols to unlock the next door. Follow that order.",
+  "team_size": 2,
+  "start": "corridor",
+  "goal": "control",
+  "checkpoints": [
+    "junction",
+    "desk",
+    "symbols"
+  ],
+  "checkpoint_order": "fixed",
+  "required_skills": {
+    "logic": 5,
+    "technology": 6
+  },
+  "locations": [
+    {
+      "id": "corridor",
+      "name": "Main Corridor",
+      "description": "A long hall with flickering lights.",
+      "x": 0,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "junction",
+      "name": "Junction Box",
+      "description": "Loose wires hang from an open panel.",
+      "x": 5,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "desk",
+      "name": "Code Desk",
+      "description": "A terminal asks for a security code.",
+      "x": 5,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "symbols",
+      "name": "Symbol Wall",
+      "description": "Glowing symbols that must be placed in order.",
+      "x": 10,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "cells",
+      "name": "Holding Cells",
+      "description": "Empty cells. Something scratched the walls.",
+      "x": 10,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "containment",
+      "name": "Containment Door",
+      "description": "A heavy door marked with a warning.",
+      "x": 15,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "control",
+      "name": "Control Room",
+      "description": "The main security console.",
+      "x": 15,
+      "y": 0,
+      "z": 0
+    }
+  ],
+  "connections": [
+    {
+      "from": "corridor",
+      "to": "junction",
+      "minutes": 3
+    },
+    {
+      "from": "junction",
+      "to": "desk",
+      "minutes": 3
+    },
+    {
+      "from": "desk",
+      "to": "symbols",
+      "minutes": 3
+    },
+    {
+      "from": "symbols",
+      "to": "control",
+      "minutes": 3
+    },
+    {
+      "from": "junction",
+      "to": "cells",
+      "minutes": 3
+    },
+    {
+      "from": "cells",
+      "to": "containment",
+      "minutes": 3
+    },
+    {
+      "from": "containment",
+      "to": "control",
+      "minutes": 6
+    }
+  ],
+  "on_arrive": {
+    "junction": [
+      "Professor (radio): \"Yellow to the fourth terminal. They wired every junction in the east wing the same way.\"",
+      "Ryan stops with his hand on the next door. \"Warm. Something's leaning on the other side.\"",
+      "Professor (radio, low): \"Don't open it, Ryan. Wait ten seconds and listen for the lock relay.\" The ticking stops. Something heavy shuffles away down the corridor.",
+      "Ryan: \"How did you know?\" Professor (radio): \"The relay ticks when something leans on it. Page six of the schematics. Nobody reads page six.\""
+    ],
+    "containment": [
+      "A line on a screen reads: TAMPER DETECTED - RELEASE CONTAINMENT RING. Behind the Containment Door the cells scratch and knock.",
+      "Ryan: \"This place doesn't protect people. It protects itself. By throwing us at the problem.\""
+    ],
+    "control": [
+      "Every camera feed is here. One screen is full of numbers under a single heading: COMPLIANCE. Another lists cell numbers and a nightly percentage.",
+      "Emma: \"Compliance. They weren't measuring recovery. They were measuring obedience.\"",
+      "After the date of the lockdown the system was operated again and again by one high-level credential, as recently as this month.",
+      "Ryan: \"Someone has been here. Someone with the keys.\"",
+      "Professor (radio): \"That credential. Somebody has been checking the lower levels for a long time. Keep your voices down in this wing.\""
+    ]
+  }
+}

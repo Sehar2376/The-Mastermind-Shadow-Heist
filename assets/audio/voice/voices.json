@@ -1,0 +1,5087 @@
+{
+ "about": "Voice-over: one file per spoken line. See CREDITS.md (LibriTTS, CC BY 4.0).",
+ "lines": {
+  "5c6fe654d4df3f31": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Black screen. Rain. A radio hisses between stations.",
+   "seconds": 3.55
+  },
+  "29ab8283f6cf4682": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "Narrator",
+   "text": "Year 2049. The world did not end with a bang. It ended with a quiet question: what was your name again?",
+   "seconds": 6.83
+  },
+  "38d937a15d13bee0": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "Narrator",
+   "text": "It started with small things. A word that would not come. A face that felt almost familiar. Doctors called it a neurological condition. The people who lived beside it called it Hollow Syndrome.",
+   "seconds": 9.42
+  },
+  "1d958766517630d6": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Forty-one million people have been diagnosed. Cities are divided by Quiet Lines: fenced districts where the worst affected are kept. Survivors wear name tags and carry memory journals.",
+   "seconds": 10.09
+  },
+  "172be1f952f6f443": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Beyond the fences, at night, the infected walk the streets. They are fast. They are terrifyingly strong. They follow sound.",
+   "seconds": 7.16
+  },
+  "456845ba90437ad3": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Nobody knows what causes it. The official theory is an environmental neurotoxin. The rumor, whispered but never printed, begins under a mountain called Calder Ridge, at a closed research institute named Erebos. The official record says Erebos was lost in a mine collapse in 2045.",
+   "seconds": 18.02
+  },
+  "1a72360edb8cb2e3": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Tonight two people are going in anyway. A voice on an old radio calls itself the Professor, and has promised to guide them. You play as Emma.",
+   "seconds": 7.89
+  },
+  "719c791ddd3729c4": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Tonight two people are going in anyway. A voice on an old radio calls itself the Professor, and has promised to guide them. You play as Ryan.",
+   "seconds": 7.74
+  },
+  "b0a508d916a9f0f0": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "PROJECT EREBOS",
+   "seconds": 1.2
+  },
+  "1499e935b5e68cc0": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "MISSION SUCCESSFUL",
+   "seconds": 1.11
+  },
+  "bc821f470c9b786b": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Original Formula Recovered",
+   "seconds": 1.66
+  },
+  "0dc803ea99687a02": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Four Subjects Eliminated",
+   "seconds": 1.51
+  },
+  "b0d1706f86b4f26a": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Global Deployment Authorized",
+   "seconds": 1.72
+  },
+  "0e15ebeba9e180b2": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "HUMANITY HAS FALLEN.",
+   "seconds": 1.25
+  },
+  "003f87e3a48491c7": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "Let the new world begin.",
+   "seconds": 1.24
+  },
+  "176750e6cf83e610": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "A slow montage under falling rain. A city crossing. A school yard. A train platform. In each, ordinary people stop at the same instant and lift their heads toward the same distant sound, a tone too low to hear.",
+   "seconds": 11.84
+  },
+  "4f80aeb8f30ad16f": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Cut to the care home. Noah sits at the window. On the glass beside him a name has been written twice in the condensation and wiped half away. A nurse touches his shoulder. He turns, and smiles, calm and perfectly kind.",
+   "seconds": 11.15
+  },
+  "dc869aa84bfee356": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "It is the phrase of the Sleepers. He used to ask whether he was safe. Now he asks what you need.",
+   "seconds": 5.25
+  },
+  "c65c005ed976771b": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Sector 6. The rebuilt wall, the row of painted names, the small plaque under the last one.",
+   "seconds": 5.79
+  },
+  "71d5016eecf1e1bc": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The man selling flowers sets out his buckets beside the wall. Nobody stops at LEAH MITCHELL today.",
+   "seconds": 4.9
+  },
+  "a4e6c7ef88fafe33": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Then, like everyone else in the street, he stops, and lifts his head toward a sound too low to hear.",
+   "seconds": 5.03
+  },
+  "f800a29caa9360e5": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Cut to black.",
+   "seconds": 0.77
+  },
+  "a13c497de0e78538": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "THE END.",
+   "seconds": 0.6
+  },
+  "0fd1ce90d6439a13": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Calder Ridge, midnight. Rain hammers a rusted gate at the end of a service road. The mine entrance behind it has been sealed for four years. Two people stand in front of it.",
+   "seconds": 9.0
+  },
+  "42c1edd43cb003b5": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan Mitchell crouches at the chain with a flashlight in his teeth, reading the hinges the way other people read faces.",
+   "seconds": 6.32
+  },
+  "f75a6fe9dd39f3a4": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Hinges are oiled. The lock's older than the rust on it, but somebody has been looking after this gate. The report says nobody has been up here since 2045.",
+   "seconds": 8.6
+  },
+  "a9029051d333fc5e": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma Carter has not looked at the gate at all. She is looking at the guard hut window. In the dust of the glass, someone has written a name. Then, pressed harder, the same name again.",
+   "seconds": 9.21
+  },
+  "2558ac1d2841d0d6": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Somebody wrote this twice. They were afraid they would forget it.",
+   "seconds": 3.04
+  },
+  "01ea28b89f71d671": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Or they were really proud of it.",
+   "seconds": 1.81
+  },
+  "7204d168be106563": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Ryan.",
+   "seconds": 0.57
+  },
+  "23bfa248990014f6": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Sorry. Defence mechanism. I make jokes near concrete. It is a whole thing.",
+   "seconds": 4.12
+  },
+  "56cb0f23203b76a9": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma takes a worn photograph from her coat and looks at it for one second: a boy at a window. She puts it away. Ryan sees, and says nothing. He rests his palm flat on the gatepost, the way a man touches a wall he is afraid of.",
+   "seconds": 13.82
+  },
+  "032df6e826ff7906": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Ground rules. If a floor creaks, we stop. If a wall is cracked, I say so and you do not argue with me about it.",
+   "seconds": 6.25
+  },
+  "ecf9489a62356790": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "And if somebody is standing very still in a corridor?",
+   "seconds": 2.81
+  },
+  "383cbb21fffae805": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Then we are also very still, and hope it is a statue.",
+   "seconds": 2.83
+  },
+  "09575852706bf8c3": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "The infected follow sound. If we are quiet, we are furniture.",
+   "seconds": 3.82
+  },
+  "ee5b2fde70e1afe5": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "I have never been so comfortable being furniture.",
+   "seconds": 2.33
+  },
+  "103cc7ea6add5dc7": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He sets the bolt cutters on the chain.",
+   "seconds": 2.08
+  },
+  "d402ebdb8198a9a7": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The lab is quiet. The radio is silent. Emma and Ryan wait beside the service lift while it groans its way up from somewhere far below.",
+   "seconds": 7.34
+  },
+  "a00e1ee8fe30304b": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "He was right about the lift.",
+   "seconds": 1.15
+  },
+  "842ffb8387b0d093": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "He has been right about everything. The junctions. The valve order. Which door sticks. Which panel is live.",
+   "seconds": 6.06
+  },
+  "6f228102036b67ab": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "He said he knew people who worked here. People who worked here don't usually remember which door sticks four years later.",
+   "seconds": 5.5
+  },
+  "ac25b88fc4194fb7": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Maybe they told him. Maybe he read the plans.",
+   "seconds": 2.73
+  },
+  "90ce35f25a52d4bc": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "I read plans for a living, Em. Plans don't tell you which door sticks.",
+   "seconds": 3.46
+  },
+  "2ffe3a553bc58aec": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Then we ask him. Properly.",
+   "seconds": 1.81
+  },
+  "849b10a3eca08b0a": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Now?",
+   "seconds": 0.39
+  },
+  "18bac1f5c09fd393": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "At the bottom. Before we go one step further, he tells us who he is.",
+   "seconds": 4.1
+  },
+  "8ef59815ccc82091": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The lift arrives with a shudder. They step in.",
+   "seconds": 2.41
+  },
+  "fe376c5741f4cc33": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The chain parts. Rain. A rusted gate swings inward onto darkness. On the entrance wall, a relay crackles into life by itself.",
+   "seconds": 8.16
+  },
+  "85921bcf6b632813": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "You can hear me? Good. Stay close to each other and move slowly. Nobody has walked these floors in years, and the lower levels were never cleared. If you hear anything, stop, and tell me.",
+   "seconds": 10.97
+  },
+  "c1839a8e15a80b34": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "If I hear anything, I am going to scream. Does that count as telling you?",
+   "seconds": 3.82
+  },
+  "e1ac23823e855d38": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "It counts. Try to scream quietly.",
+   "seconds": 2.08
+  },
+  "6a5e831a9dba6ddd": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The static ticks twice while he waits, then settles.",
+   "seconds": 2.83
+  },
+  "c6df4a7f9790c31d": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "Your first task is a simple one. Find a security card, bring the generator back, and open the Main Door. Everything we want is behind it.",
+   "seconds": 7.93
+  },
+  "eb2b93caec05f0fc": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "I will be with you, one voice away. If you find a switch, tell me before you flip it. This building was built to punish the curious.",
+   "seconds": 7.84
+  },
+  "59f1cce067b61682": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The gate opens onto darkness.",
+   "seconds": 1.78
+  },
+  "564b266630b12e49": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The first thing Emma and Ryan understood is that nobody left. Erebos was not evacuated. It stopped.",
+   "seconds": 5.94
+  },
+  "06b7671771405e2a": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Coffee mugs with dried rings sit beside keyboards. Coats hang on hooks. Three vehicles in the yard still have their keys in the ignition. A wall clock is stopped at 9:40, and a calendar is turned to August 2045.",
+   "seconds": 12.62
+  },
+  "8471c3cf86a7fc81": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma looks at the mugs the way she would look at a ward left in a hurry. Half-drunk. Nothing knocked over. Nobody was hurt in this room. They just stopped.",
+   "seconds": 7.5
+  },
+  "c12893fdf215bdd7": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan reads the ceiling out of habit. No sag, no fresh cracks, no rubble. Whatever stopped this room, it was not the ceiling.",
+   "seconds": 6.58
+  },
+  "7b371ab39ff5d0e1": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Nobody packed. Nobody ran in order. Something happened, and everyone stopped what they were doing.",
+   "seconds": 5.1
+  },
+  "71a60454fd0bc4ea": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The Main Door opens onto the security wing, dark and humming.",
+   "seconds": 3.41
+  },
+  "338831e82a5d965c": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The security wing is warmer than the yard. While Ryan checks the next door frame, Emma waits by the guard desk. A clipboard hangs on a nail: a duty roster in a careful hand. Under reason for absence, the same two words are written again and again: not recorded.",
+   "seconds": 14.63
+  },
+  "c5daeeb1ad245da7": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Not recorded.",
+   "seconds": 0.88
+  },
+  "f2921df29e2b8ec1": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "What?",
+   "seconds": 0.44
+  },
+  "0f680a85f28a9b57": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Nothing. I have seen those words before. On a form I read every week.",
+   "seconds": 4.16
+  },
+  "05831cc4f5f58be8": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She does not put the clipboard down straight away.",
+   "seconds": 2.36
+  },
+  "68626af2d8fbfa10": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The clipboard is cold in her hand. Then it is a different clipboard, at the foot of a bed: a care home, fourteen days ago.",
+   "seconds": 6.35
+  },
+  "f19e37955228d601": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "A care home on the east side of the city. Evening. Rain on the window. Visiting hours are almost over, and Emma has not moved from her brother's bedside.",
+   "seconds": 8.19
+  },
+  "09fcbc90a7d4f882": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "On the clipboard at the foot of the bed the admission sheet is in a nurse's careful hand. Admitted March 2044. Transferred from Lowfield Community Hospital. Under reason for transfer, and under onset, the nurse has written the same two words: not recorded. Emma has read it a hundred times.",
+   "seconds": 17.25
+  },
+  "684f6aaf01db9c1c": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "It is. It's been raining for days.",
+   "seconds": 2.14
+  },
+  "a90fdc11838f3608": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She laughs and does not let herself cry. Her phone lights up with a number she does not know: an audio-only message. She steps into the corridor, beside a vending machine humming to itself.",
+   "seconds": 10.7
+  },
+  "c589be2bc95c0076": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "Dr. Carter. Please do not hang up. I read your paper on the early blood marker. Twice. The reviewers who rejected it were wrong.",
+   "seconds": 7.21
+  },
+  "21179e85c230ce3c": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Who is this? How did you get this number?",
+   "seconds": 2.25
+  },
+  "0d7de4bff3e195f3": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "From the letter you sent the review committee about Erebos. I apologize for that. It was the only way to reach you that I trusted.",
+   "seconds": 7.37
+  },
+  "56f694c951edfbf3": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma says nothing. Nobody has said the word Erebos to her in eight months without lowering their voice.",
+   "seconds": 4.96
+  },
+  "85334c8d0d6d1648": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "You asked why a research institute vanished and nobody would open its files. It was closed on purpose. Inside is the original of a medicine that was built to give memory back. Something went badly wrong, and I believe what is happening to all of us began there. But the original is still inside. If there is a road back for people like Noah, I believe it begins with that sample.",
+   "seconds": 21.65
+  },
+  "d3a1611013556f57": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "You are telling me there is a cure.",
+   "seconds": 1.53
+  },
+  "88ddf8f6a304a52c": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "I am telling you there is the beginning of one. I will not promise more than I know.",
+   "seconds": 4.3
+  },
+  "28cfb73e062c3e14": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Then give them to the authorities.",
+   "seconds": 1.72
+  },
+  "2e534ac062d6f294": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "The authorities signed the order that called Erebos a mine collapse. Anyone who asks the wrong office the wrong question loses their funding. You know how that feels.",
+   "seconds": 8.92
+  },
+  "67194b3c8eea2834": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She does. Her paper is in a drawer, stamped with three rejections. Page eleven carries a footnote no reviewer ever commented on: the pattern in these scans is too tidy for a disease.",
+   "seconds": 10.12
+  },
+  "464e0d10b51fa0ba": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "My brother is in Drift.",
+   "seconds": 1.36
+  },
+  "954b79d9a4000f8d": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "I know. I am sorry. I would not use him to persuade you. I am telling you because if there is a path toward helping people like Noah, I believe it begins in that building, and I think you are the only person who would recognize it.",
+   "seconds": 13.72
+  },
+  "563ca5152d25bcaf": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He does not ask for money. He does not ask for anything except her time. That, more than the offer, is what she keeps coming back to.",
+   "seconds": 7.21
+  },
+  "35d652d4ffef316a": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Have you been inside?",
+   "seconds": 1.13
+  },
+  "1eebe335583043fd": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "I knew people who worked there, years ago. I left before the worst of it. I will not pretend I do not carry that.",
+   "seconds": 5.74
+  },
+  "4bbaadbdf2b47916": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "There is an entrance that is not on any map. You would not go alone. I have written to one other person, an engineer. Take your time. I will call once more tomorrow night. If you say no, I will never contact you again.",
+   "seconds": 12.34
+  },
+  "ee4efe1a1f932657": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Through the glass of the ward door she can see Noah, turned toward the window, one finger moving on the fogged glass. His name. Then, pressed harder, his name again.",
+   "seconds": 8.06
+  },
+  "0189b5dc7ee4c234": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Tomorrow. Tell me where.",
+   "seconds": 1.49
+  },
+  "83b68dc70aa38c5e": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She goes back in and sits down. Noah does not turn round.",
+   "seconds": 3.2
+  },
+  "8e051c1079435ec7": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She has already decided. She just has not said it aloud.",
+   "seconds": 3.24
+  },
+  "ce3dfe6c552ec18e": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The care home fades. The roster is still in her hand, and Ryan is calling her name from the next door.",
+   "seconds": 5.17
+  },
+  "143aa9447d62950f": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Carter? Door's open. You went somewhere.",
+   "seconds": 2.15
+  },
+  "202bfa5f028975af": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Fourteen days ago. A phone call.",
+   "seconds": 2.01
+  },
+  "8642e13602f96b57": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Good call or bad call?",
+   "seconds": 1.51
+  },
+  "702c25b1c914a58a": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "I will tell you when we are out.",
+   "seconds": 1.61
+  },
+  "e43371c2bd0c2c91": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She hangs the clipboard back on its nail, perfectly straight, and follows him into the dark.",
+   "seconds": 5.24
+  },
+  "ae0e5e05afcc21bc": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The Control Room hums back to life. On the way through, Ryan stops at a corridor wall and lays his glove flat against a crack that runs from the floor to the ceiling.",
+   "seconds": 9.49
+  },
+  "12be7e312b23709e": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Somebody patched this with the wrong mix. You can always tell. It weeps.",
+   "seconds": 3.99
+  },
+  "92c6d236b02b7d08": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "You touch every wall we pass.",
+   "seconds": 1.79
+  },
+  "58d6a68962c8cc47": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Occupational hazard. And a long story.",
+   "seconds": 2.5
+  },
+  "33d55239b7f0a641": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "We have a long corridor.",
+   "seconds": 1.42
+  },
+  "579d0dd4db8a2e5a": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He does not answer. His thumb is still on the crack.",
+   "seconds": 2.45
+  },
+  "08cd367178ba3ade": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The crack is rough under his glove. Then it is another crack, in another wall: Sector 6, twelve days ago, a little after midnight.",
+   "seconds": 7.27
+  },
+  "75a8ec8f0acce4cc": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Sector 6, after midnight. The quarantine wall stands where it was rebuilt: sheet steel over the gap, a warning sign, and a row of names painted beside it by a charity. A small plaque under the last name reads: THE REMEMBERED, a project of the Halden-Marsh Foundation. Ryan runs a gloved hand along a crack that is not in the official report.",
+   "seconds": 18.67
+  },
+  "b4cb4e16cf2c48af": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Under the plaque, someone has written in black marker: ASK THE ENGINEER. Someone else has tried to scrub it off. Not hard enough.",
+   "seconds": 6.57
+  },
+  "a5db23d6bcdf76b0": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Same crack. Same side. Every time.",
+   "seconds": 2.48
+  },
+  "c4e10aad31b69285": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "His work phone buzzes. Unknown number, no name. He almost lets it ring.",
+   "seconds": 4.33
+  },
+  "ef11a2d518b76100": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "Mr. Mitchell. Forgive the hour. I read the warning you filed before the Sector 6 wall went up. Eleven pages. I suspect I am the only person who read past the first.",
+   "seconds": 9.97
+  },
+  "37f51a9467a1f532": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Who is this?",
+   "seconds": 0.75
+  },
+  "e49b291e24c56a45": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "Someone who would like an engineer who reads past the first page.",
+   "seconds": 3.97
+  },
+  "26dbdf4876415d7e": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "That's a line. What do you actually want?",
+   "seconds": 2.14
+  },
+  "8d3a4f1ec3b01903": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "I will show you rather than tell you. Look at your tablet. I have sent you a drawing of the gatehouse, guard post and generator room of the Erebos facility on Calder Ridge. It is in no public record. Check it against anything you like.",
+   "seconds": 13.07
+  },
+  "574e3dfe803d07c7": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan does. He pulls the old mine survey from his firm's archive, the one nobody ever scanned past page nine, and lays the drawing over it. The bolt pattern on the gatehouse door matches to the millimeter. A footnote he has never noticed names the same generator.",
+   "seconds": 13.89
+  },
+  "2d794e3d12b9ecb0": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "That's not possible. That's... in a footnote.",
+   "seconds": 2.18
+  },
+  "d1d13f52e8a9129e": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "So you've been inside.",
+   "seconds": 1.15
+  },
+  "6a5947d47fa2f498": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "I knew people who worked there, years ago. I left before the worst of it.",
+   "seconds": 3.51
+  },
+  "133e3ddb1a5cb786": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "I am not calling about your wall. What is in that building could help a great many people, if someone can reach it. I need someone who can open what is mechanical and restore what is electrical. I have asked a neuroscientist, Dr. Emma Carter, to read what you cannot.",
+   "seconds": 15.53
+  },
+  "4213aca165d8d9ea": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Give me one reason I shouldn't hang up.",
+   "seconds": 1.87
+  },
+  "a5160ccc8057d715": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "None. You can. Most people would. I will only say that no one else is going to look.",
+   "seconds": 4.68
+  },
+  "576a47091e22b0f4": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan looks along the row of painted names and stops at one he does not read aloud. He looks at it for a long time.",
+   "seconds": 5.71
+  },
+  "80ee81b7373828cc": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "If there is something in there that helps people, somebody should go and get it. It might as well be somebody useful.",
+   "seconds": 5.77
+  },
+  "13c8847b0f6e06a5": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "What does Carter get out of this?",
+   "seconds": 1.66
+  },
+  "8c66ef84fb3fb29e": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "A chance. The same as you.",
+   "seconds": 1.79
+  },
+  "f1088a7abcb29d37": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Send me the coordinates. And if this is a trap, I am going to be extremely sarcastic about it.",
+   "seconds": 5.22
+  },
+  "6901e83089d16195": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "I would expect nothing less. Take your time, Mr. Mitchell. Think it over.",
+   "seconds": 4.17
+  },
+  "4a0e7e60c87496dd": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He does not think it over. He is already folding the survey into his bag.",
+   "seconds": 3.72
+  },
+  "a112e067ad77057e": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The street fades. The control room hums. Ryan takes his hand off the wall.",
+   "seconds": 3.88
+  },
+  "647fe30c5ee871b7": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Well?",
+   "seconds": 0.44
+  },
+  "173eac4cd67e72c7": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Short version. A wall, a phone call, and a drawing of this mountain that I should never have had. Long version when I have slept.",
+   "seconds": 7.05
+  },
+  "dd4f19a5dfce8bf9": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Same voice?",
+   "seconds": 0.96
+  },
+  "c1eb32cdcbf439ba": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Same voice. Very polite. Never asked for a penny.",
+   "seconds": 3.15
+  },
+  "927694b0d5cf3dd9": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Mine neither.",
+   "seconds": 0.88
+  },
+  "62f6d0186dc3ac13": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma has noticed he touches every wall they pass, and that his hand is steadier on a wall than anywhere else. She does not ask. Not yet.",
+   "seconds": 7.62
+  },
+  "9a6c5150d2df9661": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "They walk on, a little closer together than before.",
+   "seconds": 3.39
+  },
+  "1e65b697e46a2a07": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The Research Laboratory goes quiet behind them. Ryan sits on the edge of a bench, digs in his pocket, and holds out the last granola bar.",
+   "seconds": 7.64
+  },
+  "8bbb17f33362c8fd": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Rule two. You carry the granola bars. You carried them, I ate two of them. That one is yours.",
+   "seconds": 5.18
+  },
+  "21d49b06dcd38d85": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "That was a rule?",
+   "seconds": 0.84
+  },
+  "aadafe69eea2440b": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "You agreed to it. An hour before the gate, in the rain. You said three.",
+   "seconds": 3.69
+  },
+  "bc4382f16b49ec43": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma takes it. For the first time since the gate, she nearly laughs.",
+   "seconds": 3.78
+  },
+  "51f7c5c3ba2f87ff": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan watches her eat it. Somebody should look after the person who looks after everybody else. He does not say that out loud either.",
+   "seconds": 6.32
+  },
+  "9fcae34e9930f90d": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Rule two. The wrapper crinkles in her hand. Then it is rain on the roof of a lay-by: the Calder Ridge service road, an hour before the gate.",
+   "seconds": 8.03
+  },
+  "8d1dcd507180d93a": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "A gravel lay-by on the Calder Ridge service road. A parked car with its lights off. Emma stands beside it with a rucksack, stiff as a post. Headlights sweep the trees. A man walks out of the dark on foot, carrying a hard case. He is wearing a hard hat.",
+   "seconds": 15.17
+  },
+  "14788fee0fa739af": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Emma Carter? The neuroscientist? I am Ryan. Please tell me those are not white trainers.",
+   "seconds": 4.64
+  },
+  "eb475497fbf07b88": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "They are grey.",
+   "seconds": 0.8
+  },
+  "888f39e92dd98edd": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "They will squeak.",
+   "seconds": 0.78
+  },
+  "b284e75a3183c54c": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "On what? It is a mine.",
+   "seconds": 1.59
+  },
+  "4d890a4b39935600": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "On concrete. Wet concrete. Trust me, it is the last sound you want to hear in a corridor.",
+   "seconds": 5.0
+  },
+  "3d802586c104f0f2": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She looks at his case, his hard hat, the way he has already stepped to the culvert wall and is pressing the mortar with his thumb.",
+   "seconds": 5.79
+  },
+  "081061ced38ac715": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "You were checking the drainage before you said hello.",
+   "seconds": 2.28
+  },
+  "5814c9e40c897165": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "I check everything before I say hello. It keeps the roof up. What do you do?",
+   "seconds": 3.8
+  },
+  "74346856adc93baa": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "I read brains for a living. If there is a person in there who is not infected, I will know before you do. And I can read lab notes.",
+   "seconds": 6.59
+  },
+  "4f081673235be241": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Okay. That is useful. You read the paper, I keep the roof up.",
+   "seconds": 3.37
+  },
+  "d0d4379e422bf829": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan is already kneeling at the drain, pressing the mortar with his thumb.",
+   "seconds": 3.78
+  },
+  "c57419f3da9b4f45": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "He wrote to you too. The Professor.",
+   "seconds": 1.96
+  },
+  "289b5de738475b36": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Sent me a drawing of this mountain that nobody is supposed to have. Then a train ticket. Very polite kidnapper.",
+   "seconds": 6.0
+  },
+  "3794e80e5782e31d": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "So why say yes?",
+   "seconds": 1.11
+  },
+  "0e902bcb7d5bdce4": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Somebody has to keep the roof up. Why did you?",
+   "seconds": 2.32
+  },
+  "0ed34d74813ed5b2": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma touches her coat pocket, where the photograph is. She does not take it out.",
+   "seconds": 4.2
+  },
+  "db9c48c80e0eb811": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Somebody has to read the notes.",
+   "seconds": 1.56
+  },
+  "7eb433594a935c7e": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "They both know the other one did not really answer. Neither of them pushes.",
+   "seconds": 3.76
+  },
+  "7d4827a59a4fe50d": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Okay. Rule one: nobody dies. Rule two: you carry the granola bars.",
+   "seconds": 5.2
+  },
+  "2c1fda7f18ef2bec": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Three granola bars.",
+   "seconds": 1.32
+  },
+  "a97a5aeae89b2c25": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Three. Okay. I like you.",
+   "seconds": 1.88
+  },
+  "6930828b7a5f8bec": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "They walk up the service road together, a metre apart, not speaking.",
+   "seconds": 3.63
+  },
+  "5db5aa8db7b882dd": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The lay-by fades. The bench in the lab is cold, and she is still holding the granola bar.",
+   "seconds": 4.75
+  },
+  "0d6453b6eb1cea11": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "We had known each other for an hour.",
+   "seconds": 1.52
+  },
+  "7c77b4283885c741": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Seventy minutes. I counted. It is a thing.",
+   "seconds": 2.55
+  },
+  "bcfb0cebd149af91": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma breaks the bar in half and gives him the bigger piece. Neither of them mentions it.",
+   "seconds": 4.44
+  },
+  "18b996aa8c1c455d": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The service lift groans downward. A single bulb ticks above them. The floor indicator went out years ago, so Ryan has started counting.",
+   "seconds": 6.97
+  },
+  "6fc6733ec317a707": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Thirty-one. Thirty-two. I'm told it goes faster if you count in the right accent.",
+   "seconds": 4.01
+  },
+  "d3f23badeadf040e": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Who told you that?",
+   "seconds": 1.01
+  },
+  "45aaf803a89b8bd4": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Nobody. I'm testing it.",
+   "seconds": 1.54
+  },
+  "1920c28f97c3d381": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma opens her bag, closes it, opens it again.",
+   "seconds": 2.88
+  },
+  "66bb26820c1e41f4": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Did you eat?",
+   "seconds": 0.77
+  },
+  "d3d0f45dfa78c116": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Technically. I looked at a sandwich very hard this morning.",
+   "seconds": 3.19
+  },
+  "80327610eaf588b0": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "I have three sandwiches. One is for an emergency, one is for a worse emergency, and one is a decision I made at a petrol station.",
+   "seconds": 7.78
+  },
+  "021ad002d01358bb": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Give me the decision.",
+   "seconds": 1.04
+  },
+  "2d6dd28f17fcee27": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She eats half of it standing very straight and says nothing about it. He watches her pretend it is fine.",
+   "seconds": 5.35
+  },
+  "363cd0a60aaa6bd4": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "It's terrible, isn't it.",
+   "seconds": 1.44
+  },
+  "39870e7a3a8e70c5": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "It is a crime.",
+   "seconds": 0.78
+  },
+  "1129e69e6f176c39": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan pulls off his gloves and holds them out without looking at her. Her hands have not stopped shaking since the generator.",
+   "seconds": 6.33
+  },
+  "6f0624179c4772dd": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "I'm fine.",
+   "seconds": 0.76
+  },
+  "6f0ccfdf69bf1ac7": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "They're not for you. They're for the mountain. It's cold, and I would like to hear you complain about something else.",
+   "seconds": 5.56
+  },
+  "fb118513e8dee743": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She puts them on. They are far too big.",
+   "seconds": 2.38
+  },
+  "ed1758fc028d54dc": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Very surgical.",
+   "seconds": 0.94
+  },
+  "2a1ccfa258e5d239": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Thirty-three.",
+   "seconds": 0.91
+  },
+  "fe0cb4235ed2b604": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He grins at the ceiling. They go on counting.",
+   "seconds": 2.38
+  },
+  "56036378b695017f": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The lift stops in a low concrete corridor that smells of wet stone. Emma unclips the radio from her belt before the gate is even open.",
+   "seconds": 7.73
+  },
+  "3f4beaab881c1576": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Professor. Before we go any further, there is something we need to ask you.",
+   "seconds": 3.81
+  },
+  "14d7123c17ae76c8": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "Of course. Ask.",
+   "seconds": 1.34
+  },
+  "f2762d5dc1056846": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan steps out first and catches his wrench on the gate. It falls, and rings off the pipes like a bell.",
+   "seconds": 5.17
+  },
+  "1fac14c4f484c909": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Nobody breathes. Far down the corridor, something starts to move toward the sound. Shuffling. Then more of it.",
+   "seconds": 6.07
+  },
+  "ac677b5f0ef35be9": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "Do not run. They follow noise. Walk backward. Slowly.",
+   "seconds": 3.76
+  },
+  "46be1a955015610a": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "A shape fills the end of the corridor. Then another. Their heads are tilted, listening.",
+   "seconds": 4.05
+  },
+  "2a8b692b127015bc": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Please be a very tall janitor.",
+   "seconds": 1.65
+  },
+  "a863ab3d2c5cca53": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "A light hits them from behind. Three shots, fast and clean. The shapes drop. A fourth comes out of the dark at Emma's shoulder, and a fourth shot puts it down.",
+   "seconds": 8.73
+  },
+  "f0f48090aeacf2a4": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma looks at the fallen shapes before she looks at the shooter. Stage four. Hollowing. She has read about it for years. She has never stood this close to it.",
+   "seconds": 7.72
+  },
+  "14667f6805a6dde8": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Down. Now. Hands where I can see them.",
+   "seconds": 2.53
+  },
+  "81442ea4c168c8c0": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Hands are up. Hands are extremely up.",
+   "seconds": 2.41
+  },
+  "4652de3536577f12": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Next time you drop something, drop it on one of them.",
+   "seconds": 2.57
+  },
+  "3a0055d613de7cd1": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Thank you. Who are you?",
+   "seconds": 1.2
+  },
+  "1c6cc6ec91b688be": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Sophia. Who are you, and what are you doing down here?",
+   "seconds": 3.53
+  },
+  "df73a6fd48e28683": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Emma Carter. This is Ryan Mitchell. We were sent to find some research records.",
+   "seconds": 4.19
+  },
+  "ccb597b313ddb29e": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Sent by whom?",
+   "seconds": 0.84
+  },
+  "78ccb36c1ec58c13": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "A voice on a radio. It sounds worse when you say it out loud.",
+   "seconds": 3.53
+  },
+  "299c405ac79d97e4": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "And you? What are you doing here?",
+   "seconds": 1.76
+  },
+  "163bbb6031d086b1": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Looking for people who went missing in this building. That is all you need to know.",
+   "seconds": 3.73
+  },
+  "11d0693ebf5c1c5e": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She does not lower the gun all the way.",
+   "seconds": 1.82
+  },
+  "71356f59143fac08": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "I don't know you. For all I know, you work for whoever sealed this place.",
+   "seconds": 3.96
+  },
+  "1d2f9565e5166847": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "A records note says that Dr. Rourke filed what she could not delete in the Forgotten Archives, Level 7. The Professor urges them on.",
+   "seconds": 7.35
+  },
+  "d50658b6ac13c317": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "The archives. If Dr. Rourke left a trail, it begins there.",
+   "seconds": 3.72
+  },
+  "b294fc7d6690ca48": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "And the Director?",
+   "seconds": 0.93
+  },
+  "a0520b09d7a14b37": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "He is somewhere above you. Do not stop.",
+   "seconds": 3.01
+  },
+  "8786718338248bd6": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "On the stairs down, the infected find them one more time. They run. Ryan's pack catches on a rail and tears open, and everything in it goes over the edge into black water: the sandwiches, the spare batteries, all of it.",
+   "seconds": 11.74
+  },
+  "6508380feb80c2ee": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "That was all our food.",
+   "seconds": 1.37
+  },
+  "bd26013fb035d7de": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Keep running.",
+   "seconds": 0.78
+  },
+  "cf318e39a09043eb": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "At the bottom they count what is left. Two bottles of water. One square of chocolate in Ryan's jacket pocket, which he does not mention. One torch, and its beam has started to dim.",
+   "seconds": 9.59
+  },
+  "06cb9e44f120f2d0": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Level seven. Of course. Nothing useful is ever on the floor you are standing on.",
+   "seconds": 5.06
+  },
+  "4e65c1d4e5c0a44d": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Sophia switches the torch off to save the battery and goes first, in the dark.",
+   "seconds": 4.09
+  },
+  "192a32320fb61c33": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "In the barracks passage Ryan is lashing a loose cable out of the way with a strap and a great deal of confidence.",
+   "seconds": 7.33
+  },
+  "8a3df997f2f62055": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "That won't hold.",
+   "seconds": 1.0
+  },
+  "d903494dfec5323b": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "It's a knot. Knots hold. It's their whole thing.",
+   "seconds": 2.35
+  },
+  "163bb61203a500e3": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "It's a reef. It holds until you load it from one side, and then it opens like a flower.",
+   "seconds": 4.67
+  },
+  "2a80645c9fa48785": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "I've never seen a flower open that fast.",
+   "seconds": 2.37
+  },
+  "138641aba0db0a68": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She takes the strap out of his hands and undoes it in one pull.",
+   "seconds": 3.33
+  },
+  "aafb1eee8326ea8b": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Bowline. The rabbit comes out of the hole, round the tree, back down the hole. Say it.",
+   "seconds": 5.17
+  },
+  "cfd4929f0cc7a77f": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "I'm not saying that.",
+   "seconds": 1.04
+  },
+  "25c769c08d7c0aab": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Then you'll tie it wrong.",
+   "seconds": 1.18
+  },
+  "f436838176d0fc4c": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "The rabbit comes out of the hole. Round the tree. Back down the hole. Why does the rabbit do all the work?",
+   "seconds": 4.99
+  },
+  "a91b18f9c92e3a07": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Because the rabbit doesn't get a vote. Again.",
+   "seconds": 2.32
+  },
+  "757e63b4463331c7": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He ties it six times. On the sixth it holds when she hauls on it with her whole weight. She does not smile. She nods once, which from Sophia is a parade.",
+   "seconds": 8.3
+  },
+  "4e9efd2fa52e891b": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "I'll be good at this by Tuesday.",
+   "seconds": 1.76
+  },
+  "604edba773db8469": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "It's Tuesday somewhere.",
+   "seconds": 1.27
+  },
+  "c8c8c92b859d36d7": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "When nobody is looking, Ryan ties it a seventh time. Just to be sure.",
+   "seconds": 4.23
+  },
+  "04dfbcc9ae6e25a3": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The Containment Zone. Glass chambers in a long row, most of them cracked. Something inside the third one turns its head as they pass.",
+   "seconds": 7.19
+  },
+  "bdf3316aaa103997": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Good news, the door is open. Bad news, so is everything behind it.",
+   "seconds": 3.85
+  },
+  "37e3de5501944bf0": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Is everything a joke to you? We are one wrong step from dying down here, and you are doing stand-up.",
+   "seconds": 5.74
+  },
+  "2a3b99111998e716": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Yeah. Sorry.",
+   "seconds": 1.16
+  },
+  "f24c7e14adb5d511": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He walks ahead and checks the next door in silence. For a while nobody says anything at all.",
+   "seconds": 5.34
+  },
+  "8d9fb0f9f0304bc3": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan is out of earshot, testing a hinge with his thumb. The radio speaks very quietly, only to the two women.",
+   "seconds": 6.13
+  },
+  "c9740fd23ef8fd11": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "Go gently with Mr. Mitchell. Three years ago he designed the quarantine wall in Sector 6. He warned them, in eleven pages, what would happen if they poured less concrete than he drew. They poured less anyway, to save money. It held for six days.",
+   "seconds": 14.55
+  },
+  "077cd8d5cbb6938f": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "And then?",
+   "seconds": 0.75
+  },
+  "15732e2a9d826c1a": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "And then it did not. His sister lived on the other side of it.",
+   "seconds": 3.1
+  },
+  "17623e0ddb64f78b": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Sophia looks at Ryan's back for a long moment.",
+   "seconds": 2.55
+  },
+  "fa2b5a5cf1986dd8": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The research lab. On Whitlock's terminal the unsent message still glows: Run. Before anyone has read the panel beside it, the radio speaks.",
+   "seconds": 8.96
+  },
+  "5c2a443d81f70467": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "The left cabinet. The bottom drawer sticks; lift it as you pull. The access code is on a card taped underneath.",
+   "seconds": 7.05
+  },
+  "526a922e31c62364": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan lifts the drawer as he pulls. It opens. The card is taped underneath.",
+   "seconds": 4.49
+  },
+  "834ab518f1b45264": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Okay. That is the thing again.",
+   "seconds": 1.94
+  },
+  "5629b8aafb0aafe0": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "The bottom of the lift. We were going to ask him.",
+   "seconds": 2.14
+  },
+  "68d8ca0c6539d068": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "And then a lot of people tried to eat us, and I forgot my own name.",
+   "seconds": 3.49
+  },
+  "defca8abf8b85d1c": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Ask him what?",
+   "seconds": 0.86
+  },
+  "e8eaa2d636c88ff2": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Who he is.",
+   "seconds": 0.93
+  },
+  "6e162ce67220550f": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She unclips the radio and holds it close.",
+   "seconds": 2.68
+  },
+  "ce67b0bf31720858": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan's thumb stops on the hinge. The cold of the chamber becomes the cold of a street in Sector 6, three years ago.",
+   "seconds": 6.34
+  },
+  "2a465402c2c48b9d": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Sector 6, the first week of the quarantine. Sirens three streets away. A concrete wall across the end of a road, the shuttering boards still on it.",
+   "seconds": 8.39
+  },
+  "e1fd340f7d336677": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "It's not supposed to be pretty. It's supposed to stand.",
+   "seconds": 2.73
+  },
+  "8d3c06a6f163780b": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Your bookshelf is still up.",
+   "seconds": 1.38
+  },
+  "5c83fa66518f2b66": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She waves through the gap before it is sealed. She is on the inside, with the clinic, because she is a doctor and the clinic is where she works.",
+   "seconds": 7.98
+  },
+  "30c50c7540d03da8": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Six days later, at two in the morning, the concrete splits along a seam he had marked in red on page four. Forty-one people are on the wrong side when the crowd comes through.",
+   "seconds": 10.21
+  },
+  "7091380ee78d2316": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Three years later. A row of names painted on the rebuilt wall. Ryan stands in front of one of them: LEAH MITCHELL. He makes a joke to the man selling flowers. The man laughs. Ryan smiles too, but only with his mouth.",
+   "seconds": 12.21
+  },
+  "7d18f8a68f5c41f8": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The street is gone. The hinge is under his thumb, and the chambers are quiet again.",
+   "seconds": 4.12
+  },
+  "319f198c3b2bb29c": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan comes back from the door.",
+   "seconds": 1.57
+  },
+  "a6e26ca615a786b7": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Door is open. You're welcome.",
+   "seconds": 1.63
+  },
+  "db36883292e74a5f": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Nobody laughs. Sophia holds out her spare torch. He takes it.",
+   "seconds": 3.98
+  },
+  "b31a7d7616fe5e58": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "You were right about the knot, by the way. It held.",
+   "seconds": 2.44
+  },
+  "44ce73aad1f4f315": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "I'll put it on my headstone.",
+   "seconds": 1.37
+  },
+  "b33e4f201c4450e8": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "This time Emma smiles. So, very slightly, does Sophia.",
+   "seconds": 3.37
+  },
+  "4acac96f446e0ec7": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan takes the torch and checks the next hinge with it. Concrete, steel, hinges. Things that tell you the truth if you look at them properly.",
+   "seconds": 6.52
+  },
+  "61f10b6a03056fcb": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Who are you? The truth, this time. You knew the valve order. You knew about the lift. You knew which drawer sticks. Nobody remembers which drawer sticks.",
+   "seconds": 7.5
+  },
+  "294dd94da7fea416": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "A long silence. Then he speaks, and his voice is lower.",
+   "seconds": 3.41
+  },
+  "f14821b0115e9e0c": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "You are right to ask. I should have told you sooner. I was afraid you would turn back.",
+   "seconds": 4.13
+  },
+  "90fecfcb9c99a181": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "I worked at Erebos. A clinical consultant, brought in for the human trials. I watched the formula being made, step by step, in that building. I left in 2043, when the first unstable cases appeared. I begged the Director to stop. He would not.",
+   "seconds": 16.74
+  },
+  "7b941dc8108d6fd3": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "He is called the Director. I will not say his name.",
+   "seconds": 2.86
+  },
+  "e3e5027084a12a6b": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "In 2045 the team secretly called me back to help them shut it down. I was inside the night the doors sealed. I got out through an old service shaft. Samuel pushed me into it. He told me to run. I ran. I have not forgiven myself.",
+   "seconds": 13.87
+  },
+  "2a4b020611ac572d": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "You told me you left before the worst of it.",
+   "seconds": 2.14
+  },
+  "95170edddf807d26": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "I did. And then Samuel called me back. I left that part out. It is the part I am least proud of.",
+   "seconds": 5.21
+  },
+  "df646826123addc2": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Then why are you not down here yourself?",
+   "seconds": 1.9
+  },
+  "dccc243d8655e8b4": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "Because the Director believes I died in this mountain. If he learns I am alive, he will find me, and he will kill me. I am the last man who watched that formula being made. If anyone can turn it around into a cure, it is me, and he knows it. That is why I hid my name. That is why I cannot walk through that gate.",
+   "seconds": 17.5
+  },
+  "dd460dc6e1f4568b": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "And that is why I chose you. Not because you were brave. Because you wanted to know. Emma wrote to a committee about Erebos when everyone told her to stop. Ryan filed eleven pages nobody read. People who want the truth that badly do not sell it.",
+   "seconds": 13.75
+  },
+  "45879d86ae0a3ff6": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "The Director wants the original serum. He cannot find it, and I cannot reach it. You can. Please. Not for me. For people like Noah.",
+   "seconds": 7.92
+  },
+  "a6e20d60fa9afb48": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The name Whitlock and the word run match the unsent message on the terminal.",
+   "seconds": 4.11
+  },
+  "c7b9d6652c987505": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Whitlock's message. Run. That is the same word.",
+   "seconds": 2.82
+  },
+  "3a906262b6a0ad3f": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "It is the last thing Samuel ever gave me. I would rather not talk about it.",
+   "seconds": 4.1
+  },
+  "311379d0c296c87a": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "That is... actually a lot of answers.",
+   "seconds": 2.6
+  },
+  "7fdbd824c90de6b8": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "It explains the valves, the lift, the drawer. And he never once pushed us.",
+   "seconds": 3.68
+  },
+  "642f91658689f7ca": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Nobody says anything else. Emma switches the radio off.",
+   "seconds": 3.13
+  },
+  "becf469266749904": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The radio is off. The team has found a dry storeroom and agreed, without saying so, to stop for ten minutes. Emma sits on an upturned crate and looks at her hands.",
+   "seconds": 8.71
+  },
+  "6c3d7e9f9cb130d7": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan sits down beside her, not close. He takes a pencil and the back of a ration card and starts to draw. He says nothing. Sophia pours water into the lid of her bottle and sets it by Emma's boot without looking, then turns her back to keep watch.",
+   "seconds": 13.87
+  },
+  "fed05b6ca2798cf4": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Nobody talks for a while. It is the first time since the gate that nobody has to.",
+   "seconds": 4.18
+  },
+  "a5340b7db4877e96": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Thank you.",
+   "seconds": 0.58
+  },
+  "4f00dd80871173e6": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "For what?",
+   "seconds": 0.62
+  },
+  "b4677456bcd663f2": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "For not saying anything wise.",
+   "seconds": 1.73
+  },
+  "ce5e5d85106021cf": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "I'm saving it for later. It's devastating. You'd cry.",
+   "seconds": 3.07
+  },
+  "a40af7cebfc33bde": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Drink the water.",
+   "seconds": 0.9
+  },
+  "0baa0324f5bc2066": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma drinks the water. Ryan turns the ration card around. It is a very bad drawing of a dog in a hard hat.",
+   "seconds": 5.57
+  },
+  "8ef271df44c766d9": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Structural dog.",
+   "seconds": 1.13
+  },
+  "18e5b0e563c252c5": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "It has no ears.",
+   "seconds": 1.3
+  },
+  "863698a6c7dbc281": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Safety regulations.",
+   "seconds": 1.46
+  },
+  "3b041ed263333c90": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma laughs once, surprised, as if it had been taken from her. Nobody mentions it.",
+   "seconds": 4.4
+  },
+  "8f519e254c93ad3b": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma takes her own pulse without meaning to. Ninety-two. She lets it go.",
+   "seconds": 3.99
+  },
+  "c7bb2012009400ac": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ten minutes are up. Nobody moves. Then Emma reaches over and turns the radio back on, very low, the way you leave a light on in a hall.",
+   "seconds": 8.13
+  },
+  "97b134150ff8ddd2": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan finds the ration card and holds it up to the speaker, like a child showing a drawing to a window.",
+   "seconds": 5.25
+  },
+  "663ecdb5f0923509": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "For the record, I drew a dog in a hard hat. Structural dog.",
+   "seconds": 3.74
+  },
+  "ba6142ddac06664c": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "A hard hat. I approve.",
+   "seconds": 1.61
+  },
+  "5b9e21ff508059dc": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Somewhere under the static, something ticks twice while he waits.",
+   "seconds": 3.07
+  },
+  "0636084df1409874": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "I am not going to say anything useful. I only thought a room is easier with a voice in it.",
+   "seconds": 4.23
+  },
+  "a1e8627bab4e8f05": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Is there anyone waiting for you? When this is over.",
+   "seconds": 2.58
+  },
+  "a769c2f921a4afc6": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "I used to read to someone who could not follow the story. It did not seem to matter. They liked that I was there.",
+   "seconds": 5.54
+  },
+  "416cc609977a62ae": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "That sounds like a good way to spend an evening.",
+   "seconds": 2.02
+  },
+  "8ffe2a8f10ed7a26": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "It was. Keep talking to the people you love, Emma. Even when they cannot follow.",
+   "seconds": 4.52
+  },
+  "6d2cea676bb5ce57": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Nobody answers. Emma leaves the radio on.",
+   "seconds": 2.57
+  },
+  "7133d2fdf1d18566": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Nobody moves for a moment. Then she lowers the gun the rest of the way, but she keeps her hand near it.",
+   "seconds": 5.24
+  },
+  "edc20f914ce129ea": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Then come with us. We are going down anyway.",
+   "seconds": 2.41
+  },
+  "e14a940995265e8c": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "You need someone who can keep you alive in the dark, and I need people who can open doors I cannot. That is the whole deal. It is not friendship.",
+   "seconds": 7.07
+  },
+  "14dec8e35675c204": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "A rescue specialist. How fortunate. I am sorry about Captain Hale. Your unit did not deserve what was done to it.",
+   "seconds": 6.7
+  },
+  "aff2a531610aaa3b": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Somewhere under the static, something ticks twice while he waits for her to answer.",
+   "seconds": 4.12
+  },
+  "a3344ad1ff8caeb0": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Sophia says nothing. She switches her flashlight back on and walks ahead.",
+   "seconds": 4.46
+  },
+  "7dde158204d37ba7": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Okay. First job?",
+   "seconds": 1.59
+  },
+  "d7cbba624b2e512e": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Can you tie a knot?",
+   "seconds": 1.14
+  },
+  "63bcb1a88a42258e": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "I can tie my shoes. Most days. Both of them, if it is an emergency.",
+   "seconds": 4.2
+  },
+  "0ddbea869069632a": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma clips the radio back onto her belt. Whatever she meant to ask at the bottom of the lift, the corridor has knocked it clean out of her head.",
+   "seconds": 7.73
+  },
+  "e01b42061f412a01": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Level 7 is a cathedral of paper. Shelves rise into the dark. Somewhere between the stacks, slow footsteps. Then something scraping along the floor.",
+   "seconds": 8.36
+  },
+  "68f316400ed8c331": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Sophia lifts one hand: stop. Emma pulls Ryan behind a shelf. Nobody breathes.",
+   "seconds": 5.32
+  },
+  "11b8ef48e82e85bd": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Tell me that is a librarian.",
+   "seconds": 1.81
+  },
+  "8374a5a7e9f7c285": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Two aisles over, a man is pressed flat against the shelves with a camera held to his chest. An infected in a torn grey uniform stands an arm's length from him, head tilted, listening to him breathe.",
+   "seconds": 11.13
+  },
+  "48d6c306820708de": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Sophia does not draw the gun. One shot in here would wake the whole floor. She goes the long way round the shelf and puts it down from behind with a length of pipe. It makes less noise than the man's heartbeat.",
+   "seconds": 10.21
+  },
+  "5e251c6409e6a1ff": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The man's camera goes off by accident. The flash lights up all four faces. Sophia's hand goes to the gun on her hip.",
+   "seconds": 6.51
+  },
+  "3b092655c11ee233": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Don't shoot. I'm not dead. I'm a journalist.",
+   "seconds": 2.47
+  },
+  "1e1d485ae18017d2": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "In fairness, from here that is a hard call.",
+   "seconds": 2.36
+  },
+  "8171303617996271": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel (to Sophia)",
+   "text": "Thank you. That was very quiet. It does not mean I trust you. It means I am alive.",
+   "seconds": 4.81
+  },
+  "573af71c37ae8324": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma looks him over the way she would a patient in triage. Thin, dry lips, steady hands. Three days, rationed hard. Before anything else, she asks how much water he has left.",
+   "seconds": 10.33
+  },
+  "515eb91dcdb0f125": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Name.",
+   "seconds": 0.53
+  },
+  "28fe0aac19e69b84": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Daniel Hayes. I write for a living. Wrote. The paper stopped printing my stories about the same time the threats started.",
+   "seconds": 6.15
+  },
+  "cf4cac9d291c44a0": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "How long have you been in here?",
+   "seconds": 1.47
+  },
+  "241c05de65b90901": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Three days. Rations, silence and a very good sense of when to hold my breath. You lot make a lot of noise, by the way.",
+   "seconds": 6.1
+  },
+  "d2a7c8c8cc3f1c8d": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "How did you even get in?",
+   "seconds": 1.1
+  },
+  "b0e0b977859aabe0": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Through a vent on the north face. It drops a long way. I was not the first person to use it. There is a man at the bottom who never got out. Years ago, by the look of him. I took his badge for the record. It is face down in my notebook. I have not had the stomach to turn it over.",
+   "seconds": 14.04
+  },
+  "5db7099e8607fb8e": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan works out the drop from the north-face vent in his head and decides not to say the number out loud.",
+   "seconds": 5.28
+  },
+  "b099e6a9d8332a14": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "A press pass won't open a door in here. What are you after?",
+   "seconds": 3.12
+  },
+  "7dc03589ee9d2ced": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Answers. And before I tell you anything, I would like to know whose side you are on.",
+   "seconds": 4.67
+  },
+  "1ac02bc2eee79ad7": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Ours. We are looking for what the people who worked here left behind.",
+   "seconds": 3.34
+  },
+  "a51562565f2c0160": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Three strangers with a radio, deep in a building somebody is still paying to keep alive. You could be his people. The Director's. Forgive me if I don't hand you my notebook yet.",
+   "seconds": 9.56
+  },
+  "0bc36c947bf41cd8": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "We were about to say the same about you.",
+   "seconds": 1.94
+  },
+  "4af76a2cf16bbe68": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Good. I would think less of you if you weren't.",
+   "seconds": 2.1
+  },
+  "4e821a0136131c76": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "I said the same thing to them. Two days ago.",
+   "seconds": 2.11
+  },
+  "c852e6f469f58451": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "And?",
+   "seconds": 0.3
+  },
+  "d8dbe40ca887b048": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "They make terrible jokes and they haven't shot me. It is a start.",
+   "seconds": 4.04
+  },
+  "2b02c55806842c60": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Then here is what I will give you. Not all of it. Enough to start. It begins with a very ordinary invoice.",
+   "seconds": 5.92
+  },
+  "94906e609a433cb5": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He opens the notebook. Tucked inside are photocopies: bank statements, one payment highlighted in yellow, month after month.",
+   "seconds": 7.01
+  },
+  "5aa80bcde952fdb7": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He slips the container into his coat. From the other pocket he takes a small flat device, the size of a cigarette case.",
+   "seconds": 6.57
+  },
+  "5067143b3bda4cde": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "The medical file says four stages. Fog, Flat, Drift, Hollowing. There is a fifth. I never published it. When a mind has hollowed all the way, one thing is left inside it: a tone I built, and the voice that comes with it. They do not hear you. They hear me.",
+   "seconds": 15.59
+  },
+  "7007149143929700": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "That is how you walked in here. Past all of them.",
+   "seconds": 2.21
+  },
+  "1b0bed8f92d58ecb": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "As easily as a man walks through his own garden.",
+   "seconds": 2.67
+  },
+  "7806ff7c669be67d": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Then why send us? If they let you walk anywhere, why not come yourself?",
+   "seconds": 3.91
+  },
+  "c841906de621f368": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "Because I did not know where it was. Four locks in four people's memories, and no map. And because, Daniel, when there are people who will carry the lamp into the dark for you, gladly, believing it was their own idea, why would anyone walk in front?",
+   "seconds": 13.63
+  },
+  "7a392f51fc108978": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He presses a single key. The vents along the ceiling breathe out a thin grey gas, sweet and stinging. Eyes stream. Every breath burns. A long low tone, felt more than heard, passes through the corridor, and every wall panel in the Core Annex slides open at once.",
+   "seconds": 14.87
+  },
+  "66a4116f6bf777db": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Behind the walls is Holding Ring B, a service corridor Voss quietly filled over four years: first with the sixteen staff he reassigned there in 2045, then with the last unstable subjects he could gather. The tone calls them, and they pour into the corridor in dozens.",
+   "seconds": 16.02
+  },
+  "234e0ea4b63fb5f1": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "I have kept them for you. They have been so patient.",
+   "seconds": 2.58
+  },
+  "5224e702e2a3e163": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The infected move around him like water around a rock. None of them touches him. He walks to a service door behind the incinerator, the container in his coat, and does not look back.",
+   "seconds": 8.88
+  },
+  "ae81d8c19aef29d7": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma is still standing at the east end, where she handed it over. Daniel has caught her by the coat. He hauls her back west toward the vault door, and she fights him for two steps, until she sees what is now between her and the incinerator.",
+   "seconds": 12.68
+  },
+  "6409d85759f15901": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The incinerator door stays shut. The two panels stay dark. The sample the four of them came to destroy is in Voss's coat, and nobody has burned anything.",
+   "seconds": 7.63
+  },
+  "bdaed3a242306699": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Sophia had dropped back to the west end to cover the lift, so she is the only one still near it. The lift is the only way out, through a narrow doorway at the west end, but the wave is already between her and the others.",
+   "seconds": 11.98
+  },
+  "43d87455c0ac4853": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "One of us gets out. One of us tells it. That is all that matters now.",
+   "seconds": 3.75
+  },
+  "d6fdfb5cb951469f": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Come to me. All of you. I'm holding this door. I'm not leaving anyone behind.",
+   "seconds": 4.47
+  },
+  "ee5ada876f9f37f1": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "They cannot reach her.",
+   "seconds": 0.87
+  },
+  "e6600d3bc835ecab": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Two ladders high in the stacks, someone made a camp long before Daniel did: a sleeping bag gone stiff with cold, a camping stove, four tins stacked very neatly, and a radio with its battery taken out.",
+   "seconds": 11.44
+  },
+  "37c043f6e5f493a8": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "I found this the first day. I didn't know whose it was. I didn't touch anything.",
+   "seconds": 4.35
+  },
+  "bc6224607a0f345b": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He takes something from his notebook, where he has kept it flat between two pages, and holds it out to Sophia. An identification badge. NORTHERN RESCUE UNIT 9. CAPT. M. HALE. Under the name, in marker, one word: ASH.",
+   "seconds": 13.48
+  },
+  "e5bb536c8f977f29": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Sophia does not take it at once. Then she does. Ryan, for once, says nothing at all. He sits down on the floor next to her, close enough that their shoulders touch.",
+   "seconds": 8.89
+  },
+  "c855dfc67fc5f10a": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "He always stacked the tins like that. Labels facing out. He said it was so the next person knew what they were eating in the dark.",
+   "seconds": 7.01
+  },
+  "7cdd3a42d0e3825b": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Halfway through the last word her voice goes. She looks down at the badge and for a long moment says nothing at all.",
+   "seconds": 5.63
+  },
+  "33fc2aa68e9d5614": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma kneels in front of her and puts both hands over Sophia's, around the badge.",
+   "seconds": 4.44
+  },
+  "dbaa5e97561cd388": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "You don't have to tell us.",
+   "seconds": 1.1
+  },
+  "e3a99de13276b049": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "I know. I want to.",
+   "seconds": 1.5
+  },
+  "50ab21cb5f1abbac": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The badge is cold in her hand. Then the cold is snow, and the archive is a mountain road in January 2048.",
+   "seconds": 6.92
+  },
+  "087f5603a36481a2": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Northern Rescue Unit 9, forward base on the Calder Ridge road. Snow instead of rain. Four rescuers, one radio van, and a sealed gate that has not opened in two years.",
+   "seconds": 9.86
+  },
+  "79f6d6a225da9316": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Captain, I should go in with you.",
+   "seconds": 1.68
+  },
+  "51c17fe8b92f1115": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "I don't take that one.",
+   "seconds": 1.11
+  },
+  "8b9738f1066e7e8c": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "At the gate he stops, turns round, and walks back to the van. He takes off his scarf and wraps it round her neck, badly, the way he always does.",
+   "seconds": 8.75
+  },
+  "e59de78e972b2f89": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Go on. Before I change my mind about the order.",
+   "seconds": 2.74
+  },
+  "23a48b676d4f05e5": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He grins, raps the roof of the van once with his knuckles, and walks back to the gate.",
+   "seconds": 4.04
+  },
+  "83a35459bbfc6583": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Marcus Hale, whom everyone calls Ash, smiles at everything dangerous. He, Lena Ortiz and Jonah Pike go through the gate. Sophia stays in the van with the radio and a cold cup of coffee.",
+   "seconds": 11.19
+  },
+  "842618ce6b4fc6a0": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Ash? Say again, Ash.",
+   "seconds": 1.96
+  },
+  "b6d9a06b70be36a3": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Static. Ten minutes by the clock. She counts every second of them.",
+   "seconds": 3.54
+  },
+  "980c4c8c74ddc8b3": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Unit 9, all stations. Ash, answer me.",
+   "seconds": 2.88
+  },
+  "b893dfce8c1e224d": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Nothing answers. She breaks the order and runs for the gate. It is locked from the inside, and the keypad is dead.",
+   "seconds": 5.75
+  },
+  "36ae1c5a7310c064": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "By morning there are men in clean coats and a sealed file. A mine collapse, they say. Unit 9 is stood down. The families are told the same.",
+   "seconds": 7.96
+  },
+  "33398434785103d9": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "There was no collapse. I heard his voice. Ten minutes before, he was walking.",
+   "seconds": 4.24
+  },
+  "b03514cb04e667ad": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She quits the unit within the month. Security work pays the rent. At night she follows the beacon records, door log by door log, until one maintenance entrance turns up on a map nobody was supposed to keep.",
+   "seconds": 10.96
+  },
+  "89729101d13efb39": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Somebody lied about this. I'm going to find out who, and I'm going to bring them home.",
+   "seconds": 4.16
+  },
+  "2056798d273ed746": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She tells no one she is going. There is no one left to tell.",
+   "seconds": 3.12
+  },
+  "8147714b75ef6eff": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The snow melts into stone. The badge is still in her hand. Ryan's shoulder is still against hers.",
+   "seconds": 5.11
+  },
+  "7c287ada4bae07e2": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The archive comes back. Sophia is crying without a sound, the way people do when they have practised not doing it. Emma does not let go of her hands. Ryan does not make a joke. Daniel looks away, to give her that.",
+   "seconds": 11.41
+  },
+  "47e1b635962e81c2": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "That's the true version. I never told anyone the true version.",
+   "seconds": 3.26
+  },
+  "f8e6fe9ff81c9a3e": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Thank you for telling us.",
+   "seconds": 1.25
+  },
+  "ebbb4225ad0bfb8c": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Two days ago I thought you were his people. Whoever sealed this place.",
+   "seconds": 3.42
+  },
+  "1755d351559d7bbe": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "And now?",
+   "seconds": 0.57
+  },
+  "b4567d866219fb91": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Now I think you are idiots. My idiots.",
+   "seconds": 2.4
+  },
+  "dfc158400f969759": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "That is the nicest thing anyone has ever called me.",
+   "seconds": 2.77
+  },
+  "f23cd6ecf3361e6a": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Daniel turns his notebook over in his hands. Then he opens it to a page he has kept folded down since the day he arrived.",
+   "seconds": 6.4
+  },
+  "1989da3c947d3a3f": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "You told the true version. I owe you mine.",
+   "seconds": 2.35
+  },
+  "3b26ab8934b6a4c7": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The folded page opens. The archive dims into a newsroom at night, and a message that arrives through a cable that should not exist.",
+   "seconds": 6.92
+  },
+  "d341b6aea23301e5": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Three months later a message arrives, encrypted, signed with a single letter. It comes through the only cable still running out of that mountain: the ventilation monitor someone is still paying for.",
+   "seconds": 10.07
+  },
+  "6dc92cb98818fc20": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Rourke",
+   "text": "You asked the wrong office the right question. They will stop you. I can give you what they will not. Every word I send is shifted by three, the way my husband taught me. Not for secrecy. For luck.",
+   "seconds": 11.46
+  },
+  "7271bc799de0d46a": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Dr. Nadia Rourke. Biochemist, Erebos. She's on the list of the missing.",
+   "seconds": 4.53
+  },
+  "8698a7f8e96b4cb6": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "For a few months she writes to him, never more than a paragraph, never anything he can print without proof. Then: I will give you the full story. Then silence.",
+   "seconds": 8.95
+  },
+  "176833c17de6f3fd": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Her last message is a bundle of encrypted files and one sentence.",
+   "seconds": 3.25
+  },
+  "7fd237dd0e4729e2": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Rourke",
+   "text": "If I go quiet, look for the archive.",
+   "seconds": 2.64
+  },
+  "b029054d265cc364": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Daniel meant to go. He had the coordinates and a car. He also had rent, and an editor who had promised to fire him. He waited a month. Then another.",
+   "seconds": 7.11
+  },
+  "862bdf051bc39b02": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "I waited. That is the thing I never put in the stories.",
+   "seconds": 2.9
+  },
+  "5458dd50b044b8b7": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Three years later he drives to Calder Ridge with a camera, a notebook and a ventilation shaft's coordinates hidden in a dead woman's files. He tells no one. He hopes to find her alive. He expects to find her grave. He wants to know who kept paying for the air.",
+   "seconds": 14.05
+  },
+  "5cf6fa0d83f34ae7": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The newsroom fades. The camp lamp hisses. Daniel folds the page back down.",
+   "seconds": 4.53
+  },
+  "89430ea24299b089": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "She wrote to me for months. She said she had hidden something down here. Something a man would kill to have. She never said what.",
+   "seconds": 6.4
+  },
+  "14da835399460b8a": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "We are looking for the same thing.",
+   "seconds": 1.6
+  },
+  "409e37c8ac1b05ea": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "I had guessed. That is why I am still talking to you.",
+   "seconds": 2.83
+  },
+  "a75a661e882f8005": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Daniel opens the last tin of crackers and passes it along the row.",
+   "seconds": 3.42
+  },
+  "d5484afef2125566": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Things I have eaten in Erebos. One: crackers.",
+   "seconds": 2.75
+  },
+  "2bb4a6c5768afd1e": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Short list.",
+   "seconds": 0.72
+  },
+  "ac8ea053981e547b": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "I am building toward something.",
+   "seconds": 1.3
+  },
+  "e33e870538f52604": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Does it get better?",
+   "seconds": 0.98
+  },
+  "ff7b4c1f8aff6125": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "No. You get better at carrying it up stairs.",
+   "seconds": 2.73
+  },
+  "c3267080480c5f0d": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "That should be on a mug.",
+   "seconds": 1.25
+  },
+  "e6387f22daef0a76": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Don't put it in your notebook.",
+   "seconds": 1.4
+  },
+  "4b13435ee40ba869": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "I'm not.",
+   "seconds": 0.58
+  },
+  "56d26499b15a716f": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He is. She lets him. She passes him the last cracker, clips the badge to her jacket where she can feel it, and turns the lamp down.",
+   "seconds": 7.26
+  },
+  "b53cc19878e8432d": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Morning, or what passes for it on Level 7. Sophia is already on her feet, the badge clipped to her jacket. Her eyes are still red. Nobody mentions it.",
+   "seconds": 8.84
+  },
+  "629d021137c4464b": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Right. Team talk. I have prepared notes.",
+   "seconds": 2.23
+  },
+  "efd00880d8435b60": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "You have not.",
+   "seconds": 0.98
+  },
+  "76802a53507d72fb": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "I have one note. Here it is. Captain Hale is not going to get justice by himself. He is busy. He is a badge. Somebody has to do it for him, and frankly you are the only one of us who can shoot.",
+   "seconds": 11.03
+  },
+  "285d85f47334c460": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "That's your note?",
+   "seconds": 0.77
+  },
+  "d3f797d6e141a457": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Also, crying is excellent for the skin and terrible for stairs, and we have a lot of stairs. So we cry later. I will hold the tissues. Very professionally.",
+   "seconds": 8.59
+  },
+  "ace953af78eb61b8": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Sophia looks at him for a long moment.",
+   "seconds": 1.89
+  },
+  "e92539a26b0c7e00": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Move, Mitchell.",
+   "seconds": 0.97
+  },
+  "ec62345b5e2f104f": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Moving.",
+   "seconds": 0.54
+  },
+  "04713d3b7f7729cd": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She is almost smiling when she walks past him. Almost.",
+   "seconds": 2.93
+  },
+  "062ad193e9521522": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "RECORD 311 DECRYPTED. The last entry of Dr. Nadia Rourke types itself onto the screen, line by line. The group stands in a half-circle. Sophia stands at the door, watching the stairs.",
+   "seconds": 11.64
+  },
+  "61edf8a890d7f51d": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "This is Log 311. Dr. Nadia Rourke, biochemist, Erebos Institute. If you are reading this, I am dead, and someone found the one terminal he did not purge. I will try to say everything in order. I have had a long time to practise.",
+   "seconds": 16.87
+  },
+  "252746a5abecc456": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "The man who did this is Dr. Alexander Voss. Say his name out loud when you have finished reading. I want it said by someone who is not afraid of him.",
+   "seconds": 8.63
+  },
+  "042f6c5f9bf8f433": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "I should tell you who he was, because you will want to believe he was always a monster. It is a comfort, and it is not true. When I met Alexander in 2027 he was the kindest man in any room. He remembered birthdays. He remembered the name of your mother's hospital. In eighteen years I never once heard him raise his voice.",
+   "seconds": 22.26
+  },
+  "cb233f6638267fc7": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "When he listened to you he tapped two fingers on whatever was nearest, like a man playing a very quiet piano. He was tall. Silver already at the temples. His mother had died of dementia. She stopped knowing him two years before the end.",
+   "seconds": 15.91
+  },
+  "fb04e59f61b59956": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "That is why the serum exists. Please understand that. We built Formula X-17 to give people their memories back. Seventeen versions, nine years. The day a monkey recognised its cage mate after six months of nothing, Alexander cried in the corridor. I watched him do it. So did Samuel. We thought we were curing the worst thing there is.",
+   "seconds": 22.29
+  },
+  "a3f2cd928b0db0b3": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "It worked. It rebuilt the pathways dementia burns. We delivered it as an aerosol, no surgery, so a frightened old person could simply breathe in. And then we discovered what a rebuilt brain can do. It can be written to.",
+   "seconds": 14.73
+  },
+  "47f26b190b7c1e5c": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "A memory that was lost could be restored. But a memory could also be placed. A feeling could be turned down like a lamp. And a choice... Thomas Ellery was seventy-one, a retired teacher, our first human success. He woke up, he knew his daughters, he wept. And then he began to agree with everyone. Whatever you said, he said yes, and meant it. Not out of weakness. The part of him that argued had simply gone quiet.",
+   "seconds": 25.68
+  },
+  "5846b2b19ca49ca4": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "Alexander named him Lazarus. I hated that name. I still think of him standing at the window, waiting for someone to tell him what to do.",
+   "seconds": 8.53
+  },
+  "3376e34b5dbf1b05": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "Samuel measured it. In stable subjects, the serum suppresses independent decision-making. They are calm. They are kind. They obey the nearest confident voice. We called them stable because the alternative was worse.",
+   "seconds": 14.34
+  },
+  "2b1f5e834da97fd8": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "The alternative is what you have met in the corridors. About one subject in three: the serum overwrites too much and the brain begins to collapse inward. First the speech. Then the memory it just gave back. Then the restraint. We called that stage hollowing, because that is how the scans looked. A hollow where a person had been. They become violent. They are not evil, whatever you have seen down here. They are what is left when a mind is torn out of the room.",
+   "seconds": 30.75
+  },
+  "9e046ac52ec10aac": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "Alexander wanted to understand them. That is what he told us. Then he wanted to understand how to aim the serum.",
+   "seconds": 6.63
+  },
+  "c38730a361721d8b": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "I can tell you the day I understood. 2041. Samuel found the suggestion logs. Alexander had been testing audio inductions on stable subjects, without telling us, to change what they wanted. A woman who had lost her son. He told her that grief was a message she could stop receiving. She stopped. She smiled. She thanked him. In his log he wrote: Therapeutic. In the margin he had written something else. Scale?",
+   "seconds": 29.23
+  },
+  "82025b239536c605": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "That was the first time he said when instead of if. When it scales. When one voice can reach everyone. He said it so gently. He believed it was kindness. That is the thing I most need you to understand. He was never cruel to anyone he meant to use. He was tender.",
+   "seconds": 15.59
+  },
+  "3238a338f52d95d8": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "He stopped telling us things. He said we were sentimental about free will. He said free will was a luxury that had made the world cruel. Samuel said a world without it was not a world. Alexander said Samuel was tired.",
+   "seconds": 13.7
+  },
+  "e4e504f83d3d7104": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "March 2044. The carrier escaped. Exhaust Shaft 4. A fault, a drop in pressure, and the aerosol poured out of the mountain and into the valley. The town of Lowfield, nine thousand people. The first. Within a week they had Fog. Within a month, Drift. The world named it Hollow Syndrome. They took the word from our word. I saw it on a news feed and I was sick in a sink.",
+   "seconds": 24.89
+  },
+  "9a8aab28c83f5417": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "We could have warned them on the first day. We told Alexander to call the authorities. He said he would. He did not. He waited eleven days. He sat in his office and watched the numbers. He said the data from an uncontrolled spread was the only chance anyone would ever have to understand what the carrier did in the wild. People were dying, and he was taking notes.",
+   "seconds": 23.7
+  },
+  "04832a35f89dc78e": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "I want to be fair. I think part of him knew. I think after those eleven days he could not turn back, because if he turned back, then all of it, his mother, the years, the eleven days, all of it would have been for nothing. So he went forward. That is how it happens. Not one terrible decision. A hundred reasonable ones.",
+   "seconds": 20.27
+  },
+  "004c4256a910663f": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "August 2045. The four of us voted. Tomas, Samuel, Priya and I. Shut it down. Destroy X-17. Publish everything. We wrote the letter. We were going to send it that night. Alexander read it, and he said, very calmly, that he would be in his office, and would we please think it over. Then the doors closed. All of them. He had built Erebos to protect its secrets, and he used it on us.",
+   "seconds": 28.29
+  },
+  "278c2bc7ae1adf02": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "Julian Mercer was with us that night too. Our clinical consultant. He had left in 2043, when the first cases broke, and Samuel begged him to come back and help us shut it down. When the doors closed, Samuel got Julian out, somehow, and told him to run. I never learned whether he made it. I hope he is somewhere far away, hating all of us.",
+   "seconds": 24.42
+  },
+  "25c326eaa3729062": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "That night I took the original sample. Only the original. Every batch after the first carries the strain that makes them hollow. The original is the pure one. With it, Alexander could make subjects who obey and never break. Without it he can only make what you have seen.",
+   "seconds": 17.15
+  },
+  "8084126461077b30": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "We could not destroy it. The incinerator on Level 9 needs two of us, one at each authorization panel, to authorize it. The lockdown had cut its power. So we hid it. We built a vault, Vault Zero, behind the Core Annex, on no map. It has four locks. Tomas built the power. Samuel built the memory. Priya built the password. I built the chemistry. Each of us knows only our own lock. No one knows all four.",
+   "seconds": 28.57
+  },
+  "ce756beea567e458": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "I made sure of that on purpose, so that no one could be made to open it. Not even me. Especially not me. If it is forced, it burns what is inside. That was the point.",
+   "seconds": 10.59
+  },
+  "26c01de53f1f7647": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "Then he began to ask. He took us to the Cells, one at a time. He sat with each of us. He never touched us. People will not believe that. He sat across a table and spoke so softly and asked where it was. He had a little phrase he said every time, to every one of us, a kindness like a key in a lock. I cannot say it anymore. I cannot.",
+   "seconds": 23.6
+  },
+  "9909e327d2e3ff0f": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "Tomas refused. Samuel refused, for four days. Priya refused. Alexander killed them, one by one. I will not describe how. I heard enough through the walls. When he had finished, he thanked each of them. I heard that, too.",
+   "seconds": 14.28
+  },
+  "750569a4b7d6a953": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "He never found me. I have counted three hundred and eleven days since the doors closed. For most of them I lived in the old ventilation control room, where one cable still ran out of the mountain. That is how I wrote to a reporter.",
+   "seconds": 14.48
+  },
+  "07c20a5b6d722481": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "Eleven days ago, when the footsteps began, I moved to this block, because it is lined with lead and nothing travels out of it, no signal, no sound. He does not know where I am.",
+   "seconds": 11.74
+  },
+  "8171b543110f4e90": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "He does not know where the vault is. He knows only that it is somewhere inside Erebos, because the sample never left, and because Priya told him so at the end. I think she meant it as defiance. I think she meant it as a joke. That is all he has.",
+   "seconds": 14.63
+  },
+  "404c6c4dc0882b14": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "He cannot force the vault. He cannot guess it. So he will wait. He is patient. You have no idea how patient. And when he understands that no one here will open it for him, he will find people who can. People with a reason to come.",
+   "seconds": 14.02
+  },
+  "6b8cbc510ca6f454": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "So if you are reading this, you came a long way for it. Whoever brought you, and whatever they promised: trust what is in this record, not the promise. Do not hand it to anyone.",
+   "seconds": 10.15
+  },
+  "1bff7f4799b2c00e": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "I should have destroyed it. That is the part I cannot forgive. I came down here to reach the incinerator and I could not reach it alone, and I could not open the vault alone, and I could not keep running. Tonight I heard footsteps on the stair. Patient ones. The kind that are not in a hurry. If he finds me he will sit with me. He will ask me gently. And I do not know that I am stronger than Samuel. I do not want to find out.",
+   "seconds": 25.63
+  },
+  "3648ccea46fc652c": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "So I am going to make sure he never gets the chance.",
+   "seconds": 2.95
+  },
+  "01ca50ffa45722f2": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "I have left a trail. It is not a map. Alexander would have found a map. It is four people's memories, and he does not have those. Go down. Past the sixth cell there is a lift that goes lower than the plans admit. At the bottom, four doors. Mine is the chemistry: do not use the card upstairs, use the final formula in the true bay. Tomas's is the wiring, sorted like the colours in his daughter's drawing.",
+   "seconds": 25.65
+  },
+  "ec8eb050843dcba8": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "Samuel's is the Memory Room: put the three photographs in the order we lost them. Priya's is a password: three words we swore to one another. The thing he made. The first one he woke. And what we must do. You have heard all three before. You walked through them to get here.",
+   "seconds": 16.27
+  },
+  "4e3168d1e7f7ea8e": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "Understand what it is. It is not a medicine. It is the carrier. Every case of Hollow Syndrome on this earth began as a breath of what is in that box. If anyone has told you it is a cure, they told you what you wanted to hear. There is no cure yet. Someone will have to find one from these records, slowly, the honest way. It will not come out of that vault.",
+   "seconds": 22.84
+  },
+  "9fe249943fd60197": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "Take the sample to the incinerator. Both panels. Burn it. Please do not keep it for a cure. There is none in it.",
+   "seconds": 6.73
+  },
+  "48e60d932bed1932": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Dr. Rourke",
+   "text": "That is all. I am tired. The lamp is going. Daniel, if you are reading this, I should have sent it sooner. I am sorry.",
+   "seconds": 7.67
+  },
+  "9167409be8a980d5": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The entry ends. The terminal logs one last event, time-stamped the same night: movement on the stair, slow and unhurried.",
+   "seconds": 7.69
+  },
+  "c52bd871edba759a": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Nobody speaks for a long time. Daniel has sat down on the floor with his back to the wall. Emma's hand is over her mouth.",
+   "seconds": 6.1
+  },
+  "bee9024a6bfd8b17": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan sits down next to Daniel and takes something wrapped in foil out of his jacket: the last square of a chocolate bar that has survived three floors, a stairwell, and a man who swore he had lost all his food.",
+   "seconds": 11.88
+  },
+  "f3ac67a486050c8c": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "I was saving it for a worse day. I think this qualifies.",
+   "seconds": 3.07
+  },
+  "c8d5ddbafde751ce": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "I don't need",
+   "seconds": 0.72
+  },
+  "cb6742e49f54e1c6": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Half. It has gone a bit soft.",
+   "seconds": 1.95
+  },
+  "edd7fedbc8607492": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "So has everything.",
+   "seconds": 1.09
+  },
+  "56a27541e50af35c": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "She wrote to me for months. I thought she was waiting for me to be brave.",
+   "seconds": 3.61
+  },
+  "afffe7b39f9f93f4": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "She was waiting for someone to come. You came.",
+   "seconds": 2.31
+  },
+  "721387c991c5c56a": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "She asked for his name said out loud.",
+   "seconds": 1.83
+  },
+  "ce74d181fd7c7048": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Alexander Voss.",
+   "seconds": 1.22
+  },
+  "338b5c3ea155e844": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Nobody answers. The name sits in the room.",
+   "seconds": 2.28
+  },
+  "1f2ae7c543d4ba79": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Voss is the Director. The man the Professor warned us about.",
+   "seconds": 2.89
+  },
+  "c4da140cab6a91f2": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "And the consultant. Julian Mercer. Left in 2043, called back by Samuel, got out the night the doors closed. That is the Professor. That is exactly the story he told us.",
+   "seconds": 10.17
+  },
+  "5c092faf1b499f16": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "So he was telling the truth.",
+   "seconds": 1.32
+  },
+  "71baeab1c18b4bff": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "About that.",
+   "seconds": 0.85
+  },
+  "d7535458b800452a": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Not about the rest. He told me the sample was the beginning of a cure. She says it is the carrier. She says it is the thing that did all of this.",
+   "seconds": 6.78
+  },
+  "031ff55723d4573e": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Then he lied to you.",
+   "seconds": 1.23
+  },
+  "f431f7279178c02e": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Or he hoped. He watched it being made. Maybe he believes there is a road back in it. Maybe there is.",
+   "seconds": 5.45
+  },
+  "ab76fd9bae46e2b6": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "She spent years with it. She says there isn't.",
+   "seconds": 2.35
+  },
+  "069d8d89aff3ccda": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Lowfield. March 2044.",
+   "seconds": 2.55
+  },
+  "60f4e1d71c65a09a": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Em?",
+   "seconds": 0.34
+  },
+  "f8c4bcc853d53a16": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "It is on Noah's admission sheet. Transferred from Lowfield. It doesn't say why. It doesn't say when it started. Nobody wrote that down.",
+   "seconds": 7.09
+  },
+  "69bbd6b27859b666": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "That doesn't have to mean anything.",
+   "seconds": 1.54
+  },
+  "3e946a4f53d096cc": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "No. It doesn't have to.",
+   "seconds": 1.59
+  },
+  "3561f4cd55dd1234": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Then that thing may have made him what he is. And you want to keep it.",
+   "seconds": 3.55
+  },
+  "0d808308c551dcb5": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "I want to keep him.",
+   "seconds": 0.97
+  },
+  "5b8bc2f148bda1ab": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Silence. Somewhere far above them, water drips onto paper.",
+   "seconds": 3.09
+  },
+  "3a228b486866aaa6": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "We burn it. I am sorry, Emma. I came here for her, and that is what she asked.",
+   "seconds": 4.25
+  },
+  "2d5f7919f172e998": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "We burn it. Hale went in for twenty missing people. This is what took them.",
+   "seconds": 3.8
+  },
+  "127475ad5e51e89c": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan looks at Emma and waits. He is the only one who does not say a word.",
+   "seconds": 4.06
+  },
+  "e0470686779eb8e0": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "We burn it. And then we find the real one. The slow way. Her way.",
+   "seconds": 4.18
+  },
+  "991b83cd37ea23a9": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Her way. I will carry the snacks.",
+   "seconds": 1.9
+  },
+  "a5959ad167bb29bb": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "As the lift drops below the lead lining, the receiver crackles. The Professor's voice returns, gentle, a half-second late.",
+   "seconds": 6.76
+  },
+  "4de531929923b363": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "Emma. Ryan. You have been silent for a long time. Are you all right?",
+   "seconds": 3.82
+  },
+  "44943da86434b73f": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "We found Dr. Rourke. She left a testimony. She names him: Alexander Voss.",
+   "seconds": 4.9
+  },
+  "84491f6ecab007e5": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "Alexander. I have not heard anyone say it aloud in six years. Thank you for saying it.",
+   "seconds": 4.69
+  },
+  "926a6bb41578abde": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "She says the sample is not a cure. She says it should be burned.",
+   "seconds": 2.8
+  },
+  "c3dc20a72cd1c71c": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "Then she was braver than I was. If she says burn it, burn it. I would rather lose the hope than let him have it. Is there a way down?",
+   "seconds": 6.63
+  },
+  "410d83f125059fab": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "A lift past the cells.",
+   "seconds": 1.31
+  },
+  "26c8db67a1c54315": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "Then take it. Carefully. The deeper levels hold the worst of him.",
+   "seconds": 3.31
+  },
+  "a0601d2e1eb3c5c8": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The corridor of the Core Annex runs west to east. At its west end is the lift, behind a narrow doorway. Halfway along it is the round vault door. At its east end is the incinerator door. The four are walking east with the sample, toward the incinerator, when a hidden door beside it opens.",
+   "seconds": 16.54
+  },
+  "40f323b99e1214a5": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "A man steps into the light and stands between them and the incinerator door. He is tall, thin, in a plain dark coat, his hair gone almost white. He stops six meters away and says nothing. He is listening. His hand rests on the steel rail beside him, and two fingers tap it: two soft taps, very quiet.",
+   "seconds": 16.71
+  },
+  "9c92ea8bcf46c135": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma knows the sound before she knows the man. The gate relay on the first night: something ticking under the static. The corridor where Sophia stayed silent. The storeroom, the radio on low, a drawing of a dog held up to the speaker. Every time he waited for an answer.",
+   "seconds": 14.63
+  },
+  "636e7a51569f6668": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "It was you. Every time you listened.",
+   "seconds": 2.11
+  },
+  "548ca69087ba6c5b": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She takes the photograph from the Memory Room out of her coat: the team on the mountain path, uncut. The tall man beside Rourke, one hand on her shoulder. Thirty years younger. The same face.",
+   "seconds": 10.52
+  },
+  "3dfdc8711766d7e6": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "Hello, Emma.",
+   "seconds": 0.69
+  },
+  "a088e4ec028a85dc": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "His voice is the one from the radio, but without the static. Deeper, softer, and far more familiar.",
+   "seconds": 5.29
+  },
+  "2a0a1f8f52dd12f2": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Captain Hale. You said his name on the first night. I never told you his name.",
+   "seconds": 3.84
+  },
+  "aeb9660453d8f7a8": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Professor?",
+   "seconds": 0.77
+  },
+  "ffc94e5edc41d776": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "I answer to that. I have answered to worse. My name is Alexander Voss.",
+   "seconds": 4.09
+  },
+  "522e7301b988187e": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "Please. Take your time.",
+   "seconds": 1.56
+  },
+  "546cac131193d984": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "That's it. That's the phrase. The one she couldn't say.",
+   "seconds": 2.91
+  },
+  "99885d2dd7009abd": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "No. You are Mercer. The consultant. Samuel pushed you into the old service shaft and told you to run.",
+   "seconds": 5.54
+  },
+  "febc511e49579d02": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "The old service shaft?",
+   "seconds": 1.24
+  },
+  "314b7b41f82f394b": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Daniel takes the badge out of his notebook, the one he has kept face down for four days, and turns it over for the first time. CLINICAL CONSULTANT. DR. J. MERCER.",
+   "seconds": 9.46
+  },
+  "24fb8754d995f8e4": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "The vent on the north face drops straight into the old service shaft. This man is at the bottom of it. He has been there since the doors closed. He never ran anywhere.",
+   "seconds": 8.84
+  },
+  "24f9223ed851b526": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "Julian. A good man. Samuel did push him into that shaft, and did tell him to run, and somebody had already cut the ladder. Julian told me his whole story once, over coffee, years before. It was a very good story. When I needed one, I wore it.",
+   "seconds": 14.34
+  },
+  "246660df4b6d5831": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "You are wearing a dead man.",
+   "seconds": 1.5
+  },
+  "c8e62ad6b9e34a32": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "I find the most believable lies are made of true bricks.",
+   "seconds": 2.98
+  },
+  "b311c6a3685e6089": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "I trusted you. I never told you about Leah. I never told anyone. And you told them for me.",
+   "seconds": 4.7
+  },
+  "cad1bf3d16aede60": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "I read the names painted on your wall in Sector 6. It was very moving.",
+   "seconds": 3.98
+  },
+  "fccc2f10bcf4c945": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "You told us the Director was hunting you.",
+   "seconds": 1.88
+  },
+  "3d38e1127911f964": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "And you believed me. I confess I was rather proud of that.",
+   "seconds": 3.04
+  },
+  "605c5201b75fb7a9": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Whitlock. Samuel told me to run. You used his last message.",
+   "seconds": 3.61
+  },
+  "2214b0444520358f": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "I read it on his terminal, the night he died. He never sent it to anyone. He never gave me anything.",
+   "seconds": 5.83
+  },
+  "dc5270601f015741": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "I knew the sample was somewhere in Erebos. I did not know where. Four locks, built from four people's private lives, and I had been so careful to remove the four people who could open them. I tried once with a rescue team. They were brave and in a hurry. They opened the wrong door.",
+   "seconds": 15.22
+  },
+  "fe91672d336bf0cd": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Marcus.",
+   "seconds": 0.84
+  },
+  "04aedb6541e7e07f": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "Captain Hale was very persistent. I am sorry, Sophia. I truly am.",
+   "seconds": 4.4
+  },
+  "ae5eff93ecb04c89": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "And you, Daniel. Nadia was careful about everything except one thing. She answered your letters.",
+   "seconds": 5.11
+  },
+  "e959f42f7fc7a0b9": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Her testimony is true, every word. And you told us a sad story and let us walk through the dark for you.",
+   "seconds": 5.29
+  },
+  "dc4ea0b8dbd151a0": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "I did not make the dark. I only walked behind you with a light.",
+   "seconds": 3.16
+  },
+  "c7fcfbffdeb15f4d": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "So I changed my method. I stopped sending bait and began sending kindness. I read everything you ever wrote. Emma, your paper, your letter, the footnote on page eleven. Ryan, your eleven pages, and the names on the wall. Sophia, every beacon request you filed, every one refused. Daniel, your stories, and the month you waited.",
+   "seconds": 17.58
+  },
+  "f58ad32422e571bb": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "I did not choose you for your skills. Skills can be hired. I chose you for what you loved, and for what you could not forgive yourselves. That is the handle on every human being. Find it, hold it gently, and you can carry a person anywhere.",
+   "seconds": 13.72
+  },
+  "aedcf6ebee92b5ae": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "That is not cruelty. It is the oldest truth in medicine. We break where we feel. My mother stopped knowing me two years before the end. Every morning she was afraid of the stranger by her bed, and every morning I told her who I was and watched it frighten her again. People call forgetting the tragedy. It was the fear.",
+   "seconds": 17.71
+  },
+  "1d706f4c28c1dd81": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "Every war you have ever read about began with someone who felt too much. Grief. Pride. Fear. Love. X-17 does not take them away. It turns them down, like a lamp. With the original strain, every subject is stable. Every one. A world that is gentle and quiet and kind. Nobody afraid. Nobody alone.",
+   "seconds": 19.27
+  },
+  "48647a6d718fc623": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "It is the gentlest voice they have heard in the whole mountain. For one moment, standing in the dark, it is almost possible to agree with him. That is the most frightening thing about it.",
+   "seconds": 8.73
+  },
+  "2a2c308e5ea30a3c": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Drift. The Quiet Lines. Forty-one million people behind fences.",
+   "seconds": 3.99
+  },
+  "07517696c7b5e834": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "Waiting. You said it yourself in the chamber, Emma: an instruction set. You stopped one sentence short. An instruction set needs something to run it. The fences were built by people who believed they were holding a plague. For five years they have kept my work fed and warm and safe, and I did not have to ask once.",
+   "seconds": 18.77
+  },
+  "d052b146abb68e4e": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "The wall in Sector 6.",
+   "seconds": 1.34
+  },
+  "a64f1160771d564e": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "The same consortium paid for it, and cut the concrete by a third. Your calculations were sound, Ryan. I read the invoices. I thought you would want to know. Their economy, not my cruelty. And the paint was mine. I never missed a name.",
+   "seconds": 13.05
+  },
+  "daefe0754a859c4b": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "You paid for the paint.",
+   "seconds": 1.22
+  },
+  "52c3722559161508": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "It should feel like a gift. It lands like a blow: the one thing Ryan wanted most was handed to him by the man who made it necessary.",
+   "seconds": 6.95
+  },
+  "e9692d07ee5c0cc9": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The lift past the sixth cell is old and slow, and nobody tries to talk over it. The four of them sit on the floor of the cage with their backs to the bars.",
+   "seconds": 7.57
+  },
+  "9b254c4ecce3840a": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Daniel writes. He has written everything since the archive: the log, the names, the vote. Ryan watches him fill a page.",
+   "seconds": 6.97
+  },
+  "6f31e5c1fefb1be9": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "You are going to run out of notebook.",
+   "seconds": 1.45
+  },
+  "445549853d6395e5": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Then I will write on you.",
+   "seconds": 1.13
+  },
+  "7b11f73d8417426a": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma holds the photograph of Noah and does not look at it. Sophia keeps one hand on the badge.",
+   "seconds": 5.86
+  },
+  "67024ad7af412429": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "If Noah were in this lift he would ask whether it was raining. She has no idea what she would tell him.",
+   "seconds": 5.21
+  },
+  "607490996f32c38f": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan thinks about a bookshelf, for no reason at all, and laughs once, quietly. Nobody asks.",
+   "seconds": 5.45
+  },
+  "c89d0253f4433920": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The lift settles. Sophia hauls the gate open. \"Hands,\" she says, and for once nobody makes a joke.",
+   "seconds": 5.63
+  },
+  "f8fea3d6cf9ab62b": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "They call it Hollow Syndrome. They named it after the one in three I failed. The other two have no name, because they trouble nobody. They sit at their windows and wait to be told what they need.",
+   "seconds": 10.36
+  },
+  "239922fedea477a4": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Noah doesn't ask for anything anymore.",
+   "seconds": 2.1
+  },
+  "bbda45d7f2ee9242": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "No. That is the kindest thing about it.",
+   "seconds": 2.09
+  },
+  "822a7a5d06d85d30": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "A world that obeys you.",
+   "seconds": 1.38
+  },
+  "4cabdd5ace05a635": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "A world that is spared. Think of Noah. I could make him calm. Painless. Content for the rest of his life. He would call you by name every morning, and mean it.",
+   "seconds": 8.54
+  },
+  "2f1f484e28e29e1a": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "He would be a puppet.",
+   "seconds": 1.2
+  },
+  "f8566df5abd504bd": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "He would be happy. I have never understood why people prefer a suffering they choose to a peace they are given.",
+   "seconds": 5.45
+  },
+  "9520507f11b0dd3e": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "My scans. They were too tidy. I put it in a footnote.",
+   "seconds": 3.36
+  },
+  "dfdb476d37802059": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "Written, not burned. You were the only person alive who read them correctly. I admired that. It is part of why I wanted you here.",
+   "seconds": 6.98
+  },
+  "155bb7a7ecb71ba2": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Did you do this to him? To Noah?",
+   "seconds": 1.68
+  },
+  "285afceae48d262d": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "I never met your brother, Emma. Lowfield was nine thousand people, and then a world. Whether he reached that window by my hand or by the wind, I cannot tell you. I find I am sorry that I cannot.",
+   "seconds": 11.27
+  },
+  "072aed7e4854126c": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Everything you have said is in this notebook. Every word.",
+   "seconds": 2.77
+  },
+  "9de0cc3f1cf76c98": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "Paper is a fragile thing, Daniel. The vault's purge is disarmed. You disarmed it, with your own hands, all four of you, beautifully. I will not take the sample from you. I would like you to give it to me.",
+   "seconds": 10.76
+  },
+  "f6e5e1d0021066d6": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "No. We burn it.",
+   "seconds": 1.28
+  },
+  "0d47c5e3a6dc7b44": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "Then let me show you something first.",
+   "seconds": 1.92
+  },
+  "ee27179f67274a96": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He turns a small tablet toward her. On the screen, live, a room she knows: the care home, the rain on the window. Noah sits in his chair. A man in a clean coat stands behind it, very still, one hand in his pocket.",
+   "seconds": 12.75
+  },
+  "1b3b2cd176cb38f0": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "The Halden-Marsh Foundation pays for that room. It pays for his nurses. It pays for the man behind his chair, who is waiting for a message from me. Your brother has been in my care, Emma, since the day you said yes.",
+   "seconds": 12.6
+  },
+  "3964750308b96975": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "You said you would never use him to persuade me.",
+   "seconds": 2.08
+  },
+  "0eec6d89c7846a20": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "And I did not, until now. I keep my promises for exactly as long as they are useful.",
+   "seconds": 4.74
+  },
+  "f2edfec1db04e286": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "Give me the sample, and he sleeps tonight, and wakes tomorrow, and asks whether it is raining. Keep it, and he does not wake.",
+   "seconds": 7.87
+  },
+  "30ff5d09160e4ff6": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Emma. Don't.",
+   "seconds": 0.8
+  },
+  "e69b457d8bd7fe1b": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Em...",
+   "seconds": 0.44
+  },
+  "c8346e67e625fa03": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "On the screen, Noah lifts one finger to the fogged glass and writes his name. Then, pressed harder, his name again.",
+   "seconds": 6.52
+  },
+  "2b172acbddb64d6a": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Emma walks forward and puts the container in Voss's hand.",
+   "seconds": 3.04
+  },
+  "e35cecb3d045b010": {
+   "voice": "professor",
+   "speaker": 498,
+   "who": "Voss",
+   "text": "Thank you.",
+   "seconds": 0.68
+  },
+  "8b6396cd75092c8e": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Daniel's notebook falls open. The page is in a younger, hungrier hand: a newsroom at night, four years ago.",
+   "seconds": 5.69
+  },
+  "3110e4ef6b928c38": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "A newsroom after midnight, four years earlier. Half the lights are off. Daniel Hayes has been given a dull story about a charity audit, and cannot stop reading the wrong page.",
+   "seconds": 9.54
+  },
+  "65540e7113386f29": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Halden-Marsh Foundation. A monthly payment to something called Calder Services. Ventilation maintenance, Calder Ridge.",
+   "seconds": 6.37
+  },
+  "57881de59fdc7c0d": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Erebos closed in 2045. A collapsed mine. So who maintains the ventilation in a collapsed mine?",
+   "seconds": 6.66
+  },
+  "37bc54eb75b2091c": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He finds the same payment, the same amount, month after month. Someone is still paying for air.",
+   "seconds": 5.28
+  },
+  "d83834d4b00f2733": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "It's a mountain that is being kept breathing.",
+   "seconds": 2.25
+  },
+  "b34d681c29b2a8fc": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He does not drop it. Within a week his tires are slashed, and an anonymous email says one word: STOP. His editor kills the story. He keeps digging at night.",
+   "seconds": 9.46
+  },
+  "1a969ad9f0f73faa": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He prints every statement and keeps them in a notebook he never leaves on his desk. Someone is still paying to keep a dead mountain breathing. He wants to know who.",
+   "seconds": 8.3
+  },
+  "32543c15fd63f843": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The page turns. The dust and glue of the archive return, and Daniel closes the photocopies back into the notebook.",
+   "seconds": 6.73
+  },
+  "1627e172993420d9": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The notebook closes. The smell of dust and old glue returns.",
+   "seconds": 3.83
+  },
+  "827af06619493ce0": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "That is the part I can prove. Someone pays for the air down here. Every single month.",
+   "seconds": 4.42
+  },
+  "735cf9ca67e2de31": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "And the rest?",
+   "seconds": 0.67
+  },
+  "bb53247f480d687a": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "There was a source. Somebody inside wrote to me, every letter shifted by three, like a schoolchild's code. That is all you get. The rest is mine until I know what you are worth. No offence.",
+   "seconds": 10.51
+  },
+  "d97c91ff13908e3c": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Some offence. Mild. Recoverable.",
+   "seconds": 2.48
+  },
+  "37ff304f8b2de60e": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan sits down heavily on a box of files and puts a hand to his forehead.",
+   "seconds": 4.02
+  },
+  "82d5e8bb5d8353ad": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Speaking of what we are worth. We lost all our food in a stairwell. I am fading. I can see a light. There is a sandwich in it.",
+   "seconds": 6.51
+  },
+  "737137169aee786a": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "It has been six hours.",
+   "seconds": 1.34
+  },
+  "21ef3d3c3177ea7a": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Six hours is a long time for a growing engineer. Tell my mother I was brave. Tell her I was very handsome.",
+   "seconds": 6.03
+  },
+  "28c96a33521454dc": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Daniel looks at him for a long moment. Then he unzips his pack: tins, crackers, a bag of dried apricots, a sealed packet of batteries.",
+   "seconds": 8.21
+  },
+  "c261726fe67b2e26": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Three days of food. I rationed for one. Take some before you faint on my evidence.",
+   "seconds": 4.23
+  },
+  "7a7b551732a05cae": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Oh. Oh, thank you. You beautiful, suspicious man. I take back everything I nearly said.",
+   "seconds": 5.45
+  },
+  "b76dfe54274fa177": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "You didn't say anything.",
+   "seconds": 1.14
+  },
+  "041163d0f85d2988": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "I thought it very loudly.",
+   "seconds": 1.42
+  },
+  "18b7d46e6668a5a5": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Ryan Mitchell, by the way. Engineer. Yours forever, or until the apricots run out.",
+   "seconds": 4.92
+  },
+  "2753e47eef0a7aa1": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Daniel tosses the batteries to Sophia without being asked. Her torch has been fading since the stairwell. She catches them, looks at him, and nods once.",
+   "seconds": 8.06
+  },
+  "9e8d951bfc4073e9": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "Thanks.",
+   "seconds": 0.66
+  },
+  "911c59998ad222ec": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Your light has been dying for an hour. I noticed. Noticing is the job.",
+   "seconds": 3.7
+  },
+  "f7a2b636e5c5976a": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "So here is what I noticed. Mitchell. Engineer. Sector 6.",
+   "seconds": 3.9
+  },
+  "d0c6c57a79ea70e4": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Here we go.",
+   "seconds": 0.74
+  },
+  "9e086a7497eab768": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "I wasn't on that story. But I remember the front page. SECTOR 6 WALL FAILS AFTER SIX DAYS. ENGINEER NAMED. Just the engineer. Nobody else.",
+   "seconds": 8.24
+  },
+  "02b526054e7cd49a": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "So which is it? Did you get it wrong?",
+   "seconds": 1.96
+  },
+  "dfa0c8e0f972d986": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "No. They poured less concrete than I drew. I wrote eleven pages before the first load was poured, saying what would happen if they did, and where. I marked the seam on page four.",
+   "seconds": 10.24
+  },
+  "4ded4da3ca3e051c": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "It went where I marked it.",
+   "seconds": 1.25
+  },
+  "5db067a30638f3c0": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Then why was it only your name on the front page?",
+   "seconds": 2.64
+  },
+  "77c88bbfc52ef6b8": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Because mine was on the drawing. Theirs was on the cheque.",
+   "seconds": 3.08
+  },
+  "c6680bf132bf76c4": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Daniel writes it down. He does not apologise. He does not ask again.",
+   "seconds": 3.87
+  },
+  "e997a5d4abbd1e05": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The Professor welcomes him over the radio. Daniel declines an earpiece and keeps his radio on receive only.",
+   "seconds": 6.21
+  },
+  "8b0585e1b3cfa586": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "I don't wear other people's leash.",
+   "seconds": 1.75
+  },
+  "f8f6ccdf80f9e87e": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor (radio)",
+   "text": "Mr. Hayes. I read your series on the shell companies. It was the first honest reporting I had seen on this place. I am glad you are alive.",
+   "seconds": 7.44
+  },
+  "2c920eeab0a76a01": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Funny. Nobody who read it ever said so.",
+   "seconds": 2.39
+  },
+  "63d8016992868155": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She braces the pipe against the door frame. Behind her the knocking, ahead of her the dark. Somewhere in her head, a clock starts to run.",
+   "seconds": 7.56
+  },
+  "bc27dc7b753b1abc": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The radio van. Cold coffee. The clock on the dashboard.",
+   "seconds": 3.59
+  },
+  "04e7233e0347d908": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She counted every second of those ten minutes. She has been counting ever since. Hale. Ortiz. Pike. Four names, if she counts the one who stayed outside.",
+   "seconds": 8.38
+  },
+  "6f86c9b202525617": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The beacon had been silent for two years. Someone woke it. Someone knew exactly who would come.",
+   "seconds": 4.82
+  },
+  "342967b700f88913": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "I still don't take that one, Ash.",
+   "seconds": 1.76
+  },
+  "65012c1a6712dd9c": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The clock stops. The door shudders under her shoulder. She is not in the van. She is in the doorway, and this time she is not on the wrong side of it.",
+   "seconds": 7.44
+  },
+  "83d29aa9c7fc2968": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She plants herself in the doorway with a flare and a length of pipe, so that the others always have somewhere to run to. She unclips the badge and presses it to the door frame, where she can see it. She holds the lift doorway while the corridor between her and the others fills. The gas thickens.",
+   "seconds": 16.25
+  },
+  "f5d766be6a35ac2d": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The vault has a manual pressure door, halfway along the corridor between Sophia and Voss. Ryan, Daniel and Emma reach it. Ryan shoves Daniel and Emma through. The wheel that seals the door is on the corridor side. If he seals it, the two inside get a few more minutes, and a few more minutes is a chance. He turns it.",
+   "seconds": 16.45
+  },
+  "a95fe0d75759467b": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "His hands find the iron wheel. For a moment they are somewhere else: a tablet screen, a drawing laid over an old survey, a perfect fit.",
+   "seconds": 7.81
+  },
+  "41af573ac1bb3dd3": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The old survey, the new drawing on top of it. The bolt pattern matches to the millimeter.",
+   "seconds": 4.42
+  },
+  "d5e25789978f8ee3": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "I need someone who can open what is mechanical and restore what is electrical.",
+   "seconds": 4.19
+  },
+  "6021254e3b3010b3": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He had taken it for a compliment. He had been so grateful to be asked.",
+   "seconds": 3.23
+  },
+  "88e09491407cd876": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "It matched because it was made to match. He was never an engineer to that voice. He was a pair of hands.",
+   "seconds": 5.55
+  },
+  "6b23c82cff2f88c4": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The tablet goes dark. The wheel is cold and heavy in his hands. For the first time in this whole mountain, he is the one choosing what they are for.",
+   "seconds": 8.42
+  },
+  "fb0bc6aa3414dde9": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Great. Another door that wants to kill me.",
+   "seconds": 2.01
+  },
+  "bf604cdb00519bf4": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The door closes. He takes the strap from his pack and ties the wheel to the frame with the knot Sophia taught him in the dark: out of the hole, round the tree, back down. It is the only knot he has ever got right the first time. Through the glass he turns to face the corridor, quiet and steady. He does not make a joke. He thinks of a wall in Sector 6, and of standing in front of it, just once, saying nothing.",
+   "seconds": 21.12
+  },
+  "f445d811279b7114": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Inside the vault, Daniel shoves Emma into the narrow alcove behind the pedestal, the only place in the room with stone on three sides, and takes the doorway himself. Above the pedestal is the only thing that might be a way out: an air duct, too narrow for him, just wide enough for Emma. He takes out his notebook and writes faster than he has ever written.",
+   "seconds": 20.53
+  },
+  "b4901352b2e9ae07": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The notebook is warm in his hand. It has fallen open to a page from four years ago.",
+   "seconds": 4.21
+  },
+  "6d9d887c03dad19b": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The newsroom. A message on the screen, every letter shifted by three.",
+   "seconds": 3.85
+  },
+  "411134e3eb940755": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The car keys are on the desk. He looks at them. He looks at the clock. He decides it can wait until Monday.",
+   "seconds": 5.39
+  },
+  "ab2db95925567659": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "I waited.",
+   "seconds": 0.58
+  },
+  "262915dc84598f29": {
+   "voice": "rourke",
+   "speaker": 864,
+   "who": "Rourke",
+   "text": "I should have sent it sooner. I am sorry.",
+   "seconds": 2.52
+  },
+  "b05ab658239daa91": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She apologized to him. He was the one who had the keys.",
+   "seconds": 3.05
+  },
+  "d0ee61aad714fd82": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The keys on the desk fade. The vault door is bending, and he is, for once, on time. It is the only thing he has left to give.",
+   "seconds": 6.29
+  },
+  "03f5f6164f3ff096": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He writes in the hand that never stops: the names, the dates, the tone, the fifth stage, the care home, Julian Mercer at the bottom of the shaft. Emma wrenches at the duct grille with both hands.",
+   "seconds": 10.9
+  },
+  "353df33c571f3ca7": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The last line he writes is in capitals. The man responsible for Hollow Syndrome is Dr. Alexander Voss. He called himself the Professor. Remember his voice. It is gentle.",
+   "seconds": 10.1
+  },
+  "1323982b6ad205f4": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "You are the smallest. Up the duct. Take this. Get it to anyone. Anyone at all.",
+   "seconds": 4.28
+  },
+  "cf9aabf9c3d929f6": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "And you?",
+   "seconds": 0.6
+  },
+  "a1b018d27102e216": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Right behind you. I'm a terrible liar, so don't look at me.",
+   "seconds": 2.77
+  },
+  "4609bd563516adcb": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The grille will not move. It was welded shut years ago, and the grey gas is coming down through it. Daniel presses the notebook into Emma's hands anyway.",
+   "seconds": 7.95
+  },
+  "b673fcd908185b8f": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Then you hold it. Somebody always finds the notebook.",
+   "seconds": 2.82
+  },
+  "c7c3de0042c398e1": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He steps in front of the door as it begins to buckle. She sits on the floor of the alcove with her back against the stone, the notebook in one hand and Noah's photograph in the other. The care home's name is written on the back.",
+   "seconds": 11.71
+  },
+  "6d6e45b3f45a6861": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The photograph is soft at the edges from being held so often. She closes her eyes, and the vault is a warm corridor in a care home.",
+   "seconds": 6.76
+  },
+  "a38191919eca45ed": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The vending machine hums. The voice on the phone is as gentle as she remembers.",
+   "seconds": 4.02
+  },
+  "f3d4229e6e7409d1": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "I would not use him to persuade you.",
+   "seconds": 1.71
+  },
+  "7cd0ae920c5718b6": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She hears it now the way a lock hears a key.",
+   "seconds": 2.11
+  },
+  "b0ff1f38f6e677f1": {
+   "voice": "professor_radio",
+   "speaker": 498,
+   "who": "Professor",
+   "text": "Take your time. I will call once more tomorrow night.",
+   "seconds": 2.78
+  },
+  "f5ffed94ae206e69": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Through the glass, Noah turns toward the window. Somewhere in the same city, there is a sea she meant to show him.",
+   "seconds": 5.39
+  },
+  "5bcba86c494b5ead": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She said yes to the kindest voice she had heard in eight months. It had known exactly where to put its hand.",
+   "seconds": 5.28
+  },
+  "2e4db8cb338a0ace": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The corridor fades. The stone is cold under her back. In her hand the photograph is exactly as it was.",
+   "seconds": 5.54
+  },
+  "106a5c9f6dcef45c": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Is it raining?",
+   "seconds": 0.82
+  },
+  "5c4a6df8a34c8a55": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The door gives way. Daniel is at the threshold, and he is the first thing it takes. The notebook slips out of Emma's hand and falls open on the stone floor, at a page that says DINNER, with four names under it.",
+   "seconds": 11.92
+  },
+  "4965214f7b1579b9": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Fade to black on Emma's face. Noah's voice, from the care home that evening: Em... that's your name, right? Em.",
+   "seconds": 6.03
+  },
+  "61d833d551afbcfe": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "All four are dead. The infected killed them. Voss never raised a hand.",
+   "seconds": 3.69
+  },
+  "78d0d4584e365b0b": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The notebook lies open on the stone. DINNER. Four names. The page remembers a night two ladders up in the stacks: a camping stove, four tins, and four people who still believed in tomorrow.",
+   "seconds": 10.66
+  },
+  "67a797125b7a91da": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Two ladders up in the stacks. The camping stove hisses. Nobody can sleep.",
+   "seconds": 3.9
+  },
+  "80726d0ff5e5ebed": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "Can I ask something? For the notebook.",
+   "seconds": 2.01
+  },
+  "78259e8e1d9b984e": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "You have never needed permission.",
+   "seconds": 1.45
+  },
+  "b92a507cf7f95db9": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "If we get out of here. What is the first thing you do?",
+   "seconds": 2.55
+  },
+  "51f157b03a8feb0d": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "I take my brother to the sea. He used to ask about it. He doesn't now. I would like him to see it anyway.",
+   "seconds": 5.46
+  },
+  "a385e587557fa5c6": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "What would you tell him?",
+   "seconds": 1.08
+  },
+  "dc06b0aa71395f0f": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "That it is very big, and it is all right to be small next to it.",
+   "seconds": 3.2
+  },
+  "2c8bcebfc415bab1": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Can I come? I will carry the snacks.",
+   "seconds": 2.03
+  },
+  "0bcf9664ce00c71d": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "You would eat them.",
+   "seconds": 1.08
+  },
+  "d33ac6a090521415": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "I would eat them. Then I am going to stand at that wall in Sector 6 and not make a single joke. Just once. Then I am going to make a lot of them.",
+   "seconds": 8.28
+  },
+  "075a992a0e5cfe53": {
+   "voice": "sophia",
+   "speaker": 0,
+   "who": "Sophia",
+   "text": "I am taking this badge to his mother. She still sets a place for him on Sundays. Then I am going to sleep for a week.",
+   "seconds": 5.99
+  },
+  "a649d8139c4dbd6c": {
+   "voice": "emma",
+   "speaker": 372,
+   "who": "Emma",
+   "text": "Daniel?",
+   "seconds": 0.77
+  },
+  "1507c937e24f4bcd": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "I publish every word. All of it, with her name on top. Then I learn to cook. Badly. I have decided you are all coming to dinner.",
+   "seconds": 6.84
+  },
+  "d22f4131e205a864": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Is that a threat?",
+   "seconds": 0.86
+  },
+  "aabaff2ef1c75063": {
+   "voice": "daniel",
+   "speaker": 540,
+   "who": "Daniel",
+   "text": "It is on the record now.",
+   "seconds": 1.31
+  },
+  "51f52b319425a5fc": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He writes DINNER at the top of a clean page, and four names under it. Nobody says anything for a while. It is the closest thing to a promise any of them has made down here.",
+   "seconds": 9.53
+  },
+  "965b0e22d6a397d3": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The stove goes out. The stacks are gone. The page lies open on the floor of the vault, and there is nobody left to turn it.",
+   "seconds": 5.99
+  },
+  "555c0010a4b8c256": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "A few minutes before the door gave way. Before the notebook fell.",
+   "seconds": 3.13
+  },
+  "d2bf366ee9b021f7": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The wheel is tied off with Sophia's knot. The strap is tight. Through the small glass panel Ryan can see the pedestal, and Daniel writing, and Emma pulling at the duct grille.",
+   "seconds": 9.03
+  },
+  "28555d569c36373e": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The grey gas lies low along the floor. At the far end of the corridor the first of them step out of the walls, heads tilted, listening.",
+   "seconds": 7.14
+  },
+  "372bb021ae4ad893": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "There is nowhere to go that is not through them.",
+   "seconds": 1.99
+  },
+  "56188d3a7a6d0682": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Out of habit he lays his palm on the door frame. Good steel. Good bolts. Somebody built this one properly.",
+   "seconds": 5.96
+  },
+  "04c36aac94018b4d": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Of course they did.",
+   "seconds": 0.98
+  },
+  "e802839c0dc3a7cc": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The steel is cold under his palm. Then it is a bookshelf, still wobbling slightly, in a flat that smells of toast.",
+   "seconds": 5.99
+  },
+  "d3b80d3a396f6b27": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Leah's flat. A Sunday. A bookshelf that has taken three hours and most of a box of screws.",
+   "seconds": 6.0
+  },
+  "910b90dd08a286d4": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "It is not leaning. It is load-bearing with personality.",
+   "seconds": 3.82
+  },
+  "1f24b41de4c62d2e": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She is still in scrubs from a night shift, eating cereal out of the box. There is a stethoscope on the radiator and a pager on the arm of the sofa.",
+   "seconds": 9.54
+  },
+  "606c73b3953810ad": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Why do you do it? Nights. Rubbish pay. People shouting.",
+   "seconds": 3.04
+  },
+  "e15f1d57573d2710": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "I smile at people.",
+   "seconds": 1.38
+  },
+  "97af3d0656305445": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The pager goes. She is already putting her shoes on. She ruffles his hair on the way past, which he hates, which is why she does it.",
+   "seconds": 7.12
+  },
+  "b19eead29d47b48e": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "She never asked him for anything. Not to visit more. Not to be careful. Not to carry on what she started. She went to work every night and came home tired and pleased.",
+   "seconds": 9.28
+  },
+  "c4ae1b342f607333": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "After the wall, people told him what he was. One front page was enough. A stranger with a marker pen agreed.",
+   "seconds": 5.83
+  },
+  "d5ccd887f60423e2": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He worked out what he wanted to be on his own, slowly, standing in front of a painted name: somebody who is in the room when it goes wrong.",
+   "seconds": 7.19
+  },
+  "63a046d2f1613ddd": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The flat is gone. He is back in the corridor, a few minutes before the end, with his back to the door he tied shut. The footsteps are close now.",
+   "seconds": 8.12
+  },
+  "cfbc40b625b9364d": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan puts his back to the door, the way you stand in front of something you built.",
+   "seconds": 4.27
+  },
+  "412749f029742db2": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He had a joke ready for this. It was a good one. He lets it go.",
+   "seconds": 3.41
+  },
+  "7939bc9f4c98306a": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Voss had been right about the handle. He had been wrong about what was on the other end of it.",
+   "seconds": 3.78
+  },
+  "40e1c08e41f61256": {
+   "voice": "ryan",
+   "speaker": 204,
+   "who": "Ryan",
+   "text": "Six days would be nice. I'll take six minutes.",
+   "seconds": 2.8
+  },
+  "999feea64e2e51e4": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The first of them reaches him. Then the rest. There is nowhere to go, and he does not try to go anywhere.",
+   "seconds": 5.24
+  },
+  "722369a9c41f64ff": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan Mitchell dies in the corridor, on the outside of the door, with his back against it and the knot still holding. He is the first of the three to die. Behind the glass, Emma and Daniel are still alive.",
+   "seconds": 10.82
+  },
+  "d37b3b625c3d9878": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "The knot holds a few minutes longer than he did. What happens after that has already been told: it is the same moment the door gives way and the notebook falls.",
+   "seconds": 8.66
+  },
+  "60bb49a7616a7c35": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "A beach in grey morning light. Emma walks Noah down to the water. He stops at the edge, very small next to it, and says her name. He does not ask if it is safe.",
+   "seconds": 8.31
+  },
+  "578a3d618254814f": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Ryan carries the snacks, and eats them. At a rebuilt wall in Sector 6, he stands in front of a painted name and says nothing at all. Then he says a great many things, and the man selling flowers laughs.",
+   "seconds": 11.05
+  },
+  "550512d0edbe7dd8": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "In a small kitchen an old woman sets a place on a Sunday, and Sophia sits down in it, and puts a badge on the table between them.",
+   "seconds": 7.34
+  },
+  "774036218f5862e1": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Every front page carries the same story, with Nadia Rourke's name on top. The fences come down, one city at a time. People take off their name tags. Four people sit at a table and eat something terrible that Daniel cooked, and nobody tells him.",
+   "seconds": 12.98
+  },
+  "144dce10808ba481": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "It is a good world. It is the world they were walking toward.",
+   "seconds": 2.76
+  },
+  "e4f23af667ce3663": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "It never happens.",
+   "seconds": 1.15
+  },
+  "6c31e7be35a763c8": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "Voss's private lift rises toward the surface. In the mirrored wall he straightens his coat. Two fingers tap once against the glass. The doors open on a mountain dawn, cold and clean.",
+   "seconds": 10.72
+  },
+  "77d9d9d8582e13d4": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He opens a file on his tablet. Four rows. No names, only numbers: Subject 41-A. Subject 41-B. Subject 41-C. Subject 41-D.",
+   "seconds": 9.79
+  },
+  "1b36c17e754d31fc": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He knew their names. He knew a brother's, a sister's, a captain's, a source's. He knew what was painted on a wall, and what was written in a notebook on the floor of a vault that nobody will ever open again.",
+   "seconds": 10.43
+  },
+  "d9d04eeaf5f9f1aa": {
+   "voice": "narrator",
+   "speaker": 846,
+   "who": "",
+   "text": "He marks each row without hurry. Beside each one, a single word appears. He does not read it aloud.",
+   "seconds": 5.74
+  }
+ }
+}

@@ -1,0 +1,64 @@
+{
+  "professor": {
+    "id": "professor",
+    "name": "The Professor",
+    "role": "Mastermind and planner",
+    "bio": "Designs every plan down to the minute. Calm under pressure, always three steps ahead.",
+    "skills": {
+      "logic": 8,
+      "technology": 4,
+      "analysis": 8,
+      "observation": 5
+    }
+  },
+  "specialists": [
+    {
+      "id": "alex",
+      "name": "Alex",
+      "role": "Technology specialist",
+      "bio": "Opens electronic locks, reroutes power and reads any control panel.",
+      "skills": {
+        "logic": 6,
+        "technology": 9,
+        "analysis": 5,
+        "observation": 4
+      }
+    },
+    {
+      "id": "sarah",
+      "name": "Sarah",
+      "role": "Logic expert",
+      "bio": "Solves codes and pattern puzzles faster than anyone on the crew.",
+      "skills": {
+        "logic": 9,
+        "technology": 4,
+        "analysis": 7,
+        "observation": 4
+      }
+    },
+    {
+      "id": "daniel",
+      "name": "Daniel",
+      "role": "Analyst and problem solver",
+      "bio": "Finds the weak point in any plan and the way around any obstacle.",
+      "skills": {
+        "logic": 5,
+        "technology": 5,
+        "analysis": 9,
+        "observation": 5
+      }
+    },
+    {
+      "id": "nina",
+      "name": "Nina",
+      "role": "Field observer",
+      "bio": "Notices what others miss: guard routines, hidden doors, small changes in a room.",
+      "skills": {
+        "logic": 4,
+        "technology": 6,
+        "analysis": 5,
+        "observation": 9
+      }
+    }
+  ]
+}

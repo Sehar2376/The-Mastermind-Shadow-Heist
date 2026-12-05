@@ -1,0 +1,72 @@
+"""Delivery B: the shader pipeline (real-time lighting, shadows and fog) with a safe fallback.
+
+With a GPU (or any OpenGL that runs GLSL) the scene is drawn by panda3d-simplepbr: per-pixel PBR lighting of the glTF
+materials, shadow maps from the player's flashlight, exponential fog and filmic tone mapping. Without GLSL (the software
+renderer the tests use, very old drivers) or without the package, the game keeps Panda's fixed-function lighting:
+everything still works, it only looks simpler.
+
+Switch it off with the environment variable MASTERMIND_SHADERS=0 (troubleshooting).
+"""
+
+from __future__ import annotations
+
+import os
+from typing import Any
+
+from panda3d.core import NodePath
+
+MAX_LIGHTS = 8
+
+
+class Pipeline:
+    """Holds the shader pipeline (or None) and the helpers the views use."""
+
+    def __init__(self, base: Any) -> None:
+        self.base = base
+        self.pbr: Any = None
+        self.reason = ""
+        self.active = False
+        if os.environ.get("MASTERMIND_SHADERS", "1") == "0":
+            self.reason = "switched off (MASTERMIND_SHADERS=0)"
+            return
+        gsg = base.win.getGsg() if base.win is not None else None
+        if gsg is None or not gsg.getSupportsBasicShaders() or not gsg.getSupportsGlsl():
+            self.reason = "this renderer has no GLSL shaders (fixed-function lighting used)"
+            return
+        try:
+            import simplepbr
+        except ImportError:
+            self.reason = "panda3d-simplepbr is not installed (pip install -r requirements-3d.txt)"
+            return
+        try:
+            self.pbr = simplepbr.init(render_node=base.render, window=base.win, camera_node=base.cam,
+                                      max_lights=MAX_LIGHTS, enable_shadows=True, enable_fog=True,
+                                      use_normal_maps=False, use_emission_maps=True, exposure=0.0,
+                                      msaa_samples=0, shadow_bias=0.02)
+        except Exception as exc:  # noqa: BLE001 - any driver problem: fall back, never crash the game
+            self.reason = f"shader pipeline could not start ({exc.__class__.__name__}); fixed-function used"
+            self.pbr = None
+            return
+        self.active = True
+        self.reason = "simplepbr: per-pixel lighting, shadows, fog, tone mapping"
+        self.update()
+
+    def update(self) -> None:
+        """Run the pipeline's per-frame step now (it also runs as a task; frames drawn by hand need it too)."""
+        if self.pbr is None:
+            return
+        try:
+            self.pbr._update(_Task)
+        except Exception:  # noqa: BLE001 - a private helper of the package: never let it stop a frame
+            self.base.render.setShaderInput("camera_world_position", self.base.camera.getPos(self.base.render))
+
+    @staticmethod
+    def unlit(node: NodePath) -> NodePath:
+        """Glowing things (light panels, glows, billboards): no lighting and no PBR shader, drawn as they are."""
+        node.setLightOff(1)
+        node.setShaderOff(1)
+        return node
+
+
+class _Task:
+    DS_cont = 1

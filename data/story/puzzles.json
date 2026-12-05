@@ -1,0 +1,1012 @@
+{
+  "levels": {
+    "1.1": {
+      "clues": {
+        "c_shift": "Notice board at the gate: night shift locker code is the shifts 4, 7 and 2.",
+        "c_card": "Security card B-12. Its sleeve says: the password is the name of the sickness, Hollow.",
+        "c_diagram": "Service Yard wall diagram: red goes to a, blue goes to b, green goes to c.",
+        "c_door1": "Records note: the first part of the door code is 58.",
+        "c_door2": "Power is back. A label on the panel: the second part of the door code is 91."
+      },
+      "free_clues": {
+        "gate": [
+          "c_shift"
+        ],
+        "yard": [
+          "c_diagram"
+        ]
+      },
+      "goal_needs": [
+        "c_door1",
+        "c_door2"
+      ],
+      "puzzles": [
+        {
+          "kind": "keypad",
+          "id": "p11_guard",
+          "room": "guard_post",
+          "title": "Guard Locker",
+          "code": "472",
+          "needs": [
+            "c_shift"
+          ],
+          "gives": [
+            "c_card"
+          ],
+          "description": "A dented steel locker with a three-button keypad. Its paint is scratched around the keys.",
+          "success": "The locker pops open. Inside: the card's sleeve, with a note on it.",
+          "hints": [
+            "A locker this old usually has its code written down somewhere nearby. Where would the crew have looked at the start of a shift?",
+            "The notice board at the gate lists the night shift as a few numbers. The locker wants a three-digit code.",
+            "Type the shift numbers side by side in the order the board lists them, with no spaces."
+          ]
+        },
+        {
+          "kind": "password",
+          "id": "p11_records",
+          "room": "records",
+          "title": "Records Closet Lock",
+          "answer": "hollow",
+          "needs": [
+            "c_card"
+          ],
+          "gives": [
+            "c_door1"
+          ],
+          "description": "A small closet door with a card reader and a keyboard. The screen waits for one word.",
+          "story": [
+            "A note is taped inside the drawer: half of the door code.",
+            "Emma: \"The world named it Hollow Syndrome in 2045. This card is older than that. They had the word before the disease did.\"",
+            "Ryan: \"Or they named the disease after it. Which is worse.\""
+          ],
+          "hints": [
+            "The card sleeve you took from the locker has writing on it. Read it again.",
+            "The sleeve says what the password is: the name of the sickness that has taken so many minds, in one word.",
+            "It is the first word of the illness's two-word name. Type that word. Capital letters do not matter."
+          ]
+        },
+        {
+          "kind": "wires",
+          "id": "p11_generator",
+          "room": "generator",
+          "title": "Generator Panel",
+          "connections": {
+            "red": "a",
+            "blue": "b",
+            "green": "c"
+          },
+          "needs": [
+            "c_diagram"
+          ],
+          "gives": [
+            "c_door2"
+          ],
+          "description": "A dead generator panel. Three loose wires dangle beside three marked terminals.",
+          "story": [
+            "The generator coughs, then roars. The lights flicker on."
+          ],
+          "lockout": [
+            "The panel shrieks. Out in the yard, something that was shuffling away turns toward the noise."
+          ],
+          "hints": [
+            "The wires are colour-coded for a reason. Somewhere outside there is a drawing of this panel.",
+            "The Service Yard wall diagram pairs every wire colour with one terminal letter. Each terminal is used once.",
+            "Follow the diagram line by line, colour by colour, and write each pair as colour:letter."
+          ]
+        }
+      ]
+    },
+    "1.2": {
+      "clues": {
+        "c_panel": "Junction sticker: red goes to a, blue goes to b, green goes to c, yellow goes to d.",
+        "c_digits": "Junction label, now lit: the desk code is 3142.",
+        "c_symkey": "Desk drawer paper: the wall order is moon, star, sun, eye.",
+        "c_control": "The symbol wall slides open. The Control Room is unlocked."
+      },
+      "free_clues": {
+        "corridor": [
+          "c_panel"
+        ]
+      },
+      "goal_needs": [
+        "c_control"
+      ],
+      "puzzles": [
+        {
+          "kind": "wires",
+          "id": "p12_junction",
+          "room": "junction",
+          "title": "Junction Box",
+          "connections": {
+            "red": "a",
+            "blue": "b",
+            "green": "c",
+            "yellow": "d"
+          },
+          "needs": [
+            "c_panel"
+          ],
+          "gives": [
+            "c_digits"
+          ],
+          "description": "A wall-mounted junction box with four coloured wires pulled out of their sockets.",
+          "story": [
+            "Sparks jump as the last wire clicks in. The corridor lights hold steady."
+          ],
+          "lockout": [
+            "TAMPER DETECTED - RELEASE CONTAINMENT RING. Behind you the Containment Door grinds open, and the cells begin to scratch and knock."
+          ],
+          "hints": [
+            "The corridor outside holds something that looks like instructions for this box.",
+            "The corridor sticker pairs each of the four colours with a terminal letter. Four wires, four terminals, each used once.",
+            "Copy the sticker in the order it lists the colours, each followed by its letter, as colour:letter pairs."
+          ]
+        },
+        {
+          "kind": "keypad",
+          "id": "p12_desk",
+          "room": "desk",
+          "title": "Code Desk",
+          "code": "3142",
+          "needs": [
+            "c_digits"
+          ],
+          "gives": [
+            "c_symkey"
+          ],
+          "description": "A heavy desk with a keypad lock on the top drawer.",
+          "story": [
+            "The code is accepted. A distant lock turns.",
+            "Professor (radio): \"Good. Take your time with the next one. Whoever laid this out wanted the building read, not just crossed.\""
+          ],
+          "lockout": [
+            "TAMPER DETECTED - RELEASE CONTAINMENT RING. Behind you the Containment Door grinds open, and the cells begin to scratch and knock."
+          ],
+          "hints": [
+            "The junction box was dark before you fixed it. Has anything lit up there since?",
+            "The lit label at the Junction Box shows a four-digit number meant for the desk.",
+            "The desk lock takes exactly the four digits printed on that label, in order."
+          ]
+        },
+        {
+          "kind": "symbols",
+          "id": "p12_symbols",
+          "room": "symbols",
+          "title": "Symbol Wall",
+          "sequence": [
+            "moon",
+            "star",
+            "sun",
+            "eye"
+          ],
+          "decoys": [
+            "key",
+            "leaf"
+          ],
+          "needs": [
+            "c_symkey"
+          ],
+          "gives": [
+            "c_control"
+          ],
+          "description": "A stone-grey wall with a panel of carved symbols that can be pressed.",
+          "story": [
+            "The final symbol slides into place. The next door unlocks."
+          ],
+          "lockout": [
+            "TAMPER DETECTED - RELEASE CONTAINMENT RING. Behind you the Containment Door grinds open, and the cells begin to scratch and knock."
+          ],
+          "hints": [
+            "The desk drawer was locked for a reason. What was inside it?",
+            "The paper from the drawer lists four symbols in a fixed order. Two symbols on the wall are not on the paper at all, so ignore them.",
+            "Press the four symbols exactly in the order the paper lists them, typing their names with spaces between."
+          ]
+        }
+      ]
+    },
+    "1.3": {
+      "clues": {
+        "c_formula_card": "Lab hall card: mix alpha 1, beta 7 and gamma 2 to make X-17.",
+        "c_x17": "The beaker label now reads X-17, batch 0417.",
+        "c_doc": "Cabinet document: the archive passcode is lazarus.",
+        "c_lift": "Archive log: the Service Lift is released."
+      },
+      "free_clues": {
+        "lab_hall": [
+          "c_formula_card"
+        ]
+      },
+      "goal_needs": [
+        "c_lift"
+      ],
+      "puzzles": [
+        {
+          "kind": "chemicals",
+          "id": "p13_lab",
+          "room": "lab",
+          "title": "Research Laboratory",
+          "recipe": {
+            "alpha": 1,
+            "beta": 7,
+            "gamma": 2
+          },
+          "decoys": [
+            "delta"
+          ],
+          "needs": [
+            "c_formula_card"
+          ],
+          "gives": [
+            "c_x17"
+          ],
+          "description": "Rows of beakers and labelled bottles. A mixing station waits for a recipe.",
+          "success": "The mixture settles clear. A label prints: X-17.",
+          "hints": [
+            "The hall outside the lab holds a card that mentions this lab's key product.",
+            "The card names three substances and an amount for each. The shelf also holds one bottle the card never mentions.",
+            "Use only the three substances on the card, each with the amount printed beside it, written as name=amount. Leave the fourth bottle alone."
+          ]
+        },
+        {
+          "kind": "keypad",
+          "id": "p13_cabinet",
+          "room": "cabinet",
+          "title": "Locked Cabinet",
+          "code": "0417",
+          "needs": [
+            "c_x17"
+          ],
+          "gives": [
+            "c_doc"
+          ],
+          "description": "A steel cabinet with a four-digit lock. It holds the research documents.",
+          "story": [
+            "Inside is a document: FORMULA X-17. It describes memory restoration in dementia patients. For a moment Emma is thrilled. This is real. It could help someone.",
+            "The later pages read: Subject Ellery: highly cooperative. Subject 14: unstable. Trials suspended pending review. The page about the 2044 incident has been torn out.",
+            "Emma starts to read the next pages aloud. Professor (radio): \"Imagine a mother who knows her son again for one afternoon. That is what that first page is. Keep it in your head.\"",
+            "Professor (radio): \"Now leave the rest. The drive has all of it, and the infected will have heard you by now.\" He adds that the service lift is the fastest way down."
+          ],
+          "hints": [
+            "Your mixture changed something in the lab. Look at the beaker again.",
+            "The beaker label now carries a batch number. The cabinet wants four digits, and a leading zero counts as a digit.",
+            "Enter the batch number from the label as the code, keeping every digit."
+          ]
+        },
+        {
+          "kind": "password",
+          "id": "p13_archive",
+          "room": "archive",
+          "title": "Central Archive",
+          "answer": "lazarus",
+          "needs": [
+            "c_doc"
+          ],
+          "gives": [
+            "c_lift"
+          ],
+          "description": "A shelf-lined room. A terminal asks for the archive passcode.",
+          "story": [
+            "You extract an encrypted data drive from the archive."
+          ],
+          "hints": [
+            "You opened the cabinet to read something. Read it carefully.",
+            "The document states the passcode outright. It is a single word, and it is a name, not a number.",
+            "Type the single word the cabinet document gives as the archive passcode, in lower case."
+          ]
+        }
+      ]
+    },
+    "2.1": {
+      "clues": {
+        "c_hatch": "Hatch tag: storage locker code 6, 0, 3.",
+        "c_ladder": "Ladder plate: the Barracks door password is ash. Sophia goes very still at the word and types it herself. It is a call sign; she does not say whose.",
+        "c_wrench": "Storage find: a wrench that fits the gears.",
+        "c_note": "Barracks note: gears turn the other way when they mesh.",
+        "c_shaft": "The gears lock into place. The Elevator Shaft is open."
+      },
+      "free_clues": {
+        "hatch": [
+          "c_hatch"
+        ],
+        "ladder": [
+          "c_ladder"
+        ]
+      },
+      "goal_needs": [
+        "c_shaft"
+      ],
+      "puzzles": [
+        {
+          "kind": "keypad",
+          "id": "p21_storage",
+          "room": "storage",
+          "title": "Storage Locker",
+          "code": "603",
+          "needs": [
+            "c_hatch"
+          ],
+          "gives": [
+            "c_wrench"
+          ],
+          "description": "Metal lockers line the walls. One has a three-digit combination lock.",
+          "story": [
+            "Under a broken shelf lies a heavy mechanical key."
+          ],
+          "hints": [
+            "The hatch you climbed through carried a tag. Have you read it?",
+            "The tag lists three single digits separated by commas. The locker has three buttons.",
+            "Press the three digits in the order the tag lists them."
+          ]
+        },
+        {
+          "kind": "password",
+          "id": "p21_barracks",
+          "room": "barracks",
+          "title": "Barracks Door",
+          "answer": "ash",
+          "needs": [
+            "c_ladder"
+          ],
+          "gives": [
+            "c_note"
+          ],
+          "description": "A bunk room with a door that wants a short name typed on a pad.",
+          "story": [
+            "Beside a sleeping bag Sophia finds a rescue patch, burned at one edge. She puts it in her pocket without a word. Emma sees, and does not ask. Not yet.",
+            "Sophia: \"He wasn't supposed to be the one who didn't come back.\" Emma rests a hand on her shoulder. Sophia lets her. For a second."
+          ],
+          "hints": [
+            "The ladder plate is not only a rung number. Read it again, and notice who reacted to it.",
+            "The plate gives the password, and Sophia recognised it instantly: it belonged to someone she lost.",
+            "Type the short word the ladder plate gives, in lower case. It is three letters long."
+          ]
+        },
+        {
+          "kind": "gears",
+          "id": "p21_gears",
+          "room": "gears",
+          "title": "Gear Chamber",
+          "moves": [
+            1,
+            2,
+            0
+          ],
+          "positions": 6,
+          "needs": [
+            "c_wrench",
+            "c_note"
+          ],
+          "gives": [
+            "c_shaft"
+          ],
+          "description": "A chamber of meshed gears blocks the shaft. Three gears sit side by side, each with a crank and a dial. A brass plate beside the first gear reads: ALL DIALS TO ZERO.",
+          "story": [
+            "The gears lock together with a deep clunk. Something far below starts to move."
+          ],
+          "lockout": [
+            "The crank slips and the gears scream. The noise carries down the shaft, and something above begins to climb."
+          ],
+          "hints": [
+            "Use the test rig: turn each gear once and watch which dials move. Does a click change only the gear you chose?",
+            "A click turns your gear forward and each directly meshed neighbour back. Only the NUMBER of clicks on each gear matters, never their order. Now add up all three dials: which gear's clicks change that total, and which leave it alone?",
+            "The dials add up to a number now and must add up to a multiple of 6 at the end. Clicks on an end gear never change the total, so the total alone settles the middle gear's clicks. Fix that first, then bring the first gear to 0, then the last."
+          ]
+        }
+      ]
+    },
+    "2.2": {
+      "clues": {
+        "c_airlock": "Airlock sign: the chambers open in the order sun, wave, flame.",
+        "c_valves": "Chamber panel: vent valves open in the order v3, v1, v2.",
+        "c_log": "Vent log fragments: the terminal password is re plus member.",
+        "c_safe": "The terminal unlocks. The Safe Room door opens."
+      },
+      "free_clues": {
+        "airlock": [
+          "c_airlock"
+        ]
+      },
+      "goal_needs": [
+        "c_safe"
+      ],
+      "puzzles": [
+        {
+          "kind": "symbols",
+          "id": "p22_chambers",
+          "room": "chambers",
+          "title": "Glass Chambers",
+          "sequence": [
+            "sun",
+            "wave",
+            "flame"
+          ],
+          "decoys": [
+            "moon",
+            "leaf"
+          ],
+          "needs": [
+            "c_airlock"
+          ],
+          "gives": [
+            "c_valves"
+          ],
+          "description": "Glass chambers in a row, each with a symbol panel on its seal.",
+          "success": "The seals release one by one with a long hiss.",
+          "hints": [
+            "The airlock sign was not just a warning. Look at what it lists.",
+            "The sign lists three symbols in the order the chambers open. The panel also has symbols the sign never mentions.",
+            "Press only the three symbols from the sign, in the sign's order, typing their names with spaces between."
+          ]
+        },
+        {
+          "kind": "ordering",
+          "id": "p22_vents",
+          "room": "vents",
+          "title": "Ventilation Control",
+          "items": [
+            "v3",
+            "v1",
+            "v2"
+          ],
+          "needs": [
+            "c_valves"
+          ],
+          "gives": [
+            "c_log"
+          ],
+          "description": "A bank of valves controls the airflow. They must be opened in sequence.",
+          "success": "Air roars through the ducts. A log screen lights up.",
+          "lockout": [
+            "A valve bursts. Somewhere in the shattered chambers, something answers with a long scrape."
+          ],
+          "hints": [
+            "The chamber panel you just opened shows more than lights. Check it.",
+            "It lists the valves in the sequence they must be opened. The order is not the order of their numbers.",
+            "Type all three valve names in exactly the order the panel gives, with spaces between."
+          ],
+          "story": [
+            "Professor (radio): \"The lights are on. That's something. Mr. Mitchell, how is the sarcasm holding up?\"",
+            "Ryan: \"In reserve. It is cold in here and I am saving it.\"",
+            "Professor (radio): \"I will tell you when it is needed.\""
+          ]
+        },
+        {
+          "kind": "password",
+          "id": "p22_terminal",
+          "room": "terminal",
+          "title": "Lab Access Terminal",
+          "fragments": [
+            "re",
+            "member"
+          ],
+          "needs": [
+            "c_log"
+          ],
+          "gives": [
+            "c_safe"
+          ],
+          "description": "A lab terminal with a password prompt and a half-erased login log.",
+          "story": [
+            "The subject logs are clinical and awful. Subject 14 unstable at 6 days. Subject 22 unstable at 3 days. One line appears again and again: the Director insisted that the project continue. The Director is never named.",
+            "A heavy door opens behind them. Ryan checks the access record. A Director-level override, just now. Someone with that credential is in this building right now."
+          ],
+          "hints": [
+            "The vent log is torn. Pieces of the password are in it.",
+            "There are two fragments. Neither is the password on its own; they have to be joined.",
+            "Join the two fragments end to end with no space, in the order the log gives them. The result is one everyday word about recall."
+          ]
+        }
+      ]
+    },
+    "2.3": {
+      "clues": {
+        "c_calendar": "Staff corridor calendar: the 12th at 07:00 is circled, so 1207.",
+        "c_badge": "Dr. Raman's badge. The strip shows eye, key, moon.",
+        "c_hint": "Sticky note on the monitor: favourite place. A faded postcard on the desk shows a coastal house with a lighthouse and an old piano in the window.",
+        "c_nums": "Wall file order: r2, r3, r1 are the recordings that matter.",
+        "c_stamps": "Computer log: recordings play r2, then r3, then r1.",
+        "c_trail": "Security log, January 2048: Distress beacon reactivated. Director credential."
+      },
+      "free_clues": {
+        "staff_hall": [
+          "c_calendar"
+        ]
+      },
+      "goal_needs": [
+        "c_trail"
+      ],
+      "puzzles": [
+        {
+          "kind": "keypad",
+          "id": "p23_office",
+          "room": "office",
+          "title": "Director's Desk",
+          "code": "1207",
+          "needs": [
+            "c_calendar"
+          ],
+          "gives": [
+            "c_badge",
+            "c_hint"
+          ],
+          "description": "The director's desk. A drawer with a four-digit lock sits under the blotter.",
+          "success": "The drawer opens. A badge and a sticky note lie inside.",
+          "hints": [
+            "Somebody circled something in the staff corridor. A circled date usually means someone needed to remember it.",
+            "The circle marks a day and a time. The drawer takes four digits.",
+            "Write the day of the month first, then the hour, as four digits."
+          ]
+        },
+        {
+          "kind": "symbols",
+          "id": "p23_wall",
+          "room": "wall",
+          "title": "Records Wall",
+          "sequence": [
+            "eye",
+            "key",
+            "moon"
+          ],
+          "decoys": [
+            "star",
+            "leaf"
+          ],
+          "needs": [
+            "c_badge"
+          ],
+          "gives": [
+            "c_nums"
+          ],
+          "description": "A wall of files with a symbol reader beside it. It scans a badge strip.",
+          "success": "The reader accepts the badge. Numbers light up.",
+          "hints": [
+            "Dr. Raman left something behind that the reader is built to scan.",
+            "The badge strip shows three symbols in a row, and the reader wants them in that same order. Two symbols on the wall are not on the badge.",
+            "Press the three badge symbols from the first on the strip to the last, typing their names with spaces between."
+          ]
+        },
+        {
+          "kind": "password",
+          "id": "p23_computer",
+          "room": "computer",
+          "title": "Locked Computer",
+          "answer": "lighthouse",
+          "needs": [
+            "c_hint"
+          ],
+          "gives": [
+            "c_stamps"
+          ],
+          "description": "A locked computer. A single password field blinks on the screen.",
+          "story": [
+            "The computer unlocks. A record says Dr. Rourke filed what she could not delete in the Forgotten Archives, Level 7."
+          ],
+          "hints": [
+            "A sticky note on the monitor asks a question rather than giving an answer.",
+            "The note says favourite place. A postcard on the desk shows what that place looks like. The password is a single word.",
+            "The postcard shows a house by the sea, a piano, and one tall structure that guides ships. The name of that structure is the password."
+          ]
+        },
+        {
+          "kind": "ordering",
+          "id": "p23_recordings",
+          "room": "recordings",
+          "title": "Audio Room",
+          "items": [
+            "r2",
+            "r3",
+            "r1"
+          ],
+          "needs": [
+            "c_nums",
+            "c_stamps"
+          ],
+          "gives": [
+            "c_trail"
+          ],
+          "description": "A small audio room. Three recordings wait on a player, out of order.",
+          "success": "The tapes play in order.",
+          "story": [
+            "Raman: \"We can't keep it in Central Storage. He'll look there first.\" Rourke: \"Then we put it where he would never look. With the things we couldn't bear to forget.\"",
+            "Whitlock: \"And if he finds out we moved it?\" Rourke: \"Then it stays inside Erebos, where only we can open it. Nobody takes it out. Nobody.\" The voices call him only he and the Director.",
+            "In the security log Sophia finds an entry from January 2048: Distress beacon reactivated. Director credential. Sophia: \"The beacon that brought my unit here. It was turned on from inside.\"",
+            "Sophia asks Ryan to scroll the log back and reads the line again. Then once more. Professor (radio, quietly): \"Yes. He baited it. He needed someone to open the doors he could not open. I am so sorry, Sophia.\" Sophia does not answer. She checks the battery on her flashlight, twice."
+          ],
+          "hints": [
+            "You hold two separate pieces of evidence about these recordings. Compare them.",
+            "The wall file picks out which recordings matter. The computer log says in what order they play. They agree.",
+            "Play the recordings in the order the computer log lists them, using their names with spaces between."
+          ]
+        }
+      ]
+    },
+    "3.1": {
+      "clues": {
+        "c_entry": "Entrance plaque: the shelf code is a Caesar cipher, shift 3.",
+        "c_shelf": "Decoded: stack order a2 a3 a1, b3 b1 b2, c2 c1 c3.",
+        "c_frag_a": "Stack A fragment: iron.",
+        "c_frag_b": "Stack B fragment: gate.",
+        "c_frag_c": "Stack C fragment: seven.",
+        "c_hidden": "The index screen reads: the Hidden Lab is open."
+      },
+      "free_clues": {
+        "entry": [
+          "c_entry"
+        ]
+      },
+      "goal_needs": [
+        "c_hidden"
+      ],
+      "puzzles": [
+        {
+          "kind": "cipher",
+          "id": "p31_cipher",
+          "room": "cipher",
+          "title": "Cipher Room",
+          "plaintext": "shelf order",
+          "shift": 3,
+          "needs": [
+            "c_entry"
+          ],
+          "gives": [
+            "c_shelf"
+          ],
+          "description": "A wall of scrambled letters. Every letter has been moved along the alphabet.",
+          "story": [
+            "Daniel decodes the message in minutes. \"She never wanted this found by the wrong people.\""
+          ],
+          "hints": [
+            "A Caesar cipher moves every letter the same distance along the alphabet. The entrance plaque said how far.",
+            "The plaque gives the shift. To decode, move each letter BACK by that many places, wrapping round from the start of the alphabet to the end.",
+            "Work on the first word: move each letter three places back (v becomes s). The second word works the same way. Type both words with a space."
+          ]
+        },
+        {
+          "kind": "ordering",
+          "id": "p31_a",
+          "room": "stacks_a",
+          "title": "Stacks A",
+          "items": [
+            "a2",
+            "a3",
+            "a1"
+          ],
+          "needs": [
+            "c_shelf"
+          ],
+          "gives": [
+            "c_frag_a"
+          ],
+          "description": "Stack A: three loose books that must go back on the shelf in the right order.",
+          "success": "The shelf clicks. A slip of paper falls out.",
+          "hints": [
+            "The decoded message told you more than the name of the room. Look at its contents again.",
+            "The message lists a shelving order for each of the three stacks. Find the part that starts with the letter A.",
+            "Type this stack's three book names in the order the A part of the message gives, with spaces between."
+          ]
+        },
+        {
+          "kind": "ordering",
+          "id": "p31_b",
+          "room": "stacks_b",
+          "title": "Stacks B",
+          "items": [
+            "b3",
+            "b1",
+            "b2"
+          ],
+          "needs": [
+            "c_shelf"
+          ],
+          "gives": [
+            "c_frag_b"
+          ],
+          "description": "Stack B: three loose books that must go back on the shelf in the right order.",
+          "success": "The shelf clicks. Another slip falls out.",
+          "lockout": [
+            "The books crash to the floor. Down the dark aisle, heads lift toward the sound."
+          ],
+          "hints": [
+            "The decoded message told you more than the name of the room. Look at its contents again.",
+            "The message lists a shelving order for each of the three stacks. Find the part that starts with the letter B.",
+            "Type this stack's three book names in the order the B part of the message gives, with spaces between."
+          ]
+        },
+        {
+          "kind": "ordering",
+          "id": "p31_c",
+          "room": "stacks_c",
+          "title": "Stacks C",
+          "items": [
+            "c2",
+            "c1",
+            "c3"
+          ],
+          "needs": [
+            "c_shelf"
+          ],
+          "gives": [
+            "c_frag_c"
+          ],
+          "description": "Stack C: three loose books that must go back on the shelf in the right order.",
+          "success": "The shelf clicks. The last slip falls out.",
+          "hints": [
+            "The decoded message told you more than the name of the room. Look at its contents again.",
+            "The message lists a shelving order for each of the three stacks. Find the part that starts with the letter C.",
+            "Type this stack's three book names in the order the C part of the message gives, with spaces between."
+          ]
+        },
+        {
+          "kind": "password",
+          "id": "p31_index",
+          "room": "index",
+          "title": "Index Terminal",
+          "fragments": [
+            "iron",
+            "gate",
+            "seven"
+          ],
+          "joiner": "-",
+          "needs": [
+            "c_frag_a",
+            "c_frag_b",
+            "c_frag_c"
+          ],
+          "gives": [
+            "c_hidden"
+          ],
+          "description": "The index terminal. Its password is built from three slips of paper.",
+          "story": [
+            "The index opens a file in two parts: the research team record, with photographs and short biographies of Rourke, Whitlock, Raman and Kessler, and the Shaft 4 incident report. An aerosol carrier for X-17 escaped in March 2044. Notification to authorities delayed by order of the Director. Eleven days. The report ends: HUMAN NEURAL CONTROL - RESTRICTED.",
+            "Emma: \"He waited. People were getting sick and he waited.\"",
+            "Professor (radio, soft): \"I told you what he was. He called it mercy. I have never been able to decide which was worse: that he lied, or that he meant it.\"",
+            "Biographies. Dr. Nadia Rourke, biochemist: eighteen years at Erebos, filed everything in threes, her husband's habit, drank her tea cold. Dr. Samuel Whitlock, neuroscientist: measured what the serum did to a choice, and wrote that a world without free will is not a world.",
+            "Dr. Priya Raman, systems and security: wrote passwords nobody could guess and everyone who loved her could. Tomas Kessler, engineer: built the power, and kept a child's drawing in every panel he ever closed.",
+            "Daniel (quietly): \"That's her. That's the first time I've seen her face.\" Nobody answers. Sophia puts a hand on the back of his chair."
+          ],
+          "hints": [
+            "The three stacks each gave you a slip of paper.",
+            "Each fragment is a single word. The terminal expects all three in one password.",
+            "Join the fragments in the order of the stacks, A then B then C, with a dash between each."
+          ]
+        }
+      ]
+    },
+    "3.2": {
+      "clues": {
+        "c_stair": "Stair stencil: cell block 4, row 1, cell 9. The cell code is 419.",
+        "c_gallery": "Gallery glass: the files run oldest first, f1, f3, f2.",
+        "c_cell": "Cell wall scratches: day 311.",
+        "c_date": "Last file stamp: march.",
+        "c_truth": "The terminals open. One file waits on the desktop: LOG 311, the testimony of Dr. Nadia Rourke."
+      },
+      "free_clues": {
+        "stair": [
+          "c_stair"
+        ],
+        "gallery": [
+          "c_gallery"
+        ]
+      },
+      "goal_needs": [
+        "c_truth"
+      ],
+      "puzzles": [
+        {
+          "kind": "keypad",
+          "id": "p32_cells",
+          "room": "cells",
+          "title": "Experiment Cell",
+          "code": "419",
+          "needs": [
+            "c_stair"
+          ],
+          "gives": [
+            "c_cell"
+          ],
+          "description": "A cell door with a three-digit lock. Scratches cover the inside of the glass.",
+          "success": "The cell door unlocks. Scratches cover the wall.",
+          "hints": [
+            "The stair stencil is more than directions. Read what it says.",
+            "Block, row and cell numbers are printed together, and the stencil states the code built from them.",
+            "The code is the three numbers from the stencil in the order they are given, with no spaces."
+          ]
+        },
+        {
+          "kind": "ordering",
+          "id": "p32_docs",
+          "room": "docs",
+          "title": "Document Archive",
+          "items": [
+            "f1",
+            "f3",
+            "f2"
+          ],
+          "needs": [
+            "c_gallery"
+          ],
+          "gives": [
+            "c_date"
+          ],
+          "description": "A table of loose files. Each has a date stamp.",
+          "success": "The files stack neatly. The last stamp is clear.",
+          "hints": [
+            "The gallery glass told you how to sort them.",
+            "It says which end of the timeline the files start from, and names the order by file label.",
+            "Type the file labels in exactly the order the gallery glass lists them."
+          ]
+        },
+        {
+          "kind": "password",
+          "id": "p32_terminals",
+          "room": "terminals",
+          "title": "Research Terminals",
+          "fragments": [
+            "march",
+            "311"
+          ],
+          "needs": [
+            "c_cell",
+            "c_date"
+          ],
+          "gives": [
+            "c_truth"
+          ],
+          "description": "Research terminals with one shared login. The prompt wants a date and a number.",
+          "story": [
+            "The terminals unlock. A single file sits on the desktop: LOG 311 - TESTIMONY - DR. N. ROURKE.",
+            "Emma opens it while the others watch the stairs. It is long. They will read all of it before they go on."
+          ],
+          "hints": [
+            "The prompt asks for a date and a number. You found one of each on this level.",
+            "A scratch on the cell wall gave a day count. The last file stamp gave a month name.",
+            "Type the month name followed immediately by the number, with no space between them."
+          ]
+        }
+      ]
+    },
+    "3.3": {
+      "clues": {
+        "c_hall": "Vault plaque: final formula X-17 is alpha 3 and omega 1.",
+        "c_wiring": "Panel colours: red goes to a, blue goes to b, green goes to c, yellow goes to d, white goes to e, black goes to f.",
+        "c_power": "Power restored. Memory Room photograph order is m2, m1, m3.",
+        "c_memory": "Memory wall: three words the team swore to one another: hollow, lazarus, remember. Type them in that order.",
+        "c_vault": "The vault door is released."
+      },
+      "free_clues": {
+        "vault_hall": [
+          "c_hall"
+        ]
+      },
+      "goal_needs": [
+        "c_vault"
+      ],
+      "puzzles": [
+        {
+          "kind": "chemicals",
+          "id": "p33_chem",
+          "room": "chem",
+          "title": "Chemical Bay",
+          "recipe": {
+            "alpha": 3,
+            "omega": 1
+          },
+          "decoys": [
+            "beta",
+            "gamma"
+          ],
+          "needs": [
+            "c_hall"
+          ],
+          "gives": [
+            "c_wiring"
+          ],
+          "description": "The final chemical bay. A mixing station waits for the final formula.",
+          "story": [
+            "The mixture settles clear. The first indicator light above the vault door turns green. The station prints a chart: the wire colors for the power junction.",
+            "Daniel (very quietly): \"She drank her tea cold. She told me once.\""
+          ],
+          "hints": [
+            "The plaque in the vault hall describes the formula this bay needs.",
+            "Two substances appear on the plaque. The shelf has two more that the plaque never mentions.",
+            "Pour only the two substances from the plaque, with the amounts printed beside them, as name=amount."
+          ]
+        },
+        {
+          "kind": "wires",
+          "id": "p33_circuit",
+          "room": "circuit",
+          "title": "Power Junction",
+          "connections": {
+            "red": "a",
+            "blue": "b",
+            "green": "c",
+            "yellow": "d",
+            "white": "e",
+            "black": "f"
+          },
+          "needs": [
+            "c_wiring"
+          ],
+          "gives": [
+            "c_power"
+          ],
+          "description": "The vault power junction. Six wires hang loose beside six terminals.",
+          "story": [
+            "The circuit hums. Power returns to the vault door and Level 9 lights up. The second indicator turns green.",
+            "A child's drawing is taped inside the panel door: a rainbow house on a mountain, signed Mia, age 6. Ryan stops. Ryan: \"There was one just like it at the guard post. Daddy's mountain.\"",
+            "Ryan (without a joke): \"He built this for her. So there would be one thing in the world that couldn't be misused.\""
+          ],
+          "hints": [
+            "The panel beside the power junction has a colour list.",
+            "Six colours each pair with a terminal letter. The list is complete: every wire and every terminal is used once.",
+            "Copy the list pair by pair in the order it prints them, as colour:letter."
+          ]
+        },
+        {
+          "kind": "ordering",
+          "id": "p33_memory",
+          "room": "memory",
+          "title": "Memory Room",
+          "items": [
+            "m2",
+            "m1",
+            "m3"
+          ],
+          "needs": [
+            "c_power"
+          ],
+          "gives": [
+            "c_memory"
+          ],
+          "description": "The Memory Room. Three photographs lie scrambled on the table: the team intact, Ellery's choice, Lowfield's first patient. They must go back in the order we lost them.",
+          "success": "The photographs settle into order. The wall lights up.",
+          "story": [
+            "The photographs click into place. The third indicator turns green. The wall behind them lights up: HOLLOW. LAZARUS. REMEMBER.",
+            "The first photograph is the team on the mountain path, 2031: the uncut copy. Alexander Voss stands beside Rourke, tall, silver at the temples, one hand on her shoulder, smiling at the camera. It is the first time they see his face.",
+            "On the back, in Whitlock's neat hand: Erebos, opening day, 2031. N.R., S.W., P.R., T.K., A.V. The tall man stands exactly where the figure was cut out of the photograph in the Director's Office.",
+            "Daniel studies it a long moment. He does not say what he is thinking: so that is the man who sat with them."
+          ],
+          "hints": [
+            "When the power came back, a message appeared. It was not only good news.",
+            "It names the order of the photographs. Remember what the room asks for: the order we lost them.",
+            "Place the photographs in the order the power message lists them, names separated by spaces."
+          ]
+        },
+        {
+          "kind": "password",
+          "id": "p33_password",
+          "room": "password",
+          "title": "Password Console",
+          "fragments": [
+            "hollow",
+            "lazarus",
+            "remember"
+          ],
+          "joiner": " ",
+          "needs": [
+            "c_memory"
+          ],
+          "gives": [
+            "c_vault"
+          ],
+          "description": "The vault console. One last password, made from what you have seen.",
+          "story": [
+            "Emma types HOLLOW LAZARUS REMEMBER. The console thinks.",
+            "A card is taped under the console: PRIYA'S RULE: never write the password where a thief would look. Write it where a friend would remember.",
+            "The final password is accepted. The vault door opens.",
+            "VAULT RELEASED. The fourth light turns green and the round door unlocks with a long, deep sound."
+          ],
+          "lockout": [
+            "ACCESS DENIED. The console goes dark for a moment. Inside the walls, the knocking quickens."
+          ],
+          "hints": [
+            "The memory wall lit up with something the team swore to each other.",
+            "It shows three words. They must be typed in the order the wall states.",
+            "Type the three words in the wall's order, with a single space between each, in lower case."
+          ]
+        }
+      ]
+    }
+  }
+}

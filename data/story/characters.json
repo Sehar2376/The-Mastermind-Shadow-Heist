@@ -1,0 +1,64 @@
+{
+  "professor": {
+    "id": "voss",
+    "name": "The Professor",
+    "role": "Mysterious guide",
+    "bio": "A warm, patient voice on the old Erebos radio. He never gives a name and never shows a face. Call him whatever helps.",
+    "skills": {
+      "logic": 10,
+      "technology": 7,
+      "analysis": 10,
+      "observation": 8
+    }
+  },
+  "specialists": [
+    {
+      "id": "emma",
+      "name": "Emma Carter",
+      "role": "The Researcher",
+      "bio": "A 31-year-old neuroscientist. She notices small things: a smudge on glass, a name written twice. Intelligent, emotional, determined.",
+      "skills": {
+        "logic": 7,
+        "technology": 4,
+        "analysis": 9,
+        "observation": 5
+      }
+    },
+    {
+      "id": "ryan",
+      "name": "Ryan Mitchell",
+      "role": "The Engineer",
+      "bio": "A 34-year-old structural engineer. Practical, clever, sarcastic. He jokes most when things are worst.",
+      "skills": {
+        "logic": 6,
+        "technology": 9,
+        "analysis": 4,
+        "observation": 5
+      }
+    },
+    {
+      "id": "sophia",
+      "name": "Sophia Reed",
+      "role": "The Security Specialist",
+      "bio": "A former rescue officer. Calm under fire, a very good shot, and keeps her reasons to herself. Brave, independent, protective.",
+      "skills": {
+        "logic": 5,
+        "technology": 3,
+        "analysis": 4,
+        "observation": 9
+      }
+    },
+    {
+      "id": "daniel",
+      "name": "Daniel Hayes",
+      "role": "The Investigator",
+      "bio": "An investigative journalist who followed the Erebos funding trail for four years. His confidential source was Dr. Nadia Rourke. Observant, wry, exact. He writes everything down.",
+      "skills": {
+        "logic": 6,
+        "technology": 5,
+        "analysis": 8,
+        "observation": 8
+      }
+    }
+  ]
+}

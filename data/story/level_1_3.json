@@ -1,0 +1,110 @@
+{
+  "id": "level_1_3",
+  "title": "The First Discovery",
+  "difficulty": "Easy",
+  "briefing": "Beyond the security room is an old laboratory. Mix the X-17 formula in the research laboratory, open the locked cabinet to read the research document, then unlock the central archive and extract the encrypted data drive. Return to the service lift. Follow that order.",
+  "team_size": 2,
+  "start": "lab_hall",
+  "goal": "lift",
+  "checkpoints": [
+    "lab",
+    "cabinet",
+    "archive"
+  ],
+  "checkpoint_order": "fixed",
+  "required_skills": {
+    "logic": 6,
+    "analysis": 6
+  },
+  "locations": [
+    {
+      "id": "lab_hall",
+      "name": "Laboratory Hall",
+      "description": "Overturned stools and shattered glass.",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "lab",
+      "name": "Research Laboratory",
+      "description": "Benches covered in dusty equipment.",
+      "x": 5,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "cabinet",
+      "name": "Locked Cabinet",
+      "description": "A steel cabinet holding a research document.",
+      "x": 5,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "cold",
+      "name": "Cold Room",
+      "description": "A chilled room humming with old refrigerators.",
+      "x": 10,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "archive",
+      "name": "Central Archive",
+      "description": "Rows of servers. One holds an encrypted drive.",
+      "x": 10,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "lift",
+      "name": "Service Lift",
+      "description": "The way back to the surface.",
+      "x": 15,
+      "y": 5,
+      "z": 0
+    }
+  ],
+  "connections": [
+    {
+      "from": "lab_hall",
+      "to": "lab",
+      "minutes": 3
+    },
+    {
+      "from": "lab",
+      "to": "cabinet",
+      "minutes": 3
+    },
+    {
+      "from": "lab",
+      "to": "cold",
+      "minutes": 3
+    },
+    {
+      "from": "cabinet",
+      "to": "archive",
+      "minutes": 3
+    },
+    {
+      "from": "cold",
+      "to": "archive",
+      "minutes": 3
+    },
+    {
+      "from": "archive",
+      "to": "lift",
+      "minutes": 3
+    }
+  ],
+  "on_arrive": {
+    "cold": [
+      "A cryo-case on the shelf is labeled X-17 ORIGINAL - CONTENTS TRANSFERRED. It is empty. Someone moved the serum, and wrote down that they had.",
+      "Something scratches on the inside of a freezer door. A badge on the floor reads R. Ames, Technician. They leave it closed. Emma lingers a second too long before walking away."
+    ],
+    "cabinet": [
+      "Professor (radio): \"Did you find anything? Read me the first page, if you can.\""
+    ]
+  }
+}

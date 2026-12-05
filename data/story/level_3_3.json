@@ -1,0 +1,146 @@
+{
+  "id": "level_3_3",
+  "title": "The Final Vault",
+  "difficulty": "Hard",
+  "briefing": "The central vault door needs four connected puzzles, one lock for each of the four dead researchers: a chemical arrangement, an electrical circuit, the memory wall and a final password. The password console is last by design. Follow that order.",
+  "team_size": 2,
+  "start": "vault_hall",
+  "goal": "vault",
+  "checkpoints": [
+    "chem",
+    "circuit",
+    "memory",
+    "password"
+  ],
+  "checkpoint_order": "fixed",
+  "required_skills": {
+    "analysis": 8,
+    "technology": 6,
+    "logic": 6
+  },
+  "locations": [
+    {
+      "id": "vault_hall",
+      "name": "Vault Corridor",
+      "description": "A cold corridor ending at a massive door.",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "chem",
+      "name": "Chemical Bay",
+      "description": "Bottles to arrange in the right pattern.",
+      "x": 5,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "duct",
+      "name": "Maintenance Duct",
+      "description": "A cramped duct beside the corridor.",
+      "x": 0,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "circuit",
+      "name": "Power Junction",
+      "description": "A circuit board that needs rewiring.",
+      "x": 5,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "memory",
+      "name": "Memory Room",
+      "description": "Notes and clues from the whole journey.",
+      "x": 10,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "password",
+      "name": "Password Console",
+      "description": "The final lock asks for a password.",
+      "x": 10,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "vault",
+      "name": "Vault Chamber",
+      "description": "A single container in the middle of the room.",
+      "x": 15,
+      "y": 0,
+      "z": 0
+    }
+  ],
+  "connections": [
+    {
+      "from": "vault_hall",
+      "to": "chem",
+      "minutes": 3
+    },
+    {
+      "from": "vault_hall",
+      "to": "duct",
+      "minutes": 3
+    },
+    {
+      "from": "duct",
+      "to": "circuit",
+      "minutes": 3
+    },
+    {
+      "from": "chem",
+      "to": "circuit",
+      "minutes": 3
+    },
+    {
+      "from": "circuit",
+      "to": "memory",
+      "minutes": 3
+    },
+    {
+      "from": "memory",
+      "to": "password",
+      "minutes": 3
+    },
+    {
+      "from": "chem",
+      "to": "password",
+      "minutes": 3
+    },
+    {
+      "from": "password",
+      "to": "vault",
+      "minutes": 3
+    }
+  ],
+  "on_arrive": {
+    "vault_hall": [
+      "Level 9, the Core Annex. It is clean, cold and silent. There are no infected here, and that is the first thing that frightens them.",
+      "Sophia: \"It's too quiet.\" Ryan: \"Maybe he cleaned up.\" Sophia: \"Nobody has been cleaning up in this building for four years.\"",
+      "Somewhere inside the walls there is a faint, rhythmic knocking, like a slow heartbeat. It stops when they stop to listen. It starts again when they move.",
+      "Ryan puts a hand on the wall. Ryan: \"These walls are hollow.\" He hears himself say it. Nobody laughs.",
+      "A blank steel wall holds a round door set flush into it, with four dark indicator lights above. Four brass plates are bolted into the floor ring: ROURKE, KESSLER, WHITLOCK, RAMAN.",
+      "At the foot of a door welded shut from the far side lies a shoulder patch: NORTHERN RESCUE UNIT 9. Sophia picks it up, folds it once and puts it in her pocket. She does not say whose it was."
+    ],
+    "memory": [
+      "A small, warm room with a rug and three photographs on a table. A man stands in the corner by the window, perfectly still. Ellery: \"Are you the ones who remember?\"",
+      "It is Thomas Ellery, the first Sleeper, Subject Lazarus. Dr. Whitlock told him to wait here and keep the photographs safe, and he has waited, calm and kind, for four years.",
+      "Ellery: \"Dr. Whitlock said someone would come. He said to be kind to them. Have you come a long way?\"",
+      "Emma: \"Yes. A long way.\" Ellery nods, as if that settles something, and goes back to waiting.",
+      "Ellery: \"I was a teacher. I think. I taught children to read. The photographs are in the wrong order. Dr. Whitlock said they must be placed in the order we lost them.\""
+    ],
+    "vault": [
+      "A small, cold room. In the center, under a glass lid, sits a single container: FORMULA X-17 - ORIGINAL STABLE SAMPLE. The thermal purge indicator reads DISARMED.",
+      "Beside it is a folded note in a hand they know from the stacks: To whoever you are. You did what I could not. The incinerator is at the east end of the corridor. Two panels, two hands. Please. - N.",
+      "Daniel (his voice thick): \"That note waited four years for someone to read it.\"",
+      "Ryan: \"She told us. Burn it.\" Sophia: \"Whoever wants this will kill us for it. Burn it.\" Daniel: \"If there is any path backward in this, the world should decide what happens to it. Not one man.\"",
+      "Emma lifts the glass. The container is cold and light. Emma: \"I'm not going to keep it. I'm going to hold it for a minute, because I never thought I'd hold the thing that might have saved him. And then I'm going to burn it. Together. Two panels.\"",
+      "They walk out with the sample, east toward the incinerator: Emma in front, Ryan beside her, Daniel behind. Sophia drops back to cover the lift at the west end. The knocking in the walls stops. At the east end a door on no map swings open, and slow, patient footsteps come toward them."
+    ]
+  }
+}

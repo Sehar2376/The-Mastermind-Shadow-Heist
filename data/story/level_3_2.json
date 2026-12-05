@@ -1,0 +1,144 @@
+{
+  "id": "level_3_2",
+  "title": "The Truth Beneath",
+  "difficulty": "Hard",
+  "briefing": "A hidden experimental chamber lies below. Check the experiment cells, unlock the restricted file on the research terminals and read the evidence in the document archive. Then reach the final message console.",
+  "team_size": 2,
+  "start": "stair",
+  "goal": "console",
+  "checkpoints": [
+    "cells",
+    "terminals",
+    "docs"
+  ],
+  "checkpoint_order": "any",
+  "required_skills": {
+    "analysis": 8,
+    "observation": 7
+  },
+  "locations": [
+    {
+      "id": "stair",
+      "name": "Descent Stair",
+      "description": "A spiral stair going deep underground.",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "gallery",
+      "name": "Observation Gallery",
+      "description": "Windows looking down into the experiment cells.",
+      "x": 5,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "docs",
+      "name": "Document Archive",
+      "description": "Folders marked CLASSIFIED.",
+      "x": 10,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "cells",
+      "name": "Experiment Cells",
+      "description": "Cells with chains on the floor.",
+      "x": 5,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "terminals",
+      "name": "Research Terminals",
+      "description": "Computers holding the restricted file.",
+      "x": 10,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "chute",
+      "name": "Sealed Chute",
+      "description": "A steel chute that only goes one way.",
+      "x": 0,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "console",
+      "name": "Final Message Console",
+      "description": "A console with a last message.",
+      "x": 15,
+      "y": 5,
+      "z": 0
+    }
+  ],
+  "connections": [
+    {
+      "from": "stair",
+      "to": "gallery",
+      "minutes": 3
+    },
+    {
+      "from": "gallery",
+      "to": "docs",
+      "minutes": 3
+    },
+    {
+      "from": "gallery",
+      "to": "cells",
+      "minutes": 3
+    },
+    {
+      "from": "cells",
+      "to": "terminals",
+      "minutes": 3
+    },
+    {
+      "from": "docs",
+      "to": "terminals",
+      "minutes": 3
+    },
+    {
+      "from": "terminals",
+      "to": "console",
+      "minutes": 3
+    },
+    {
+      "from": "stair",
+      "to": "chute",
+      "minutes": 3
+    },
+    {
+      "from": "chute",
+      "to": "cells",
+      "minutes": 3,
+      "bidirectional": false
+    }
+  ],
+  "on_arrive": {
+    "stair": [
+      "At the first step the radio dies. The Experiment Cells block is lead-lined, built to keep every signal in or out.",
+      "Daniel (looking at his dead receiver): \"Well. That's the radio gone.\" Sophia: \"Then we're on our own down here.\""
+    ],
+    "cells": [
+      "Twelve cells with narrow windows, a small bed and a lamp in each. The doors lock from the outside.",
+      "Cell 419 is different. Tally marks in groups of five cover the wall, 311 of them, the first three hundred in an older, softer pencil: a count carried over from somewhere else. A folded blanket. A tin of pencil stubs. A coat on a chair.",
+      "A photograph pinned beside the bed of a woman and a man laughing on a lake shore.",
+      "Daniel (very quietly): \"She sent me this photograph.\""
+    ],
+    "docs": [
+      "Each file is date-stamped. Sorted oldest first they show the team's vote to shut the project down, and a typed, unsigned reply from the Director: Please do not act in haste. I will be in my office. Let us speak first. It is time-stamped 21:40, the night the lockdown began.",
+      "An authorization list for the Central Vault: ROURKE. WHITLOCK. RAMAN. KESSLER. Beside it, in a different font: DIRECTOR: NOT AUTHORIZED. Every file is signed The Director, or A.V.",
+      "A transfer order from July 2045 lists sixteen support staff, R. AMES among them: Reassigned to Holding Ring B. Signed A.V."
+    ],
+    "chute": [
+      "The one-way chute drops into the Cells block, among the infected nearest the drop. Two more linger in the gallery, drawn by the sound of the lift."
+    ],
+    "console": [
+      "The console lists the Central Vault authorizations again: ROURKE. WHITLOCK. RAMAN. KESSLER. DIRECTOR: NOT AUTHORIZED.",
+      "It shows a route: past the sixth cell, a lift to Level 9, Core Annex. The lift is powered. The shaft hums."
+    ]
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "id": "level_2_3",
+  "title": "The Missing Research Team",
+  "difficulty": "Medium",
+  "briefing": "The former director's office holds the answers: photographs, a list of missing employees, audio recordings and a locked computer. Open the director's desk, read the records wall, unlock the computer and play the recordings in order. Then leave through the exit tunnel.",
+  "team_size": 2,
+  "start": "staff_hall",
+  "goal": "tunnel",
+  "checkpoints": [
+    "office",
+    "wall",
+    "recordings",
+    "computer"
+  ],
+  "checkpoint_order": "any",
+  "required_skills": {
+    "analysis": 6,
+    "observation": 7
+  },
+  "locations": [
+    {
+      "id": "staff_hall",
+      "name": "Staff Corridor",
+      "description": "Doors to offices, all left open.",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "office",
+      "name": "Director's Office",
+      "description": "Photographs of the researchers cover the desk.",
+      "x": 5,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "computer",
+      "name": "Locked Computer",
+      "description": "A terminal full of encrypted files.",
+      "x": 10,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "id": "wall",
+      "name": "Records Wall",
+      "description": "A board with a list of missing employees.",
+      "x": 5,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "recordings",
+      "name": "Audio Room",
+      "description": "Shelves of tapes and a playback machine.",
+      "x": 10,
+      "y": 5,
+      "z": 0
+    },
+    {
+      "id": "tunnel",
+      "name": "Exit Tunnel",
+      "description": "A long tunnel back to the surface.",
+      "x": 15,
+      "y": 5,
+      "z": 0
+    }
+  ],
+  "connections": [
+    {
+      "from": "staff_hall",
+      "to": "office",
+      "minutes": 3
+    },
+    {
+      "from": "office",
+      "to": "computer",
+      "minutes": 3
+    },
+    {
+      "from": "office",
+      "to": "wall",
+      "minutes": 3
+    },
+    {
+      "from": "wall",
+      "to": "recordings",
+      "minutes": 3
+    },
+    {
+      "from": "computer",
+      "to": "recordings",
+      "minutes": 3
+    },
+    {
+      "from": "recordings",
+      "to": "tunnel",
+      "minutes": 3
+    }
+  ],
+  "on_arrive": {
+    "staff_hall": [
+      "The administration level is quiet, carpeted, almost elegant, and more frightening than the lower levels. A stalker moves through the hallway. It does not rush. It follows quiet footsteps."
+    ],
+    "office": [
+      "A framed group photograph shows a research team on a mountain path. One figure has been cut out of it with a blade. The edges are neat. Emma: \"He removed himself.\"",
+      "Personnel records list the four senior staff and the word MISSING: Dr. Nadia Rourke. Dr. Samuel Whitlock. Dr. Priya Raman. Tomas Kessler. Beside Rourke: Last seen: Experiment Cells block."
+    ],
+    "wall": [
+      "A list of names. Many of them are crossed out."
+    ]
+  }
+}

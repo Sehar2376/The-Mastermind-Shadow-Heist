@@ -1,0 +1,162 @@
+{
+  "title": "LOGIC AND TECHNOLOGY CHART",
+  "note": "Technical notes for the project demonstration. This is NOT part of the story. Complexity: V rooms, E paths, n items.",
+  "rows": [
+    {
+      "name": "Stack (own, ds/stack.py)",
+      "kind": "data structure",
+      "used": "The state manager's screen stack (menu, route, puzzle on top).",
+      "cost": "push/pop O(1)"
+    },
+    {
+      "name": "Queue (own, ds/queue.py)",
+      "kind": "data structure",
+      "used": "State changes queued by screens; applied after each handler.",
+      "cost": "enqueue/dequeue O(1)"
+    },
+    {
+      "name": "Hash map (own, ds/hash_map.py)",
+      "kind": "data structure",
+      "used": "Lookups by id: rooms, clues, characters.",
+      "cost": "get/put O(1) average"
+    },
+    {
+      "name": "Min-heap (own, ds/min_heap.py)",
+      "kind": "data structure",
+      "used": "Priority queue for Dijkstra and A*.",
+      "cost": "push/pop O(log n)"
+    },
+    {
+      "name": "Circular list (own, ds/circular_list.py)",
+      "kind": "data structure",
+      "used": "Looping sequences.",
+      "cost": "next O(1)"
+    },
+    {
+      "name": "Ring buffer (own, ds/ring_buffer.py)",
+      "kind": "data structure",
+      "used": "Fixed-size history.",
+      "cost": "enqueue/dequeue O(1)"
+    },
+    {
+      "name": "Graph (own, ds/graph.py)",
+      "kind": "data structure",
+      "used": "The building: rooms are nodes, paths are edges (some one-way, some blocked).",
+      "cost": "O(V + E) space"
+    },
+    {
+      "name": "Event queue of noises",
+      "kind": "data structure",
+      "used": "Field mode: the player's noise events wait in a queue until the simulation spreads them.",
+      "cost": "enqueue/dequeue O(1)"
+    },
+    {
+      "name": "Circular list patrol route",
+      "kind": "data structure",
+      "used": "Field mode: each infected walks a looping route of waypoints with next-pointers.",
+      "cost": "next O(1)"
+    },
+    {
+      "name": "BFS",
+      "kind": "algorithm",
+      "used": "Route with the fewest rooms; compared on the review screen.",
+      "cost": "O(V + E)"
+    },
+    {
+      "name": "Dijkstra",
+      "kind": "algorithm",
+      "used": "Fastest route in minutes.",
+      "cost": "O((V + E) log V)"
+    },
+    {
+      "name": "A*",
+      "kind": "algorithm",
+      "used": "Fastest route, checking fewer rooms; the assistant's advice.",
+      "cost": "O((V + E) log V) worst"
+    },
+    {
+      "name": "Bresenham line (world/grid.py)",
+      "kind": "algorithm",
+      "used": "Field mode: line of sight between an infected and the player; a wall or closed door on the line blocks sight.",
+      "cost": "O(length)"
+    },
+    {
+      "name": "A* on the tile grid (GridGraph)",
+      "kind": "algorithm",
+      "used": "Field mode: infected walk and chase around walls; re-planned every 0.4 s, with a shared budget per step. Octile heuristic, no corner cutting.",
+      "cost": "O((V + E) log V) worst"
+    },
+    {
+      "name": "BFS search area",
+      "kind": "algorithm",
+      "used": "Field mode: after losing you, an infected checks tiles within 4 steps of your last known position.",
+      "cost": "O(V + E)"
+    },
+    {
+      "name": "Dijkstra sound map (SoundGraph)",
+      "kind": "algorithm",
+      "used": "Field mode: a noise spreads around corners and is muffled by walls and doors; an infected hears it if enough loudness reaches its tile.",
+      "cost": "O((V + E) log V), limited by loudness"
+    },
+    {
+      "name": "Clue chain (dependency graph)",
+      "kind": "logic",
+      "used": "A puzzle needs clues and gives clues; the planner turns this into order rules.",
+      "cost": "O(P) per check"
+    },
+    {
+      "name": "Finite story state (campaign session)",
+      "kind": "logic",
+      "used": "Which scene or level comes next; flashbacks are ordinary scenes placed in the flow.",
+      "cost": "O(1) per step"
+    },
+    {
+      "name": "Modular arithmetic",
+      "kind": "logic",
+      "used": "Gear Chamber: dials wrap round; the click counts form a small linear system.",
+      "cost": "O(gears)"
+    },
+    {
+      "name": "Fixed time step with axis-separated collision",
+      "kind": "logic",
+      "used": "Field mode: small sub-steps, X then Y, so bodies slide along walls and never tunnel through them.",
+      "cost": "O(distance / substep)"
+    },
+    {
+      "name": "Rule-based hint system",
+      "kind": "game AI",
+      "used": "Route hints come from A*; puzzle hints are three authored levels. No machine learning.",
+      "cost": "O(1) per puzzle hint"
+    },
+    {
+      "name": "Finite-state machine (world/enemy.py)",
+      "kind": "game AI",
+      "used": "Infected states: Patrol, Investigate, Chase, Attack, Search; every transition is logged with its reason.",
+      "cost": "O(1) per decision"
+    },
+    {
+      "name": "Python 3.12, standard library",
+      "kind": "technology",
+      "used": "All game logic. No third-party packages needed.",
+      "cost": "-"
+    },
+    {
+      "name": "JSON data files",
+      "kind": "technology",
+      "used": "Story, levels, puzzles, hints, briefings: writers change text without touching code.",
+      "cost": "-"
+    },
+    {
+      "name": "pytest",
+      "kind": "technology",
+      "used": "Automatic tests for logic, story order and the screens.",
+      "cost": "-"
+    },
+    {
+      "name": "Panda3D (ui/panda_app.py)",
+      "kind": "technology",
+      "used": "The 3D window for field mode; menus, story and puzzles show in its console panel. Verified offscreen only in the tests.",
+      "cost": "-"
+    }
+  ]
+}
