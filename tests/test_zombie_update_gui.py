@@ -174,6 +174,8 @@ def test_darker_material_is_darker_but_never_black_under_two_lights(app):
     enemy = state.sim.enemies[0]
     body = app.view.enemies[enemy.enemy_id]
     state.sim.pause()
+    app.view.cam_yaw = 90.0  # Delivery B: the shoulder camera looks east, at the infected
+    app.view._cam_pos = None
     for offset in (1.2, 4.0):  # lamp close / lamp far
         state.sim.player.x, state.sim.player.y = enemy.x - offset, enemy.y
         app.view.update(state, 1 / 30, False, "walk")

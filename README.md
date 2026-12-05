@@ -1,561 +1,336 @@
 # Mastermind: Shadow Heist
 
-*Storyline: THE LAST FORMULA*
+*Storyline: THE LAST FORMULA. "Who really wants to save humanity?"*
 
-*Plan. Strategize. Escape.*
+![The opening cinematic](docs/screenshots/01_opening_cinematic_2.jpg)
 
-A single-player strategy and puzzle game set in the story of the same name. In the story you play Emma or Ryan
-(the classic mode, `--classic`, lets you play the Professor and pick a team). You plan a route through a building, solve puzzles and handle surprises.
-It is a university project that shows data structures and algorithms (graphs, BFS,
-DFS, Dijkstra, A*, stacks, queues, priority queues, hash maps, trees) and a
-**rule-based** game AI.
+**Mastermind: Shadow Heist** is a single-player story game that mixes third-person 3D horror exploration with puzzles. You walk
+a sealed research facility in 3D, solve puzzle terminals, collect clues, avoid the infected and follow a nine-level story
+told from one of two points of view: **Emma Carter** or **Ryan Mitchell**.
 
-> **The AI is rule-based. There is no machine learning anywhere in this project.**
-> The assistant's advice comes from classic search algorithms. Character behaviour and
-> difficulty adjustment (Phase 6) are written as explicit rules with explanations the
-> player can read.
+It is a university project by Sehar, Laraib and Itrat that also shows data structures and algorithms in practice
+(graphs, BFS, DFS, Dijkstra, A*, stacks, queues, priority queues, hash maps, trees) and a **rule-based** game AI.
+There is no machine learning anywhere in the project. It is not for public release (see [Credits and licences](#credits-and-licences)).
 
-> **The assistant never acts on its own.** The player plans their own route. Hints
-> appear only when the player asks for them, **every hint is counted, and every hint
-> costs points.** After the route is submitted it is compared with the assistant's best
-> route.
+---
 
-**Status: Phase 4B, step 1 of 7 phases (plus a gameplay-UX pass on the text screen).** The game logic for missions, characters, team
-selection, the player-built route, on-request hints and scoring is finished and tested, and
-can be played in a text screen. The Panda3D screens are the next step of Phase 4B.
+## Contents
 
-## Phase 4 final build (29 Nov 2026): how to launch
+1. [Features](#features)
+2. [Story (no spoilers)](#story-no-spoilers)
+3. [Characters](#characters)
+4. [Missions and levels](#missions-and-levels)
+5. [Gameplay](#gameplay)
+6. [Requirements](#requirements)
+7. [Installation](#installation)
+8. [Launching the game](#launching-the-game)
+9. [Controls](#controls)
+10. [Screenshot gallery](#screenshot-gallery)
+11. [Technologies](#technologies)
+12. [Project structure](#project-structure)
+13. [Tests](#tests)
+14. [Credits and licences](#credits-and-licences)
+15. [Troubleshooting](#troubleshooting)
+16. [Known limitations](#known-limitations)
 
-* **3D window (Panda3D):** `pip install -r requirements-3d.txt`, then `python main.py --graphical`
-  (Windows: double-click `RUN_GAME_3D.bat`; Linux/macOS: `./run_game_3d.sh`).
-* **Watch the Story (Auto-Play):** in the 3D window, on the Headquarters screen, click
-  **WATCH THE STORY (AUTO-PLAY): EMMA** or **... RYAN**. Pause/Resume: the button or **F11**. Exit: the button or **F12**.
-  Auto-Play uses an in-memory save and profile: your real `save/` files are never read or written.
-* **Text game / Classic Mode:** `python main.py` (story) or `python main.py --classic`.
-* **Tests:** `pip install -r requirements-dev.txt`, then `python -m pytest -q`.
-* **Step-by-step demo guide** (install, normal play, Developer/Test Mode M1/M2/M3, puzzle Complete/Back, exit): `DEMO_GUIDE.md`.
-* What changed in Phase 4, the exact test results and the known limitations: `docs/PHASE4_FINAL_REPORT.md`.
-  Separate reports: `docs/PHASE4_NAVIGATION_INPUT_REPORT.md`, `docs/PHASE4_DEVMODE_REPORT.md`, `docs/PHASE4_3D_AI_AUDIT.md`,
-  `docs/PHASE4_FILE_INVENTORY.md`.
-  Licence findings: `docs/LICENCE_FINDINGS.md`. **Windows and real-GPU testing have NOT been done** (see the report).
+---
 
-## Windows quick start (Story V4 final package)
+## Features
 
-**What you get.** The game is played in a **text window** (the terminal). That is the complete, tested way to play: the
-story (Emma's or Ryan's route), missions, route planning, puzzles, hints, saving and Continue. An **optional, experimental
-Panda3D window** also exists (`python main.py --graphical`: a 3D field mode, with menus, story and puzzles still in the
-console). It needs the `panda3d` package, it is not the finished graphical version, and it has not been tested on Windows.
+- **Third-person 3D exploration.** A smooth over-the-shoulder camera with mouse look. It never passes through a wall: in
+  narrow corridors it slides in close behind you. The classic overhead camera is one key away (**V**).
+- **A modelled facility.** Every corridor and room has walls with panels, baseboards, rails and pilasters, plus ceilings
+  with beams and light fittings, pipes, cable trays, vents, floor hazard stripes, and door frames whose two door leaves
+  slide open. Sixteen approved room models furnish the rooms.
+- **Real-time lighting.** With a GPU, the scene uses per-pixel PBR lighting, a flashlight that casts shadows (**F**),
+  flickering ceiling tubes, exponential fog, floating dust and filmic tone mapping. Without shader support the game keeps
+  working with simpler fixed-function lighting.
+- **Horror.** The infected patrol, hear you, chase you, search for you and attack. A glitching **WARNING** appears when you
+  are seen, and the screen edges pulse like a heartbeat while you are hunted. Figures sometimes stand far off in the fog.
+  When you are caught, hands press against the glass. You can turn the scare effects off in Settings.
+- **Survival.** There are hiding lockers to find, breath holding, bleeding with one treatment per level, and an optional
+  survival assistant that points to the nearest hiding spot you have already found. It never moves or controls you.
+- **Cinematics.** The game opens with a flight through a burning, ruined city. The ending shows the world falling:
+  buildings collapse, explosions roll across the city and a shockwave passes. Both are rendered live in the engine and can
+  be skipped.
+- **Cinematic menus.** A title screen over an animated 3D background, a centred main menu, chapter cards (completed,
+  available or locked), a pause menu, and saving in the middle of a level with a confirmation that says exactly what is
+  kept.
+- **Character collection.** Characters stay silhouettes until the story introduces them. Each one met has a 3D model,
+  a profile, real skill values and "met so far" facts. A short card appears when a new character first speaks.
+- **Two routes, nine levels.** The same story as Emma or Ryan, each with their own observations.
+- **Puzzles and clues.** Eighteen interactive puzzle terminals (keypads, wire panels, symbol walls and more), on-request
+  hints that are counted and cost points, a journal of clues and a minimap with fog of war.
+- **Voice-over, music and sound** made for the project, with four volume sliders.
+- **Classic text mode.** The complete game also runs in a terminal, with no extra packages.
 
-1. **Extract the ZIP.** Right-click `Mastermind_Shadow_Heist_Story_V4_Final.zip`, choose *Extract All...*, and open the
-   extracted `Mastermind_Shadow_Heist` folder (the one that contains `main.py` and `RUN_GAME.bat`).
-2. **Install Python** if you do not have it: Python **3.12 or 3.13** from https://www.python.org/downloads/ (3.11 also
-   runs the text game). In the installer, tick **"Add python.exe to PATH"**.
-3. **Double-click `RUN_GAME.bat`.** The first time it creates a virtual environment in `.venv` and installs
-   `requirements.txt` (pytest and Panda3D; this needs internet). Then it starts the game. Later runs start faster.
-   Extra options are passed on, for example `RUN_GAME.bat --demo` or `RUN_GAME.bat --classic`.
-4. **Start it by hand** (Command Prompt, inside the project folder):
+## Story (no spoilers)
+
+Year 2049. A sickness of the mind has taken millions of people. A calm, patient voice on an old radio, someone who calls
+himself only "the Professor", offers two strangers a way into **Erebos**, a sealed research institute under Calder Ridge,
+to recover a formula that could save everyone.
+
+You play **Emma**, a researcher, or **Ryan**, an engineer. The two routes tell the same events through different eyes:
+Emma notices medical details, Ryan notices structures, and the last emotional moment belongs to the one you chose.
+The crew grows as you go deeper. Nobody knows who the Professor really is.
+
+## Characters
+
+Only what the game shows at the start. The others are revealed in the Character Collection as the story introduces them.
+
+| Character | Role | Notes |
+|---|---|---|
+| **Emma Carter** | The Researcher | Playable lead. She notices small things. |
+| **Ryan Mitchell** | The Engineer | Playable lead. Practical, clever, sarcastic. |
+| **The Professor** | Voice on the radio | He guides you level by level and never shows his face. |
+| **Sophia Reed** | The Security Specialist | Joins the crew in Mission 2. |
+| **Daniel Hayes** | The Investigator | Joins the crew in Mission 3. |
+
+## Missions and levels
+
+| Mission | Crew | Levels |
+|---|---|---|
+| 1. The Forgotten Facility (easy) | Emma + Ryan | 1.1 The Entrance, 1.2 The Security Room, 1.3 The First Discovery |
+| 2. The Hidden Identity (medium) | + Sophia | 2.1 The Underground Entrance, 2.2 The Containment Zone, 2.3 The Missing Research Team |
+| 3. The Truth Behind Erebos (hard) | + Daniel | 3.1 The Forgotten Archives, 3.2 The Truth Beneath, 3.3 The Final Vault |
+
+Finished levels unlock in **Chapters**, where you can replay them. Replays never change your saved story.
+
+## Gameplay
+
+1. **Explore.** Walk the level in third person. The minimap shows the rooms you have found, the terminals (red: still to
+   solve; green: solved), the exit, notes and any infected you can see.
+2. **Solve.** Walk up to a terminal and press **E** to open its puzzle. Clues come from notes (**E** near a folder),
+   the journal (**J**) and the story. Hints are given only when you ask for them. Every hint is counted and costs
+   points.
+3. **Survive.** The infected patrol and react to noise. Running is loud; sneaking (**Ctrl**) is quiet. When you are seen:
+   - **Hold your breath (C).** The infected lose you while you stay in the room.
+   - **Hide (H)** in a locker you have found. A hunter close behind you will see you get in.
+   - **Treat (T)** a bleeding wound. You get one treatment per level, and hiding never refills it.
+   - The optional **survival assistant** points to the nearest locker you have already found.
+4. **Escape.** When every terminal is solved, reach the exit. The level is scored by time and hints, and the story goes on.
+5. **Save.** Progress is saved after every level. In the pause menu, **BACK TO MAIN MENU** can also save a level half-way
+   through, after a confirmation that lists what is kept. **CONTINUE** brings you back to that point.
+
+## Requirements
+
+| | Minimum |
+|---|---|
+| Operating system | Windows 10/11, Linux or macOS (64-bit) |
+| Python | **3.12 or 3.13** (3.11 runs the text mode only) |
+| 3D window | `panda3d` 1.10.16, `panda3d-gltf`, `numpy`. Optional but recommended: `panda3d-simplepbr` for shadows and fog |
+| Graphics | Any OpenGL 2.1 / GLSL 1.20 GPU for the full lighting. Older hardware falls back to simpler lighting |
+| Disk | About 350 MB |
+| Text mode | Python only (standard library) |
+
+## Installation
+
+1. **Extract** `mastermind_shadow_heist_zombie_update.zip` and open the `Mastermind_Shadow_Heist` folder (the one that
+   contains `main.py`).
+2. **Install Python 3.12 or 3.13** from https://www.python.org/downloads/. On Windows, tick **"Add python.exe to PATH"**.
+3. **Create a virtual environment and install the packages:**
+
+   Windows (Command Prompt):
    ```bat
    py -3.13 -m venv .venv
    .venv\Scripts\activate
    pip install -r requirements.txt
-   python main.py
    ```
-   `python main.py` starts the story. Other ways to start: `python main.py --demo --no-log` (the whole story plays
-   itself, Emma's route), `python main.py --classic` (the original single-mission game), `python main.py --graphical`
-   (the optional Panda3D window). If `py -3.13` is not found, use `py -3.12` or `python`.
-5. **Run the tests:** `python -m pytest -q` (after step 4). `tests/test_panda3d.py` is skipped when Panda3D is not installed.
-6. **Optional Panda3D:** only `--graphical` needs it. `python scripts/check_panda3d.py` reports whether it works on your
-   computer. Panda3D supports Python 3.12 and 3.13; on 3.14 it may not install.
-7. **If something fails:**
-   * *"Python was not found"*: install Python (step 2) with "Add python.exe to PATH", then run `RUN_GAME.bat` again.
-   * *Installing requirements.txt failed*: the launcher says so and waits. The text game needs no extra packages, so press
-     a key to play anyway. To fix it, check the internet connection, or use Python 3.12 or 3.13 (usually Panda3D is the cause).
-   * *A broken `.venv`*: delete the `.venv` folder and run `RUN_GAME.bat` again.
-   * *The game stops with an error*: the window stays open with the message; the exit code is shown.
-   * Saved progress lives in the `save` folder (created on first save). Delete it to start completely fresh.
+   macOS / Linux:
+   ```bash
+   python3.13 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+   `requirements.txt` installs the 3D window (Panda3D, glTF loading, the shader pipeline) and pytest.
+   `requirements-3d.txt` lists the 3D packages alone.
+4. **Windows shortcut:** double-click `RUN_GAME_3D.bat` for the 3D game or `RUN_GAME.bat` for the text game. The first run
+   creates `.venv` and installs everything (this needs an internet connection).
 
-## Setup
+## Launching the game
 
-Use **Python 3.12 or 3.13** in a virtual environment. Phase 4A uses only the Python
-standard library, so any recent Python runs it. Panda3D (Phase 4B) officially announced
-support for 3.12 and 3.13; 3.14 may work but is not confirmed, so check first with
-`python scripts/check_panda3d.py` before relying on it.
-
-```bash
-python -m venv .venv
-# Windows:        .venv\Scripts\activate
-# macOS / Linux:  source .venv/bin/activate
-pip install -r requirements-dev.txt      # pytest (the game itself needs nothing)
-```
-
-For the 3D front end (from Phase 4B): `pip install -r requirements-3d.txt`.
-
-## Run
-
-```bash
-python main.py --ui text            # play in the terminal
-python main.py --ui text --demo     # plays a whole mission automatically (good for demonstrations)
-python main.py --mission data/missions/mission3.json
-```
-
-| Option | Meaning |
+| What | Command |
 |---|---|
-| `--ui text` | Front end. `text` now; the Panda3D front end is added in Phase 4B. |
-| `--demo` | Play a whole mission automatically (any mission) and print every screen. A script plays it: it already knows the best route and asks for no hints, so it is not a measure of how hard the game is. |
-| `--mission PATH` | Mission file (default `data/missions/mission1.json`). |
-| `--roster PATH` | Character file (default `data/characters.json`). |
-| `--seed N` | Random seed (default 1337). Same seed, same game. |
-| `--log-level LEVEL` / `--no-log` / `--log-file PATH` | Logging control. |
+| **3D game** (recommended) | `python main.py --graphical` (or `RUN_GAME_3D.bat`, `./run_game_3d.sh`) |
+| Text game (story) | `python main.py` |
+| Classic mode (the original single mission, choose your team) | `python main.py --classic` |
+| Watch the whole story play itself (text) | `python main.py --demo` |
+| Start straight in a level (testing) | `python main.py --graphical --field 2.3` |
+| Watch the Story (3D Auto-Play) | Main menu: **WATCH THE STORY**, then choose Emma or Ryan (F11 pause, F12 stop) |
 
-## The story
+The opening cinematic plays each time the 3D game starts. Skip it with Enter, Space, Esc or a click. To skip it
+always, set `MASTERMIND_SKIP_OPENING=1`. The ending cinematic plays once after THE END.
 
-```bash
-python main.py                 # the story (default)
-python main.py --classic       # the original single-mission game
-python main.py --demo          # the whole story plays itself, start to THE END
-```
+## Controls
 
-Year 2049. Hollow Syndrome (Fog, Flat, Drift, Hollowing) has taken forty-one million minds. A kind, patient voice on an old
-radio, who calls himself only "the Professor", offers Emma Carter and Ryan Mitchell a way into Erebos, a sealed research
-institute under Calder Ridge. He guides them level by level. The story follows the MASTERMIND SHADOW HEIST Official Story Document; its text lives in `data/story/`.
+**3D level**
 
-You play **Emma** (the researcher) or **Ryan** (the engineer). Nobody on the team knows who the Professor is.
-The crew grows as the story goes on. The Professor never appears in person before the final confrontation. He speaks by radio.
-Dr. Alexander Voss is first named by Dr. Rourke in Level 3.2, and the Professor's identity is revealed in Level 3.3.
-
-Story V4: the two choices are two routes through the same story. Each route has a few observations of its own (Emma notices
-medical details, Ryan notices structures), and the last emotional moment belongs to the character you play: Emma and Noah,
-or Ryan and his sister Leah. The events, clues and deaths are the same. See `docs/STORY_REVISION.md`.
-
-| Mission | Crew | Levels (each is a map you plan a route through) |
-|---|---|---|
-| 1. The Forgotten Facility (Easy) | Emma + Ryan | 1.1 The Entrance, 1.2 The Security Room, 1.3 The First Discovery |
-| 2. The Hidden Identity (Medium) | + Sophia | 2.1 The Underground Entrance, 2.2 The Containment Zone, 2.3 The Missing Research Team |
-| 3. The Truth Behind Erebos (Hard) | + Daniel | 3.1 The Forgotten Archives, 3.2 The Truth Beneath, 3.3 The Final Vault |
-
-Between levels there are cutscenes (press Enter to turn the page). Notes and radio calls appear the first time you
-enter a room. The recording of Dr. Rourke (LOG 311) plays after Level 3.2. After 3.3 the man behind the radio walks in, and the story ends.
-
-How a level works is the same as the classic game: visit every CHECKPOINT (some levels need them in order), reach the
-GOAL, submit, and compare your route with BFS, Dijkstra and A*. Each level's checkpoints are the story's objectives
-(find the security card, restore the power, decode the message ...).
-
-**Editing the story:** all text lives in `data/story/campaign.json` (cutscenes, results) and `data/story/level_*.json`
-(maps, and the notes and radio lines under `on_arrive`). `{lead}` in text becomes the name of the character you chose.
-The loader checks every file, including that each level can be done by that mission's crew.
-
-**Puzzles (Stage 2, logic done):** the `puzzles/` package has the base class (3 attempts, lockout, free retry on a typo),
-eight puzzle types (keypad, password, wires, symbols, chemicals, ordering, cipher, gears), the clue chain
-(`puzzles/chain.py`: a room's puzzle needs clues and gives clues) and a loader. All 31 puzzles of the nine levels are in
-`data/story/puzzles.json`. Tests check that every level can be finished and that the needed clues contain each answer.
-
-**Planner rules (Stage 2b):** the route planner now understands ORDER RULES (`RouteRequest.before`). If room B's puzzle
-needs a clue from room A, then A must come before B, and a room only counts when it is reached AFTER its clue rooms.
-Free-clue side rooms (Service Yard, Service Ladder, Observation Gallery) become required stops. The rules are built
-from `data/story/puzzles.json` (`puzzles/rules.py`, `story/rules.py`) and shown on the briefing as `RULE` lines.
-Fixed-order levels (1.2, 1.3, 2.2, 3.3) need no rules.
-
-**Puzzle screen (Stage 3):** in a story level, a room with a puzzle shows `PUZZLE` and the command `solve` opens the
-puzzle screen (`core/puzzle_states.py`, drawn by `ui/text_ui.py`). It shows the scene, the instructions, the clues that
-matter, and the attempts left. Type the answer and press Enter. Three wrong answers lock the puzzle and add 3 minutes;
-`reset` gives the attempts back; `clues` lists every clue; `back` leaves (progress is kept). A puzzle is locked until its
-clues are found. In the real game a level cannot be finished until every puzzle is solved
-(`puzzles_required`, switched on by `main.py`), and the goal room stays sealed until then. What happens in the story when
-a puzzle is solved (radio calls, discoveries) is the puzzle's `story` list in `data/story/puzzles.json`, and what the building does
-when a puzzle locks out is its `lockout` list; a room's
-`on_arrive` lines only describe what the crew sees on entering, never the result of its puzzle.
-
-**Not built yet (planned next):** zombie encounters when
-a puzzle goes wrong, an inventory of cards and documents, checkpoints after dying, and the 3D environment.
-
-## How to play the classic game (quick start)
-
-```bash
-python main.py --ui text          # Mission 1 (the easiest, a good first game)
-```
-
-You are the Professor. Plan the route for your crew through a building:
-
-1. **TEAM**: pick your specialists. The screen shows only the skills this mission needs.
-2. **BRIEFING**: read the objective. Places are labelled **START**, **CHECKPOINT** and **GOAL**.
-3. **ROUTE**: travel room by room. Visit every CHECKPOINT, then reach the GOAL.
-4. **REVIEW**: submit your route, see your score and compare it with the best route.
-
-### What you see when you start
-
-1. **Welcome screen** with the title. Press Enter.
-2. **"Have you played before?"** (asked once, ever). Choose `1` for a short guide, or `2` to skip it.
-3. **Main menu**: New Game, How to Play, Exit.
-4. Then the four steps above. Each screen ends with **one short footer line** (for example
-   `Type a number to travel  |  undo  hint  map  |  help  |  quit`), not a long list of controls.
-
-Things you are told **once** and then never again: the welcome question, a short `TIP:` the first time each
-screen appears, and the map the first time route planning opens. They are remembered in
-`save/profile.json`, so a returning player is never told the same thing twice.
-
-Bring anything back on request:
-
-| Type | You get |
+| Key | Action |
 |---|---|
-| `help` (or `?`) | The full list of commands for the screen you are on, and its tip |
-| `how` | The how-to-play guide, without leaving the screen |
-| `map` | The map, with the team's current position (route planning) |
-| `info` | The mission objectives and your team (route planning) |
-| `reset` | (main menu only) Forget the welcome and tips so the next start is a first run again. Useful for a demonstration |
+| W A S D / arrow keys | Move (relative to the camera) |
+| Mouse | Look around (third-person camera) |
+| Hold Alt | Free the mouse cursor (to click the on-screen buttons) |
+| Shift / Ctrl | Run (loud) / sneak (quiet) |
+| E | Use a terminal, read notes, use the exit |
+| F | Flashlight on/off |
+| V | Camera: over the shoulder / overhead |
+| Q / Z, mouse wheel | Turn the camera (overhead view) / zoom |
+| C | Hold your breath |
+| H | Hide in (or leave) a hiding locker |
+| T | Treat a bleeding wound (once per level) |
+| M or Tab | Full map |
+| J | Journal (clues) |
+| P or Esc | Pause menu (Resume, Settings, Restart, Leave, Back to main menu) |
+| R / B | Restart the level / leave the level (pause or caught screen) |
 
-The terminal is cleared between screens when the game runs in a real terminal, so only the current screen is
-visible. It is not cleared in `--demo` or when output is piped to a file. `python main.py --demo` starts at the
-welcome screen and remembers nothing. `--profile PATH` chooses a different profile file.
+**Menus and story:** mouse or arrow keys and Enter; Esc goes back (it closes the topmost pop-up first).
+In the Character Collection, use ←/→ or A/D. Enter or Space shows the next story line.
 
-### Planning your route
+**Sound:** F1/F2 music, F3/F4 effects, F6/F7 dialogue, F8/F9 narration, F5 mute, F10 settings panel.
 
-* The screen shows **PROGRESS** (a checklist of START, CHECKPOINT(s) and GOAL), **YOUR ROUTE SO FAR**,
-  **YOU ARE IN** your current room, and **WHERE TO NEXT?** with the minutes each move costs.
-* To travel, **type the number** of a room (for example `2`), or `go 2`, or `go corridor`. You can also
-  move the arrow with `up` / `down` and type `ok` (`go` alone does the same).
-* When you enter a checkpoint the game announces it (`CHECKPOINT REACHED: ... (1 of 2 done)`).
-  If the mission needs the checkpoints **in order**, entering one too early is flagged as "does not count yet".
-* **When you reach the GOAL with every checkpoint done, the route is complete.** Walking stops, the
-  options disappear and the main action becomes `finish` (or just press Enter). `undo` still works if you
-  change your mind. Passing through the goal early, before the checkpoints, is allowed and is only warned about.
-* **The map is a picture of the building**, drawn from the rooms' real x, y, z positions and shown once at the
-  start of route planning. Type `map` any time to see it again with your current position. Type `info` to see
-  the objectives and your team.
+**Settings panel:** volume sliders, mute, auto-advance, SURVIVAL ASSISTANT on/off, CAMERA (over the shoulder or
+overhead), SCARE EFFECTS on/off, and the graphics mode in use.
 
-```
-  MAP  (numbers are minutes of travel; the marker shows where the team is)
-   >> YOU <<
-    Service--3--Loading Bay--3--Control--3--Server Nook        |
-     Gate            |           Room            |             |
-    [START]          |       [CHECKPOINT]        |             |
-                     |3            |3            |3            |
-```
+**Text mode:** type the number of an option, or commands such as `help`, `hint`, `map`, `clues`, `hold`, `hide`, `treat`,
+`assistant`, `pause` or `back`. `help` lists the words available on every screen.
 
-  * `>> YOU <<` is the room the team is in. `(visited)` marks rooms you passed. `[START]`, `[CHECKPOINT]` and
-    `[GOAL]` label the important rooms. Numbers on a path are its travel minutes.
-  * Rooms on an upper floor are labelled `(upper floor)` and sit in their own column.
-  * A path that ends in an arrow (`>`, `v`, ...) is one-way. One-way paths and any path that could not be drawn
-    clearly are also written out under the map, for example `Balcony -> Rooftop, 6 min (one-way)`.
-  * If a mission has no room positions, or the screen is too narrow, the game prints a plain list instead.
-  * The drawing code is `ui/ascii_map.py`. It only reads the mission; it changes nothing.
+## Screenshot gallery
 
-### Commands
+These are real frames rendered by the game, not mock-ups. They were captured offscreen with OpenGL and the full shader
+pipeline (Mesa llvmpipe; see [Known limitations](#known-limitations)) by `scripts/readme_screenshots.py`.
 
-| Command | Does | Screen |
-|---|---|---|
-| `1`, `2`, ... | Choose that option, pick that specialist, or **travel to that room** | menus, team, route |
-| `up`, `down` | Move the arrow `>` | menus, team, route |
-| `ok` (or Enter) | Confirm. On the route screen: travel to the room at the arrow; **submit when the route is complete** | all |
-| `go`, `walk`, `travel`, `move`, `visit` | Travel: `go 2`, `go lab`. Alone it uses the arrow. Elsewhere it means `ok` | route |
-| `select` (`select 2`, `select nina`) | Pick or drop a specialist | team |
-| `undo` | Take back your last step (always free) | route |
-| `hint` | Ask for the next room. **Costs 5 points** | route |
-| `route` | Ask for the whole remaining route. **Costs 25 points** | route |
-| `finish` (also `submit`, `done`) | Submit your route (only when it is valid) | route |
-| `map`, `info` | Show the map / the mission objectives (free, moves nothing) | route |
-| `algo`, `compare` | Show another algorithm's route / show or hide the BFS-Dijkstra-A* table | review |
-| `back` | Go back one screen. On the route screen it takes back a step | most |
-| `help` (or `?`), `quit` | Show this screen's controls, leave the game | all |
+### Opening, title and menus
 
-A typo gets a suggestion (`hnt` -> "Did you mean 'hint'?"). A command that exists but is not used on the
-current screen is explained instead of being silently ignored. The review is final: after you submit,
-`back` does nothing, so nobody can look at the best route and then quietly fix their own.
+| | |
+|---|---|
+| ![Opening cinematic: ruined city](docs/screenshots/01_opening_cinematic_1.jpg) Opening cinematic | ![Opening cinematic: title](docs/screenshots/01_opening_cinematic_2.jpg) Opening cinematic: title |
+| ![Cinematic intro](docs/screenshots/02_intro_title.jpg) Title screen over the animated 3D background | ![Main menu](docs/screenshots/03_main_menu.jpg) Main menu |
+| ![Settings](docs/screenshots/09_settings.jpg) Settings | ![How to play](docs/screenshots/10_how_to_play.jpg) How to Play |
 
-### The score
+### Chapters and characters (both routes)
 
-The review shows the score as simple arithmetic:
+| | |
+|---|---|
+| ![Chapters, Emma](docs/screenshots/05_chapters_emma.jpg) Chapters: Emma's route | ![Chapters, Ryan](docs/screenshots/06_chapters_ryan.jpg) Chapters: Ryan's route |
+| ![Characters, Emma](docs/screenshots/07_characters_emma.jpg) Character Collection: Emma | ![Characters, Ryan](docs/screenshots/07b_characters_ryan.jpg) Character Collection: Ryan |
+| ![Locked character](docs/screenshots/08_characters_locked.jpg) A character not met yet (no spoilers) | ![New character card](docs/screenshots/13_new_character_card.jpg) Character introduction card |
 
-```
-Start               100
-Time penalty        -20   5 min slower than the best route x 4 points
-Hint penalty         -5   1 next-room x 5
-                    -----
-FINAL SCORE          75 / 100   Professional
-```
+### Story
 
-* **Start** at 100. **Time penalty**: 4 points for every minute slower than the best route.
-* **Hint penalty**: 5 per `hint` (next room), 25 per `route` (the whole plan). Never below 0. If the
-  penalties add up to more than 100, the screen says "Total would be -70 (the lowest possible score is 0)"
-  and names the biggest cause (extra travel time or hints).
-* Ratings: 90+ Mastermind **(only with no hints)**, 70+ Professional, 40+ Amateur, below that Rookie.
-* **Hints on a finished route are free.** Once your route is complete there is nothing to ask, so the
-  assistant says so and charges nothing (the hint count does not change). Every hint that gives real advice,
-  including "no route from here" in a dead end, is still counted and charged.
-* The hint count belongs to the whole game, so backing out of a screen and returning does not reset it.
-* The numbers live in `settings.py`.
+| | |
+|---|---|
+| ![Dialogue, Emma](docs/screenshots/11_dialogue_emma.jpg) Dialogue on Emma's route | ![Dialogue, Ryan](docs/screenshots/11_dialogue_ryan.jpg) Dialogue on Ryan's route |
+| ![Mission complete](docs/screenshots/25_level_complete.jpg) Mission completed | ![Ending: the city falls](docs/screenshots/29_ending_cinematic_1.jpg) Ending cinematic: the city falls |
+| ![Ending: the shockwave](docs/screenshots/29_ending_cinematic_2.jpg) Ending: the sky burns white | ![Ending: last words](docs/screenshots/29_ending_cinematic_3.jpg) Ending: the story's last words |
 
-### The review: BFS, Dijkstra and A*
+### Exploration
 
-After you submit, the review shows the best route with a one-line explanation of the algorithm. Type
-`compare` for the table (steps, minutes, rooms checked) and a plain-language summary:
+| | |
+|---|---|
+| ![Corridor, Emma](docs/screenshots/14_gameplay_emma_corridor.jpg) A corridor in third person (Emma) | ![Ryan](docs/screenshots/14b_gameplay_ryan.jpg) Ryan's route, with Emma following |
+| ![Room](docs/screenshots/15_gameplay_emma_room.jpg) A furnished room | ![Overhead view](docs/screenshots/28_overhead_view.jpg) The classic overhead view (V) |
+| ![Map](docs/screenshots/16_full_map.jpg) Full map and minimap legend | ![Puzzle](docs/screenshots/17_puzzle.jpg) A puzzle terminal |
 
-* **BFS** counts *rooms*, not minutes: fewest rooms, not always the fastest.
-* **Dijkstra** adds up *minutes* and tries the cheapest room first: the fastest route.
-* **A\*** is Dijkstra plus a straight-line guess: the same fastest route, but it checks fewer rooms.
+### Survival and horror
 
-The assistant is always player-controlled: it never chooses a route, moves the team or submits for you.
+| | |
+|---|---|
+| ![Zombie encounter](docs/screenshots/22_zombie_encounter_warning.jpg) An infected sees you: WARNING | ![Survival assistant](docs/screenshots/23_survival_assistant.jpg) Survival assistant pointing to a found locker |
+| ![Hiding spot](docs/screenshots/21_hiding_spot.jpg) A hiding locker (found: green mark) | ![Bleeding HUD](docs/screenshots/24_bleeding_hud.jpg) Bleeding: blood bar, one treatment left |
+| ![Figure in the fog](docs/screenshots/31_figure_in_the_fog.jpg) Something stands in the fog | ![Pause menu](docs/screenshots/19_pause_menu.jpg) Pause menu |
+| ![Save confirmation](docs/screenshots/20_save_confirm.jpg) Mid-level save: what will be kept | ![Caught](docs/screenshots/26_game_over_caught.jpg) Game over: caught |
+| ![Bled out](docs/screenshots/27_game_over_bled_out.jpg) Game over: you bled out | ![Text mode](docs/screenshots/32_text_mode.jpg) Classic text mode (real output) |
 
-## The three missions
+## Technologies
 
-| Mission | Team | Checkpoints | What it shows |
-|---|---|---|---|
-| 1. The Clockwork Archive (Easy) | 2 | Prototype Lab, any order | BFS (fewest hops: 3 hops, 14 min) vs Dijkstra and A* (4 hops, 9 min) |
-| 2. The Midnight Gala (Medium) | 3 | Control Room then Ballroom, **fixed order** | A one-way zip-line; the team's observation skill can fall short |
-| 3. The Final Protocol (Hard) | 3 | Records, Shaft, Workshop, **any order** | The planner tries the orders and finds the fastest (27 min) |
-
-## Route planning (the assistant's side)
-
-The player builds their own route (`mission/route_builder.py`; "undo" is a pop on our own
-`Stack`). The code below is what the assistant and the review use. A request names a start,
-a goal and required checkpoints (fixed or any order).
-
-* **Fixed order:** shortest path leg by leg: start, checkpoint 1, checkpoint 2, ..., goal.
-* **Any order:** a small "travelling salesman" problem. One search from the start and from each
-  checkpoint builds a table of distances. Then **backtracking with pruning** tries the orders
-  and drops a partial order as soon as it cannot beat the best complete one. At most
-  6 checkpoints are allowed (6! = 720 orders in the worst case).
-* A route may pass through a checkpoint on the way (that counts) and may revisit a location.
-* `verify_route` double-checks any route: right start and goal, every step on an open path,
-  every checkpoint visited (in order, if fixed). Tests use it on every plan.
-* If a path is blocked (`close_connection`), plans and re-plans route around it, or report
-  clearly that no route exists. (Phase 5 events use this.)
-
-## Data structures and algorithms
-
-Everything is written from scratch in `ds/` and `ai/` (the only borrowed tool is Python's
-`list`). Each module's docstring gives the time and space cost.
-
-| Structure | File | Used for | Key costs |
-|---|---|---|---|
-| Graph (adjacency list, open/close edges) | `ds/graph.py` | The mission map | add_edge O(deg), neighbors O(deg), space O(V+E) |
-| HashMap (separate chaining, FNV-1a hash, resizing) | `ds/hash_map.py` | Skills, requirements, positions, the graph's adjacency table | put/get/remove O(1) average, resize amortised O(1) |
-| Stack (linked list) | `ds/stack.py` | Screen stack, DFS (undo in Phase 5) | push/pop O(1) |
-| Queue (growable circular array) | `ds/queue.py` | BFS, pending screen changes | enqueue O(1) amortised |
-| MinHeap (priority queue) | `ds/min_heap.py` | Dijkstra and A* (events in Phase 5) | push/pop O(log n) |
-| Tree | Phase 5 | Branching story choices | |
-| RingBuffer, CircularLinkedList | `ds/` | Kept from Phase 3, not used yet (see Assumptions) | O(1) |
-
-| Algorithm | File | Used for | Cost |
-|---|---|---|---|
-| BFS | `ai/pathfinding.py` | Fewest-hops route, distances | O(V+E) |
-| DFS (explicit stack) | `ai/pathfinding.py` | Reachability checks | O(V+E) |
-| Dijkstra | `ai/pathfinding.py` | Least-time route, distance tables | O((V+E) log V) |
-| A* | `ai/pathfinding.py` | Least-time route, fewer locations examined | O((V+E) log V) worst case |
-| Backtracking with pruning | `mission/route_planner.py` | Best order for checkpoints | O(k!) worst case, k at most 6 |
-
-**A\* on the mission map.** Locations have 3D positions. The heuristic is
-`r * straight_line_distance`, where `r` is the smallest minutes-per-unit over all connections.
-This never over-estimates, so A* is correct, and a test checks it on every mission.
-Without positions the heuristic is 0 and A* behaves exactly like Dijkstra.
-
-## Data files
-
-`data/characters.json` holds the Professor and four specialists, each with four skills
-(`logic`, `technology`, `analysis`, `observation`, scored 1 to 10).
-
-A mission file (`data/missions/*.json`):
-
-```json
-{
-  "id": "mission1", "title": "The Clockwork Archive", "briefing": "...",
-  "team_size": 2, "start": "atrium", "goal": "vault",
-  "checkpoints": ["lab"], "checkpoint_order": "any",
-  "difficulty": "Easy",
-  "required_skills": {"logic": 6, "technology": 6},
-  "locations": [{"id": "atrium", "name": "Atrium", "description": "...", "x": 0, "y": 0, "z": 0}],
-  "connections": [{"from": "atrium", "to": "gallery", "minutes": 2},
-                  {"from": "balcony", "to": "rooftop", "minutes": 6, "bidirectional": false}]
-}
-```
-
-`difficulty` is optional (`Easy`, `Medium` or `Hard`; shown as `Normal` if missing). The loader checks everything (types, ranges, unknown or duplicate ids, self-loops, duplicate
-connections, positions all-or-none) and proves the mission is **solvable**. Errors name the
-file and the exact place, for example `mission1.json: connections[3].minutes: must be a number
-greater than 0.` A bad file never crashes the game; the menu shows the message.
+| Part | Technology |
+|---|---|
+| Language | Python 3.12 / 3.13 |
+| 3D engine | Panda3D 1.10.16 (BSD) |
+| Models | glTF 2.0 (.glb) with panda3d-gltf (BSD) |
+| Lighting, shadows, fog | panda3d-simplepbr (BSD-3-Clause) GLSL pipeline, with a fixed-function fallback |
+| Architecture, cinematics, effects | Generated in code (`ui/architecture.py`, `ui/cinematics.py`, `ui/horror_fx.py`) |
+| Room model carving | numpy |
+| Game logic and AI | Plain Python: grid simulation, rule-based infected (patrol, investigate, chase, search, attack), BFS/A* pathfinding, Dijkstra route advice |
+| Data | JSON (story, missions, puzzles, characters, saves) |
+| Tests | pytest (1 882 tests with Panda3D) |
 
 ## Project structure
 
 ```
-main.py                 entry point and options
-settings.py             every tunable number and text
-core/                   state manager, screens (states), actions, timestep, rng, logging, errors
-mission/                models, loader, mission graph, characters, team rules, route planner,
-                        route_builder (the player's route), scoring
-ds/                     our own data structures
-ai/                     search algorithms (pathfinding), the route assistant (hints on request)
-ui/text_ui.py, demo.py  text front end and the automatic demo player        ui/fallback_pygame/  parked 2D code (see its README)
-data/                   characters.json, missions/
-persistence/            JSON save/load (Phase 7)
-tests/                  pytest tests (logic only, no window needed)
-scripts/check_panda3d.py  checks Panda3D on your computer
-assets/ASSETS.md        licence ledger for any art or sound
+main.py                 entry point (text game, --graphical, --classic, --demo, --field)
+core/                   states, field mode, story flow, saving
+world/                  grid simulation, infected AI, hiding and bleeding rules
+story/                  campaign, sessions, character collection
+mission/, puzzles/, ai/ missions, puzzle logic, hint assistant
+ds/                     data structures used by the game
+persistence/            profile and save files (save version 2, version 1 still loads)
+ui/                     text UI and the Panda3D window:
+    panda_app.py        the window, HUD, menus wiring, input
+    field_view.py       the 3D level: camera, lights, characters, infected
+    architecture.py     modelled walls, ceilings, corridors, pipes, doors
+    render_pipeline.py  shader pipeline and fallback
+    horror_fx.py        WARNING banner, heartbeat vignette, figures in the fog, dust
+    cinematics.py       opening and ending cinematics
+    menus.py, menu_scene.py   cinematic menus and their 3D backdrop
+assets/                 approved models, rooms, props, audio, fonts, UI art
+data/                   story, missions, puzzles, room mapping
+docs/                   reports, screenshots (docs/screenshots/)
+scripts/, tools/        Auto-Play checks, screenshot capture, asset tools
+tests/                  pytest suite
 ```
-
-Design rules: game logic never imports an engine (only `ui/` may import Panda3D), every
-screen change goes through the state manager, every tunable number lives in `settings.py`.
 
 ## Tests
 
 ```bash
-pytest          # 674 tests, a few seconds, no window
+pip install -r requirements-dev.txt
+python -m pytest -q                                  # whole suite (offscreen, software renderer)
+MASTERMIND_RENDERER=gl python -m pytest -q           # the same with real OpenGL and shaders (needs EGL)
+python scripts/autoplay_check.py emma                # the whole story walked in 3D, Emma's route
+python scripts/autoplay_check.py ryan                # ... Ryan's route
 ```
 
-They cover each data structure (compared with Python's own `dict`, `heapq` and `deque` on
-random operations), the search algorithms (random mazes against a reference), the data
-loader (about 70 bad-file cases), team rules, route planning (hand-checked missions plus 40
-random graphs checked against a brute-force optimum), the player-built route (random walks
-checked against the rules), the hint counter, the score, and the whole screen flow including
-the rule that the assistant stays silent unless asked. `tests/test_gameplay_ux.py` covers what a first-time
-player types and sees: `go` and number commands, the goal lock, free hints on a finished route, the score
-explanation, per-screen controls, typo help, odd input, and plain-ASCII output on every screen.
-`tests/test_story.py` covers the campaign file and its error cases, the session (who you play, what scenes follow
-each level), the cutscene screens, and complete playthroughs of all nine levels for both characters.
-`tests/test_onboarding.py` covers the welcome, the one-time question and tips, the short footer, the map that
-opens once, and a profile file that can be missing, corrupt or read-only without ever stopping the game.
-`tests/test_ascii_map.py` checks the map: every room and tag is present, one `YOU` marker, every path is drawn
-or listed, nothing exceeds the screen width, and 60 random layouts never crash it or lose a path.
+Results for this build are in `docs/DELIVERY_B_REPORT.md`.
 
-## Demonstrating this phase (about 5 minutes)
+## Credits and licences
 
-1. `python main.py --ui text --demo` and talk through each screen. Say clearly that a script plays
-   it and already knows the best route (the demo prints this too). Point out that the route
-   planning screen shows the map and the rules but **no advice**.
-2. Then show the hint cost live: play Mission 1 yourself, type `hint`, and show `Hints used: 1 (-5 points so far)`.
-   Finish with the best route: 95 / 100 and "Professional" (never "Mastermind" after a hint).
-   Type `route` instead and show the 25-point price (75 / 100). Show that `hint` on a finished route is free.
-3. At the review, show the comparison table: your route against BFS (3 hops / 14 min),
-   Dijkstra and A* (4 hops / 9 min). Fewest steps is not fastest, and A* examines fewer
-   locations than Dijkstra for the same route.
-4. Play Mission 1 yourself with no hints, taking the slow 10-minute door
-   (Corridor, Lab, Vault): 14 minutes, score 80, "Professional".
-5. Run `python main.py --demo --mission data/missions/mission3.json` and show the planner's
-   best of the six checkpoint orders (27 minutes). Mission 2 shows fixed order and a one-way path.
-6. Run a bad file (`--mission nothing.json`) to show the clear error, not a crash.
-7. Open `ai/assistant.py` and show that every request goes through the `HintLog`.
-8. Run `pytest` and show the count.
+- **Team:** Sehar, Laraib and Itrat (university project, not for public release).
+- **Code, level architecture, cinematics, effects, UI art, puzzle props, portraits:** own work.
+- **Music and sound effects:** original, synthesised for the project (`scripts/make_audio.py`).
+- **Voice-over:** generated offline with Piper and the `en-us-libritts-high` voice, trained on LibriTTS
+  (Zen et al., 2019), CC BY 4.0.
+- **Fonts:** Anton, Anonymous Pro, Source Sans 3 (SIL Open Font License 1.1; licence texts in `assets/fonts/`).
+- **Software:** Panda3D, panda3d-gltf, panda3d-simplepbr (BSD licences), numpy (BSD), pytest (MIT).
+- **3D models:** approved third-party models from Sketchfab and other sources. They are credited individually in
+  `CREDITS.md`, `assets/manifest.json` and `docs/LICENCE_FINDINGS.md`.
 
-## Roadmap
+> **Licence warning.** No third-party asset is cleared for commercial use. Some are non-commercial only (CC BY-NC), some
+> are fan models of commercial characters, and some have no verified source. The game is for study and demonstration only.
+> Check `docs/LICENCE_FINDINGS.md` before any public release.
 
-| Phase | Content | Status |
-|---|---|---|
-| 1-3 | Foundations, data structures, search algorithms | Done |
-| **4A** | Mission graph, characters, team selection, route planning (logic and text screen) | **Done** |
-| **4B-1** | Player-built route, assistant only on request, hint counting, score, review (logic and text screen) | **Done** |
-| 4B-2 | Panda3D shell: headquarters, team selection, 3D mission map where the player picks rooms | Next |
-| 5 | Puzzles, objectives, events (priority queue), undo (stack), decision tree | Planned |
-| 6 | Rule-based assistant, character FSM, decision scoring, adaptive difficulty, results screen | Planned |
-| 7 | JSON save/load, audio, final testing and polish | Planned |
+## Troubleshooting
 
-**Fallback plan** (if 3D runs late), in order: simple primitive shapes instead of models;
-clicking between locations instead of free walking; a 2D screen from the parked pygame code;
-this text screen.
+| Problem | Fix |
+|---|---|
+| `pip` cannot install Panda3D | Use Python 3.12 or 3.13 (Panda3D may not install on 3.14). Update pip: `python -m pip install -U pip`. |
+| The 3D window opens but looks flat, without shadows or fog | Your driver has no GLSL support, or `panda3d-simplepbr` is missing. Settings shows the graphics mode. Run `pip install panda3d-simplepbr` and update the graphics driver. |
+| The game is slow | Turn off scare effects in Settings, close other programs, update the graphics driver. As a last resort, set `MASTERMIND_SHADERS=0` (simpler lighting). |
+| The mouse cursor is hidden | It is hidden only while you walk a level (mouse look). Hold Alt, or press P or Esc to pause. |
+| The camera feels too close in corridors | Corridors are narrow, so the camera moves in front of walls. Use the mouse wheel, or V for the overhead view. |
+| Models show as boxes | `panda3d-gltf` is missing: `pip install -r requirements.txt`. |
+| No sound | Check F5 (mute) and the sliders (F10). Headless or test runs use a silent audio device. |
+| A save does not load | A broken save is ignored and the game starts normally. Saves are in `save/`; deleting `save/campaign.json` starts a new story. |
+| Skip the opening every time | Set the environment variable `MASTERMIND_SKIP_OPENING=1`. |
 
-## Assumptions and limits
+## Known limitations
 
-* The Professor always leads; the player picks 2 or 3 specialists per mission.
-* A skill counts as covered if the best person on the team (Professor included) reaches the level.
-* Travel time is in minutes per connection. BFS ignores time on purpose; Dijkstra and A* use it.
-* `RingBuffer` and `CircularLinkedList` are left over from Phase 3 and unused so far; they will
-  be used in Phase 5/6 or removed.
-* The old 2D stealth prototype (Phases 1-3) is not part of this project. Keep your Phase 3 zip (or tag it
-  in git: `git tag shadow-heist-phase3`) if you want it.
-* Text screen only so far; there are no puzzles, events or saving yet.
-* The text screen uses plain ASCII only, so it displays correctly in any Windows console.
-
-
-## Story restructure, puzzle flow, hints and level select
-
-* **Progressive story**: the opening only introduces Hollow Syndrome, Erebos, Emma, Ryan and the Professor. Recruitment
-  flashbacks (Emma, Ryan, their first meeting) play when they first doubt him (end of Mission 1). Sophia's and Daniel's
-  flashbacks play when they join (Missions 2 and 3). The Professor's identity is only revealed in Level 3.3.
-* **Puzzle flow**: enter a room, `inspect`, `start`, type the answer (or `submit <answer>`), `hint`, `return`.
-  `solve` still works as a hidden old alias but is never shown.
-* **Hints**: three levels, only on request, one at a time; level 3 asks for confirmation first. Costs: see `PUZZLE_HINT_COSTS`.
-* **Gear Chamber**: picture, rules, a free test rig (`turn <gear>`, `rewind`) and feedback after a wrong answer.
-* **Level Select [TESTING / DEVELOPER]**: main menu. Starts any level in a throw-away session; the real save is never touched.
-* **Continue**: the story saves after each real level to `save/campaign.json`.
-* Tech notes for the project demonstration: `docs/LOGIC_AND_TECHNOLOGY.md` (also in the main menu).
-
-
-## Integrated project: run instructions
-
-```
-pip install -r requirements.txt        # pytest, and (optional) panda3d for the 3D window
-python main.py                         # the text game (route planning + story). Menu: Continue, Level Select, Field Training ...
-python main.py --demo                  # the complete story demo (plays itself)
-python main.py --graphical             # the Panda3D window (3D field mode; menus, story and puzzles show in its console)
-python main.py --graphical --headless --frames 5 --field 2.3     # no window, offscreen, for checks
-python main.py --field 2.3             # TESTING: walk level 2.3 on the map, as text
-python main.py --level 3.3             # TESTING: route-planning start at level 3.3
-python -m pytest -q                    # the full test suite
-```
-In the menu: `Level Select [TESTING / DEVELOPER]` (type a level such as 2.3, or `field` to switch between route and field mode),
-`Walk a Level on the Map [FIELD MODE, TESTING]`, `Field Training`, `Logic and Technology Chart`.
-Field mode keys (window): WASD/arrows move, Shift run, Ctrl sneak, E use, P pause, R restart, B back. Text: `w a s d`, `run d`, `sneak a`, `e`, `pause`, `restart`, `back`.
-See `docs/COMPARISON_REPORT.md` and `docs/IMPLEMENTATION_REPORT.md`.
-
-**Progressive storytelling and flashbacks.** The story is no longer explained at the start. The opening gives only the
-Hollow Syndrome, the danger, Erebos, the mission and the two names. The characters' reasons arrive as MEMORIES, played as
-flashback scenes (`"kind": "flashback"` in `data/story/campaign.json`, with a `subtitle`, a `trigger` and a way in and out):
-
-* Emma's and Ryan's recruitment memories play at the end of Mission 1, when they first doubt the Professor.
-* Sophia's memory plays when she meets them in Mission 2, and Daniel's when they meet him in Mission 3.
-* A level's or mission's `intro_then` / `outro_then` list holds the scenes that follow it (a memory, then the return to
-  the present), so a memory never interrupts a level that is being played. The text screen draws a memory with a wavy frame;
-  a Panda3D screen can read the same fields.
-
-**Closing callbacks.** The four introductory memories stay where they are. In the last scenes the finale is split so each
-character gets one short callback at the moment they die (`outro_then` of Mission 3): Sophia (the weight of her lost team),
-Ryan (used), Daniel (regret) and Emma (betrayed). A callback only replays lines the player already heard. Then "The File"
-shows Voss reducing the four people to Subject 41-A to 41-D, and the ending screen follows.
-
-**Normal play and assist (practice) mode.** In normal play a clue is announced by its title only ("CLUE FOUND: #1 Notice board at
-the gate. Type clues to read it.") and a puzzle screen does not list the clues; the player reads the clue file with `clues`
-and works out what matters. Run `python main.py --assist` for practice mode, which shows the clue text when found and on the
-puzzle screen. The automatic demo (`--demo`) always runs in assist mode and may use `Puzzle.solution()`; the normal screens
-never print a solution.
-
-**Documents.** `docs/story_continuity_audit.md` lists the continuity fixes and the open questions. `docs/graphical_interaction_requirements.md`
-records what a future graphical version must do (inspect photographs, interact with objects, open a dedicated puzzle interface).
-It is a requirement only: no graphical or 3D gameplay exists yet.
-
-## 3D window, graphics and sound (graphics phases G0-G4, 28 Nov 2026)
-
-Run the red-and-black 3D window:
-
-    pip install -r requirements.txt          # panda3d + panda3d-gltf
-    python main.py --graphical               # Windows: RUN_GAME_3D.bat   Linux/macOS: ./run_game_3d.sh
-    python main.py --graphical --field 1.1   # testing: start straight in Level 1.1 (3D)
-
-Controls in the 3D level: WASD/arrows move (relative to the camera), Shift run, Ctrl sneak, E use, P pause,
-R restart, B back, Q/Z turn the camera, mouse wheel zoom. Everywhere: F1/F2 music volume, F3/F4 effects volume,
-F5 mute. Menus: click the red buttons or type commands in the box (the same commands as the text game).
-
-What the window shows: themed menus/story/puzzle screens with character portraits, Level 1.1 in 3D with the approved
-Emma model (Ryan's model on Ryan's route) and her idle/walk/run clips, an animated zombie, puzzle-prop terminals,
-the exit door and textured grid walls (the level's own walls, unchanged layout). Music changes per screen (menu,
-story, flashback, puzzle, investigation, laboratory, horror, zombie chase) with cross-fades; footsteps, zombie
-growls/attacks, breathing, puzzle and UI sounds are effects. All audio and UI art is original and generated by
-scripts/make_audio.py and scripts/make_ui_art.py. Volumes are saved in save/audio.json.
-The text game (python main.py) is unchanged.
-
-## 3D story campaign (final round, 29 Nov 2026)
-
-Two ways to play:
-
-* **3D story campaign** (main game): `RUN_GAME_3D.bat` (Windows) or `./run_game_3d.sh` / `python main.py --graphical`.
-  New Game -> choose Emma or Ryan -> the story plays with voices, portraits and subtitles -> each level's briefing ->
-  **EXPLORE THE LEVEL IN 3D** (or **CLASSIC ROUTE PLANNER**) -> walk the level, read notes, solve the terminals, reach the exit.
-  Progress is saved after every level; **Continue** resumes it; **Chapter Select** replays levels you have finished
-  (a replay never changes the save). **Level Select [TESTING]** stays a separate developer tool.
-* **Classic Mode** (the original text game, unchanged): `RUN_GAME.bat` or `python main.py`.
-
-Controls in 3D: WASD move, Shift run, Ctrl sneak, E use / read notes, M or Tab map, J journal, Q/Z turn camera,
-mouse wheel zoom, P pause, R restart level, B back, F10 sound panel (four sliders: music, effects, dialogue, narration).
-Story scenes: Enter / Space / click / NEXT for the next line, SKIP PAGE, AUTO on/off (move on when the voice ends).
-
-What is new: approved room models on the mapped rooms (`data/room_models.json`), automatic doors (they block movement
-and sight while closed), a minimap and full map, DISCOVERY panels and a journal (clues, documents, photographs, notes),
-narration in a centred scene panel and dialogue in a lower panel with portrait and name, voice-over for every line
-(characters speak their own lines, a narrator reads descriptions and flashback narration; Leah, Hale, Ines and Noah are
-subtitles only), and the Professor shown and heard only as a radio voice until Level 3.3.
+- **Not tested on Windows or on real GPU hardware.** All testing ran on Linux. The 3D game, the shader pipeline and every
+  screenshot ran offscreen with Mesa llvmpipe (a CPU OpenGL renderer), and the test suite also ran on the Panda3D
+  software renderer. Frame rate, shadow quality and driver behaviour on a real GPU have not been measured.
+- **Mouse look** (pointer capture and recentring) needs a real window, so it could not be exercised in the offscreen tests.
+  The camera logic behind it is tested.
+- The facility's architecture is built in code around the level grid. The approved room models are kept as they are, so
+  some rooms are lower than the corridors, and a band of corridor wall fills the gap.
+- Infected positions are not kept in a mid-level save: they start their patrols again when the level is continued.
+- The figures in the fog are decoration only. They never attack, block or appear on the map.
+- Older reports and the previous long README are in `docs/` (`docs/README_PREVIOUS.md`).

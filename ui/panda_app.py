@@ -25,7 +25,7 @@ import os
 import random
 import settings
 
-from panda3d.core import Filename, NodePath, PNMImage, TextNode, TransparencyAttrib, loadPrcFileData
+from panda3d.core import Filename, NodePath, PNMImage, TextNode, TransparencyAttrib, WindowProperties, loadPrcFileData
 
 from core.events import Action
 from core.field_states import FieldState
@@ -50,7 +50,11 @@ def _configure(headless: bool, size: tuple[int, int]) -> None:
     loadPrcFileData("", f"win-size {size[0]} {size[1]}\nwindow-title Mastermind: Shadow Heist\naudio-library-name {audio}\n"
                         "sync-video 1\nframebuffer-multisample 1\nmultisamples 4\ntext-anisotropic-degree 4")
     if headless:
-        loadPrcFileData("", "window-type offscreen\nload-display p3tinydisplay\nframebuffer-multisample 0")
+        # Delivery B: MASTERMIND_RENDERER=gl renders offscreen with real OpenGL (EGL; Mesa llvmpipe on servers), so the
+        # shader pipeline (shadows, fog, PBR) can be tested and photographed without a screen. Default: the software
+        # renderer the tests always used (fixed-function lighting only).
+        display = "p3headlessgl" if os.environ.get("MASTERMIND_RENDERER") == "gl" else "p3tinydisplay"
+        loadPrcFileData("", f"window-type offscreen\nload-display {display}\nframebuffer-multisample 0")
 
 
 # Phase 4: in the 3D level there is no typing box, so instructions written for the text game are shown as the keys and
@@ -73,10 +77,16 @@ def _window_words(text: str) -> str:
     return text
 
 
-def make_app(manager: StateManager, headless: bool = False, size: tuple[int, int] = (1280, 720)) -> MastermindApp:
-    """Build the application (opens the window, or an offscreen buffer when headless)."""
+def make_app(manager: StateManager, headless: bool = False, size: tuple[int, int] = (1280, 720),
+             cinematics: bool | None = None) -> MastermindApp:
+    """Build the application (opens the window, or an offscreen buffer when headless). `cinematics`: play the opening
+    at start and the ending after THE END (default: in a real window only; tests call play_cinematic themselves)."""
     _configure(headless, size)
-    return MastermindApp(manager)
+    app = MastermindApp(manager)
+    app.cinematics_enabled = (not headless) if cinematics is None else cinematics
+    if app.cinematics_enabled and os.environ.get("MASTERMIND_SKIP_OPENING") != "1":
+        app.play_cinematic("opening")
+    return app
 
 
 from direct.gui.DirectGui import DGG, DirectButton, DirectEntry, DirectFrame, DirectLabel, DirectSlider  # noqa: E402
@@ -84,7 +94,9 @@ from direct.gui.OnscreenImage import OnscreenImage  # noqa: E402
 from direct.gui.OnscreenText import OnscreenText  # noqa: E402
 from direct.showbase.ShowBase import ShowBase  # noqa: E402
 
-from ui.field_view import FieldView  # noqa: E402
+from ui.field_view import OVERHEAD, THIRD_PERSON, FieldView  # noqa: E402
+from ui.horror_fx import DangerVignette, WarningBanner, hands_texture  # noqa: E402
+from ui.render_pipeline import Pipeline  # noqa: E402
 from ui.map_view import MapView  # noqa: E402
 from ui.menu_scene import MenuBackdrop  # noqa: E402
 from ui.menus import MENU_MODES, MenuScreens  # noqa: E402
@@ -112,6 +124,15 @@ class MastermindApp(MenuScreens, ShowBase):
         self.audio = AudioManager(self.loader)
         self.view = FieldView(self, lambda asset_id, fallback: load_model(self.loader, asset_id, fallback),
                               load_manifest())
+        # Delivery B: real-time lighting, shadows and fog when the renderer runs shaders (fixed-function otherwise)
+        self.pipeline = Pipeline(self)
+        self.cinematic = None
+        self.cinematics_enabled = False
+        self.cinematics_played: list[str] = []
+        self.view.pipeline = self.pipeline
+        self._mouse_look = False
+        self._mouse_skip = True
+        self.mouse_sensitivity = 0.12
         self.field_nodes: dict[str, NodePath] = {}
         self.professor_revealed = False
         self._built_for: FieldState | None = None
@@ -149,7 +170,7 @@ class MastermindApp(MenuScreens, ShowBase):
         from panda3d.core import ConfigVariableString
         self._real_audio = ConfigVariableString("audio-library-name", "null").getValue() != "null"
         self._build_gui()
-        for key in list(_KEY_VECTORS) + ["lshift", "lcontrol"]:
+        for key in list(_KEY_VECTORS) + ["lshift", "lcontrol", "lalt", "ralt"]:
             self.accept(key, self.press, [key])
             self.accept(key + "-up", self.release, [key])
         for key, action in (("p", Action.PAUSE), ("r", Action.FIELD_RESTART), ("b", Action.BACK)):
@@ -164,6 +185,8 @@ class MastermindApp(MenuScreens, ShowBase):
         self.accept("space", self._advance_key)
         self.accept("enter", self._advance_key)
         self.accept("mouse1", self._advance_click)
+        self.accept("v", self._camera_mode_key)
+        self.accept("f", self._flashlight_key)
         self.accept("q", self._turn_camera, [-45])
         self.accept("z", self._turn_camera, [45])
         self.accept("wheel_up", self._zoom, [0.88])
@@ -214,6 +237,10 @@ class MastermindApp(MenuScreens, ShowBase):
 
     def _build_gui(self) -> None:
         f = self.fonts
+        # Delivery B: horror screen effects (presentation only)
+        self.warning = WarningBanner(self.aspect2d, f.title)
+        self.vignette = DangerVignette(self.render2d)
+        self._warning_cooldown = 0.0
         bg = theme.load_texture(self.loader, "bg_main.png")
         self.backdrop = OnscreenImage(image=bg, parent=self.render2d) if bg is not None else None
         if self.backdrop is not None:
@@ -421,7 +448,74 @@ class MastermindApp(MenuScreens, ShowBase):
     def move_vector(self) -> tuple[float, float]:
         dx = sum(_KEY_VECTORS[k][0] for k in self.held if k in _KEY_VECTORS)
         dy = sum(_KEY_VECTORS[k][1] for k in self.held if k in _KEY_VECTORS)
+        if self.autoplay is not None and not getattr(self.autoplay, "paused", False):
+            return dx, dy  # Auto-Play holds grid directions; the camera only watches (it turns behind the player)
         return self.view.screen_to_grid(dx, dy)
+
+    def _update_horror_fx(self, state, dt: float) -> None:  # noqa: ANN001
+        """WARNING banner timing and the heartbeat vignette (closer infected = faster, stronger pulse)."""
+        self._warning_cooldown = max(0.0, self._warning_cooldown - dt)
+        self.warning.update(dt)
+        sim = state.sim
+        danger = 0.0
+        if sim.state.name == "RUNNING" and sim.in_hiding is None:
+            for e in sim.enemies:
+                if e.state.name in ("CHASE", "ATTACK"):
+                    d = ((e.x - sim.player.x) ** 2 + (e.y - sim.player.y) ** 2) ** 0.5
+                    danger = max(danger, max(0.25, 1.0 - d / 8.0))
+        self.vignette.update(dt, danger, bool(sim.bleeding) and sim.state.name == "RUNNING",
+                             enabled=self.view.scare_effects and self.autoplay is None)
+
+    # ----- Delivery B: camera, flashlight, mouse look -------------------------------------------------------------
+    def _camera_mode_key(self) -> None:
+        if isinstance(self.manager.current, FieldState):
+            mode = self.view.toggle_camera_mode()
+            self.show_toast("CAMERA: OVER THE SHOULDER (mouse to look)" if mode == THIRD_PERSON else
+                            "CAMERA: OVERHEAD (Q / Z to turn)", 2.5)
+
+    def _flashlight_key(self) -> None:
+        if isinstance(self.manager.current, FieldState):
+            on = self.view.toggle_flashlight()
+            self.audio.sfx("ui_click", 0.5)
+            self.show_toast("FLASHLIGHT ON" if on else "FLASHLIGHT OFF", 1.5)
+
+    def _look_allowed(self, state) -> bool:  # noqa: ANN001
+        """Mouse look only while you walk a level: not paused, no puzzle, journal, map, paper, menu or pop-up open."""
+        return (isinstance(state, FieldState) and self.view.camera_mode == THIRD_PERSON and self.autoplay is None
+                and state.sim.state.name == "RUNNING" and not self._doc_open and not self._settings_open
+                and not getattr(self, "_journal_open", False) and not getattr(self.map, "full", False)
+                and not getattr(self, "_popup_nodes", []) and getattr(state, "open_puzzle", None) is None
+                and self._mode == "field" and "lalt" not in self.held and "ralt" not in self.held)
+
+    def _update_mouse_look(self, state) -> None:  # noqa: ANN001
+        win = self.win
+        if win is None or not hasattr(win, "movePointer") or not hasattr(win, "getPointer"):
+            return  # offscreen (tests): no pointer
+        want = self._look_allowed(state)
+        if want != self._mouse_look:
+            self._mouse_look = want
+            self._mouse_skip = True
+            props = WindowProperties()
+            props.setCursorHidden(want)
+            win.requestProperties(props)
+        if not want:
+            return
+        cx, cy = win.getXSize() // 2, win.getYSize() // 2
+        pointer = win.getPointer(0)
+        if not self._mouse_skip and pointer.getInWindow():
+            dx, dy = pointer.getX() - cx, pointer.getY() - cy
+            if abs(dx) + abs(dy) < 400:  # a jump (window focus change) is ignored
+                self.view.look(dx * self.mouse_sensitivity, dy * self.mouse_sensitivity * 0.8)
+        win.movePointer(0, cx, cy)
+        self._mouse_skip = False
+
+    def _autoplay_camera(self, state, dt: float) -> None:  # noqa: ANN001
+        """While Auto-Play walks, the third-person camera swings smoothly behind the player."""
+        if self.autoplay is None or self.view.camera_mode != THIRD_PERSON or self.view.player is None:
+            return
+        want = (180.0 - self.view.player.root.getH()) % 360.0
+        diff = (want - self.view.cam_yaw + 540.0) % 360.0 - 180.0
+        self.view.cam_yaw = (self.view.cam_yaw + diff * min(1.0, dt * 2.5)) % 360.0
 
     def move_mode(self) -> str:
         return "run" if "lshift" in self.held else ("sneak" if "lcontrol" in self.held else "walk")
@@ -477,6 +571,8 @@ class MastermindApp(MenuScreens, ShowBase):
 
     def escape(self) -> str:
         """Escape closes the TOPMOST thing only, and never presses anything behind it. Returns what it closed."""
+        if self.skip_cinematic():
+            return "cinematic"
         state = self.manager.current
         name = type(state).__name__
         if self._settings_open:
@@ -523,12 +619,16 @@ class MastermindApp(MenuScreens, ShowBase):
 
     def _advance_key(self) -> None:
         """Enter/Space: next dialogue line (story scenes)."""
+        if self.skip_cinematic():
+            return
         if self._mode == "dialogue" and not self.entry["focus"]:
             self.next_line()
         elif self._mode == "intro" and not self._popup_nodes:
             self.submit("")
 
     def _advance_click(self) -> None:
+        if self.skip_cinematic():
+            return
         if self._mode == "dialogue" and self.mouseWatcherNode.hasMouse():
             y = self.mouseWatcherNode.getMouse().getY()
             if y > -0.2:  # clicks on the lower buttons are handled by the buttons themselves
@@ -606,6 +706,30 @@ class MastermindApp(MenuScreens, ShowBase):
                          command=self._assistant_button, parent=frame, clickSound=self._click)
         self.assistant_button = b
         self._settings_nodes.append(b)
+        # Delivery B: camera view and scare effects
+        for label, fn, x in (("CAMERA: " + ("OVER THE SHOULDER" if self.view.camera_mode == THIRD_PERSON else "OVERHEAD"),
+                              self._camera_button, -0.85),
+                             ("SCARE EFFECTS: " + ("ON" if self.view.scare_effects else "OFF"), self._scare_button, 0.17)):
+            b = DirectButton(text=label, text_font=f.text, text_scale=0.040, text_fg=theme.WHITE, text_align=TextNode.ALeft,
+                             text_pos=(0.03, -0.015), frameSize=(0, 0.98, -0.045, 0.06), frameColor=_BTN_COLOURS,
+                             relief=DGG.FLAT, pos=(x, 0, -0.82), command=fn, parent=frame, clickSound=self._click)
+            self._settings_nodes.append(b)
+            if fn == self._camera_button:
+                self.camera_button = b
+            else:
+                self.scare_button = b
+        OnscreenText(text=f"Graphics: {self.pipeline.reason}", pos=(0, -0.94), scale=0.032, fg=theme.GREY_TEXT,
+                     font=f.text, align=TextNode.ACenter, parent=frame)
+
+    def _camera_button(self) -> None:
+        self.view.toggle_camera_mode()
+        self.toggle_settings()
+        self.toggle_settings()
+
+    def _scare_button(self) -> None:
+        self.view.scare_effects = not self.view.scare_effects
+        self.toggle_settings()
+        self.toggle_settings()
 
     def _assistant_button(self) -> None:
         FieldState.assistant_enabled = not FieldState.assistant_enabled
@@ -676,10 +800,17 @@ class MastermindApp(MenuScreens, ShowBase):
         self._auto_close_solved_puzzle(state, dt)
         state = self.manager.current
         if isinstance(state, FieldState):
+            self._update_mouse_look(state)
+            self._autoplay_camera(state, dt)
             if not self._doc_open:
                 state.tick(dt, self.move_vector(), self.move_mode())
             self.refresh(light=True, dt=dt)
+            self._update_horror_fx(state, dt)
+        elif self._mouse_look:
+            self._update_mouse_look(state)
         self.audio.update(dt)
+        if self.cinematic is not None:
+            self.cinematic.update(dt)
         self.menu_bg.update(dt)
         self._animate_intro(dt)
         self._animate_collection(dt)
@@ -708,6 +839,7 @@ class MastermindApp(MenuScreens, ShowBase):
             self._dlg_alpha = min(1.0, self._dlg_alpha + dt * 4.0)
             self.portrait.setAlphaScale(self._dlg_alpha)
             self.console.setAlphaScale(self._dlg_alpha)
+        self.pipeline.update()
         if self.manager.should_quit:
             self.userExit()
 
@@ -729,10 +861,47 @@ class MastermindApp(MenuScreens, ShowBase):
         else:
             self.audio.sfx("transition_whoosh", 0.6)
 
+    # ----- Delivery B: the opening and ending cinematics ---------------------------------------------------------
+    def play_cinematic(self, kind: str) -> None:
+        """Play the opening or the ending over everything (skippable). The game state does not change meanwhile."""
+        from ui.cinematics import Cinematic
+        if self.cinematic is not None:
+            self.cinematic.finish()
+        if kind == "opening":
+            campaign = self.manager.campaign
+            lines = (getattr(campaign, "title", "MASTERMIND: SHADOW HEIST"), getattr(campaign, "tagline", ""))
+        else:
+            lines = ("HUMANITY HAS FALLEN.", "THE END.")  # the story's own last words (Project Erebos)
+        self._cine_saved_mode = self._mode
+        self._enter_mode("cinematic")
+        self.menu_bg.hide()
+        self.scene.hide()
+        self.cinematic = Cinematic(self, kind, self.fonts.title, lines, on_done=self._cinematic_done)
+        self.cinematics_played.append(kind)
+        self.audio.sfx("transition_impact", 0.9)
+
+    def _cinematic_done(self) -> None:
+        self.cinematic = None
+        self._mode = ""
+        self._screen_key = None
+        self.refresh()
+
+    def skip_cinematic(self) -> bool:
+        if self.cinematic is None:
+            return False
+        self.cinematic.skip_now()
+        return True
+
     def refresh(self, light: bool = False, dt: float = 0.0) -> None:
         """Show the right thing for the current state: the 3D scene with a HUD, or a 2D screen."""
         self.manager.apply_pending()
+        if self.cinematic is not None:
+            return  # a cinematic covers the screen; the state is drawn again when it ends
         state = self.manager.current
+        if (self.cinematics_enabled and type(state).__name__ == "HeadquartersState"
+                and getattr(self.manager, "story_finished", False) and "ending" not in self.cinematics_played):
+            self.play_cinematic("ending")  # THE END has just been reached: the world falls, then the main menu
+            return
         self._transition(state)
         in_field = isinstance(state, FieldState)
         if in_field:
@@ -819,13 +988,16 @@ class MastermindApp(MenuScreens, ShowBase):
         self._clear_cards()
         self._screen_key = None
         if self.backdrop is not None:
-            self.backdrop.hide() if mode == "field" or mode in MENU_MODES else self.backdrop.show()
+            self.backdrop.hide() if mode in ("field", "cinematic") or mode in MENU_MODES else self.backdrop.show()
         self.menu_bg.show() if mode in MENU_MODES else self.menu_bg.hide()
         if mode != "collection":
             self._collection_clear_model()
         if mode != "field":
             self._hide_survival_hud()
             self.close_popup()
+            self.warning.time = 0.0
+            self.warning.root.hide()
+            self.vignette.update(10.0, 0.0, False, enabled=False)
         if mode == "field" or mode in MENU_MODES:
             self._hide_character_card()  # a "new character" card belongs to the story pages only
         self.entry["focus"] = 1 if mode in ("puzzle", "text") else 0
@@ -1660,6 +1832,9 @@ class MastermindApp(MenuScreens, ShowBase):
         self.alert.setPos(0, 0.62)
         self.controls.setText("WASD move   Shift run   Ctrl sneak   E use / read   M map   J journal   Q/Z turn   "
                               "wheel zoom   C hold breath   H hide   T treat   P pause   F10 sound")
+        if self.view.camera_mode == THIRD_PERSON:  # Delivery B
+            self.controls.setText("WASD move   mouse look   Shift run   Ctrl sneak   E use   F flashlight   V camera   "
+                                  "M map   J journal   C hold breath   H hide   T treat   P pause   Alt cursor")
         self.toast.setPos(a - 0.06, -0.88)
         stopped = sim.state.name if sim.state.name in ("PAUSED", "CAUGHT") and self.autoplay is None else ""
         key = ("field", id(state), round(a, 2), stopped)
@@ -1696,6 +1871,13 @@ class MastermindApp(MenuScreens, ShowBase):
                                      fg=theme.WHITE if stopped == "PAUSED" else theme.RED, font=self.fonts.title,
                                      align=TextNode.ACenter, parent=self.aspect2d)
                 title.setBin("gui-popup", 31)
+                if stopped == "CAUGHT" and self.view.scare_effects:  # Delivery B: hands pressed against the glass
+                    if getattr(self, "_hands_tex", None) is None:
+                        self._hands_tex = hands_texture()
+                    hands = OnscreenImage(image=self._hands_tex, pos=(0, 0, 0), scale=(a, 1, 1), parent=self.aspect2d)
+                    hands.setTransparency(TransparencyAttrib.MAlpha)
+                    hands.setBin("gui-popup", 28)
+                    self._frames = getattr(self, "_frames", []) + [hands]
                 self._frames = getattr(self, "_frames", []) + [veil, back, rule, title]  # gone with the buttons
             for k, (label, fn, extra) in enumerate(menu):
                 b = self._mbutton(label, fn, 0, 0.36 - k * 0.12, 0.90, 0.10, 0.045, extra=extra,
@@ -1758,6 +1940,10 @@ class MastermindApp(MenuScreens, ShowBase):
                 if name == "CHASE":
                     self.audio.sfx("zombie_growl", 1.0)
                     self.audio.sfx("heartbeat", 0.8)
+                    if before not in ("CHASE", "ATTACK") and self.view.scare_effects and self.autoplay is None \
+                            and getattr(self, "_warning_cooldown", 0.0) <= 0:
+                        self.warning.show("IT HAS SEEN YOU  -  RUN, HIDE (H) OR HOLD YOUR BREATH (C)")
+                        self._warning_cooldown = 10.0
                 elif name == "ATTACK":
                     self.audio.sfx("zombie_attack", 1.0)
             self._last_enemy_states[eid] = name

@@ -1,9 +1,11 @@
-"""The 3D view of FIELD MODE: textured grid walls, floor, doors, puzzle-prop terminals, the exit door, the animated
-player (approved Emma model) and animated zombies. Pure presentation: positions and states come from FieldState.sim;
+"""The 3D view of FIELD MODE: a modelled level (walls, ceilings, corridors, pipes, lights, doors: ui/architecture.py),
+the approved room models, puzzle-prop terminals, the exit door, the animated player (approved Emma / Ryan models),
+companions and animated zombies, seen through a third-person over-the-shoulder camera (or the classic overhead view). Pure presentation: positions and states come from FieldState.sim;
 this module never changes the simulation (collision, enemies and interaction stay in world/ and core/).
 
 Coordinates: tile (x, y) covers world x..x+1 and -y-1..-y (north = +Y), the same mapping the window always used.
-The grid walls are exactly the level's wall tiles (preserved); they are only textured and made taller.
+Delivery B: the grid stays the only source of collisions; the meshes are built around it. Characters are drawn at
+real-world proportion to the rooms (a tile is about 1.6 m; a person about 1.75 m).
 """
 
 from __future__ import annotations
@@ -19,25 +21,37 @@ from panda3d.core import (TextureAttrib, AmbientLight, CardMaker, DirectionalLig
 
 from ui.theme import load_texture
 
-WALL_HEIGHT = 1.25
-CHAR_SCALE = 0.82          # 1.8 m models -> about 1.5 tiles tall
+from ui import architecture
+from ui.render_pipeline import Pipeline
+
+WALL_HEIGHT = architecture.CEILING  # Delivery B: real walls up to the ceiling (was 1.25 grid blocks)
+WORLD_SCALE = 0.77         # Delivery B: characters at real proportion to the rooms (1.45 -> about 1.12 tall)
+CHAR_SCALE = 0.82 * WORLD_SCALE  # 1.8 m models -> about 1.1 tiles tall (a tile is about 1.6 m)
 TERMINAL_MODELS = ("password_terminal", "card_reader", "keypad_10digit", "symbol_panel", "wire_panel_4")
 ZOMBIE_MODEL = "zombie_draft"
-ZOMBIE_SCALE = 0.85
+ZOMBIE_SCALE = 0.85 * WORLD_SCALE
 # Zombie update (30 Nov 2026): one supplied model per infected type, fitted by size (proportions kept), all darkened
 # to a red-grey with a colour scale (textures, details and animations are not touched). zombie1_10_own_clips is left out
 # until its missing Zombie.png texture is supplied.
-ZOMBIE_LOOKS = {"normal": ("zombie_draft", "height", 1.53), "fast": ("zombie_crawl", "length", 1.45),
-                "strong": ("crawling_zombie", "length", 1.75), "screamer": ("female_zombie_b", "height", 1.62)}
+ZOMBIE_LOOKS = {"normal": ("zombie_draft", "height", 1.53 * WORLD_SCALE),
+                "fast": ("zombie_crawl", "length", 1.45 * WORLD_SCALE),
+                "strong": ("crawling_zombie", "length", 1.75 * WORLD_SCALE),
+                "screamer": ("female_zombie_b", "height", 1.62 * WORLD_SCALE)}
 ZOMBIE_TINT = (0.60, 0.44, 0.44, 1.0)  # darker, red-grey: still readable in the dark rooms (never black)
 ZOMBIE_CLIPS = {  # which clips stand in for the names the view asks for (models without walk/idle/run/attack)
     "fast": {"idle": ("crawl",), "walk": ("crawl",), "run": ("crawl_fast", "crawl"), "attack": ("crawl_fast",),
              "scream": ("crawl",)},
     "strong": {"run": ("walk",), "scream": ("idle",)},
 }
-ZOMBIE_CLIP_LIFT = {"crawl": 0.40, "crawl_fast": 0.64}  # zombie_crawl's crawl clips sink below its origin: lift them
-FOLLOW_GAP = 0.95          # Phase 4: tiles between the lead and each companion walking behind
+ZOMBIE_CLIP_LIFT = {"crawl": 0.40 * WORLD_SCALE, "crawl_fast": 0.64 * WORLD_SCALE}  # zombie_crawl's crawl clips sink below its origin: lift them
+FOLLOW_GAP = 0.80          # Phase 4: tiles between the lead and each companion walking behind
 MODEL_TURN = {"sophia": 255.0}  # models whose mesh faces another way than the others
+# Delivery B: the camera
+THIRD_PERSON, OVERHEAD = "third", "overhead"
+SHOULDER = 0.32            # over-the-shoulder offset to the right
+PIVOT_Z = 1.02             # the point the camera orbits (just above the player's shoulder)
+CAM_MARGIN = 0.28          # the camera keeps this far from a wall
+ACTIVE_LIGHTS = 5          # nearest ceiling lights switched on at a time (plus flashlight, fill and exit)
 
 
 def _srgb_fix(node: NodePath) -> None:
@@ -182,7 +196,19 @@ class FieldView:
         self.doors: dict[tuple[int, int], NodePath] = {}
         self.exit: NodePath | None = None
         self.exit_light: NodePath | None = None
-        self.cam_yaw, self.cam_dist, self.cam_pitch = 0.0, 8.5, 63.0
+        self.cam_yaw, self.cam_dist, self.cam_pitch = 0.0, 8.5, 63.0  # overhead (classic) view
+        self.camera_mode = THIRD_PERSON
+        self.tp_dist, self.tp_pitch = 2.1, 16.0  # third person: distance behind, look-down angle (mouse / keys)
+        self.pipeline: Pipeline | None = None
+        self.flashlight: NodePath | None = None
+        self.flashlight_on = True
+        self.arch: Any = None
+        self.light_pool: list[tuple[NodePath, tuple[float, float, float]]] = []
+        self.active_lights: list[NodePath] = []
+        self.fixtures: list[tuple[NodePath, float, tuple[float, float, float]]] = []
+        self.apparitions: Any = None
+        self.scare_effects = True
+        self.camera_blocked = False
         self._cam_pos: Any = None
         self._last_pos: dict[str, tuple[float, float]] = {}
         self.lamp: NodePath | None = None
@@ -239,26 +265,17 @@ class FieldView:
             floor.setTexture(tex)
         else:
             floor.setColor(0.22, 0.22, 0.25, 1)
-        # grid walls: exactly the level's wall tiles, textured and taller
-        walls = self.scene.attachNewNode("walls")
-        wall_tex = self._tex("tex_wall.png", (0.4, 0.4, 0.4))
-        for y in range(world.height):
-            for x in range(world.width):
-                ch = world.tile_at(x, y)
-                if ch in "# " and self._near_floor(world, x, y):
-                    box = self.base.loader.loadModel("models/box")
-                    box.reparentTo(walls)
-                    box.setScale(1, 1, WALL_HEIGHT)
-                    box.setPos(x, -y - 1, 0)
-                    if wall_tex is not None:
-                        box.setTexture(wall_tex, 1)
-                        box.setTexScale(TextureStage.getDefault(), 1, WALL_HEIGHT / 2)
-                    else:
-                        box.setTextureOff(1)
-                        box.setColor(0.35, 0.34, 0.36, 1)
-                elif ch == "D":
-                    self.doors[(x, y)] = self._door(x, y)
-        walls.flattenStrong()
+        # Delivery B: the modelled level around the grid (walls, ceiling, corridors, pipes, lights, doors)
+        self.arch = architecture.build(world, tuple(state.sim.level.rooms), self._tex("tex_wall.png", (0.4, 0.4, 0.4)),
+                                       self._tex("tex_floor.png", (0.2, 0.2, 0.2)), state.level_code)
+        self.arch.root.reparentTo(self.scene)
+        self.arch.root.setClipPlane(self._cutaway)  # overhead view only (third person turns the clip off)
+        for (x, y), door in self.arch.doors.items():
+            self.slide_doors.append((door["holder"], x + 0.5, y + 0.5, 0.0))
+            self.doors[(x, y)] = door["holder"]
+            Pipeline.unlit(door["lamp"])
+        for pos, colour, tag in self.arch.lights:
+            self._add_pool_light(pos, colour, tag)
         # puzzle terminals: the approved puzzle-prop for that puzzle (Puzzle Props list), else a generic terminal
         for k, (tile, room) in enumerate(state.sim.level.terminals):
             node, used = self.load(self._prop_for_puzzle(state, room, k), "models/box")
@@ -340,17 +357,23 @@ class FieldView:
                 self._enemy_real.add(enemy.enemy_id)
             self.enemies[enemy.enemy_id] = body
             self.enemy_kinds[enemy.enemy_id] = kind
-        # a lamp that follows the player (flashlight feel) + fog
+        # a soft fill lamp that follows the player, the flashlight (shadows with the shader pipeline) + fog
         lamp = PointLight("player-lamp")
-        lamp.setColor((1.1, 1.0, 0.9, 1))
-        lamp.setAttenuation((0.6, 0.0, 0.08))
+        lamp.setColor((0.55, 0.50, 0.46, 1))
+        lamp.setAttenuation((0.8, 0.0, 0.35))
         self.lamp = self.scene.attachNewNode(lamp)
         self.scene.setLight(self.lamp)
+        self._build_flashlight()
         fog = Fog("field-fog")
-        fog.setColor(0.04, 0.0, 0.0)
-        fog.setExpDensity(0.045)
+        fog.setColor(0.03, 0.005, 0.005)
+        fog.setExpDensity(0.16)
         self.scene.setFog(fog)
+        self.fog = fog
+        from ui.horror_fx import Apparitions, DustMotes
+        self.dust = DustMotes(self.scene)
+        self.apparitions = Apparitions(self.scene, world, self.arch.corridor_tiles, state.level_code)
         self._cam_pos = None
+        self._apply_camera_mode()
 
     @staticmethod
     def _fit_scale(node: NodePath, measure: str, size: float) -> float:
@@ -453,6 +476,11 @@ class FieldView:
             key = "follower:" + cid
             last = self._last_pos.get(key, (tx, ty))
             body.root.setPos(tx, -ty, 0)
+            if self.camera_mode == THIRD_PERSON and self._cam_pos is not None:  # never block the shoulder camera
+                near = math.hypot(tx - self._cam_pos[0], -ty - self._cam_pos[1])
+                body.root.hide() if near < 0.75 else body.root.show()
+            else:
+                body.root.show()
             moved = math.hypot(tx - last[0], ty - last[1])
             if moved > 1e-4:
                 body.face(_yaw_towards(tx - last[0], -(ty - last[1])), dt)
@@ -655,32 +683,10 @@ class FieldView:
                     break
                 fx, fy = spots.pop()
                 self._place(asset, fx + 0.5, fy + 0.5, size, 0 if fy == y else 180)
-            lamp = PointLight(f"lamp-{room}")
-            warm = (0.75, 0.62, 0.5, 1) if "lab" not in name else (0.5, 0.65, 0.75, 1)
-            lamp.setColor(warm)
-            lamp.setAttenuation((1, 0, 0.12))
-            lnp = self.scene.attachNewNode(lamp)
-            lnp.setPos(cx + 0.5, -cy - 0.5, WALL_HEIGHT + 0.6)
-            self.scene.setLight(lnp)
+            if "lab" in name:  # lab rooms: cold light (the ceiling fittings of the architecture carry the light)
+                self._tint_room_lights(room, (0.55, 0.70, 0.85))
         self._cutaway.reparentTo(self.scene)
         self._carve_skins(state)
-
-    def _slide_door(self, x: int, y: int, horizontal: bool) -> None:
-        panel = self.base.loader.loadModel("models/box")
-        holder = self.scene.attachNewNode("slide-door")
-        panel.reparentTo(holder)
-        tex = self._tex("tex_wall.png", (0.4, 0.4, 0.4))
-        if tex is not None:
-            panel.setTexture(tex, 1)
-        panel.setColorScale(0.75, 0.55, 0.55, 1)
-        if horizontal:
-            panel.setScale(1, 0.12, WALL_HEIGHT)
-            panel.setPos(-0.5, -0.06, 0)
-        else:
-            panel.setScale(0.12, 1, WALL_HEIGHT)
-            panel.setPos(-0.06, -0.5, 0)
-        holder.setPos(x + 0.5, -y - 0.5, 0)
-        self.slide_doors.append((holder, x + 0.5, y + 0.5, 0.0))
 
     def document_near(self, state: Any, reach: float = 1.3) -> str | None:
         """The room whose notes folder the player stands next to, or None."""
@@ -701,12 +707,6 @@ class FieldView:
                     return True
         return False
 
-    def _door(self, x: int, y: int) -> NodePath:
-        """A real door tile: a sliding panel that sinks into the floor when the simulation opens the door."""
-        horizontal = self._world_ref.tile_at(x - 1, y) == "#" and self._world_ref.tile_at(x + 1, y) == "#"
-        self._slide_door(x, y, horizontal=horizontal)
-        return self.slide_doors[-1][0]
-
     def _glow(self, parent: NodePath, size: float, colour: tuple[float, float, float, float]) -> NodePath:
         cm = CardMaker("glow")
         cm.setFrame(-size / 2, size / 2, -size / 2, size / 2)
@@ -717,20 +717,23 @@ class FieldView:
         if tex is not None:
             card.setTexture(tex)
         card.setTransparency(TransparencyAttrib.MAlpha)
-        card.setLightOff(1)
+        Pipeline.unlit(card)
         card.setColorScale(*colour)
         card.setDepthWrite(False)
         return card
 
     def _lights(self) -> None:
         amb = AmbientLight("amb")
-        amb.setColor((0.55, 0.47, 0.47, 1))
+        shaded = self.pipeline is not None and self.pipeline.active
+        amb.setColor((0.10, 0.08, 0.08, 1) if shaded else (0.42, 0.36, 0.36, 1))  # real lights carry the scene in 3D
         sun = DirectionalLight("key")
-        sun.setColor((0.55, 0.50, 0.50, 1))
+        sun.setColor((0.06, 0.05, 0.05, 1) if shaded else (0.40, 0.36, 0.36, 1))
         sun_np = self.scene.attachNewNode(sun)
         sun_np.setHpr(-30, -60, 0)
-        self.scene.setLight(self.scene.attachNewNode(amb))
+        self.amb_np = self.scene.attachNewNode(amb)
+        self.scene.setLight(self.amb_np)
         self.scene.setLight(sun_np)
+        self.sun_np = sun_np
 
     # ----- per frame -----------------------------------------------------------------------------------------
     def update(self, state: Any, dt: float, moving: bool, mode: str) -> dict[str, Any]:
@@ -761,7 +764,12 @@ class FieldView:
         self._update_followers(px, py, dt)
         self._update_hiding_spots(state.sim)
         if self.lamp is not None:
-            self.lamp.setPos(px, -py, 1.6)
+            self.lamp.setPos(px, -py, 1.25)
+        self._update_lights(px, py, dt)
+        if getattr(self, "dust", None) is not None:
+            self.dust.update(px, -py, dt)
+        if self.apparitions is not None:
+            self.apparitions.update(sim, dt, enabled=self.scare_effects and self.camera_mode == THIRD_PERSON)
         for enemy in sim.enemies:
             body = self.enemies.get(enemy.enemy_id)
             if body is None:
@@ -802,8 +810,14 @@ class FieldView:
         world = sim.world
         for k, (holder, dx, dy, amount) in enumerate(self.slide_doors):
             want = 1.0 if world.door_open(int(dx), int(dy)) else 0.0
-            amount = min(want, amount + dt * 3.5) if want > amount else max(want, amount - dt * 2.5)
-            holder.setZ(-amount * (WALL_HEIGHT - 0.02))  # the panel slides down into the floor
+            amount = min(want, amount + dt * 2.6) if want > amount else max(want, amount - dt * 1.8)
+            door = self.arch.doors.get((int(dx), int(dy))) if self.arch is not None else None
+            if door is not None:  # the two leaves slide apart into the walls; the lamp turns green when open
+                ease = amount * amount * (3 - 2 * amount)
+                for leaf, sign in door["leaves"]:
+                    off = sign * ease * (door["half"] + 0.02)
+                    leaf.setPos(off, 0, 0) if door["along_x"] else leaf.setPos(0, off, 0)
+                door["lamp"].setColor((0.2, 1.0, 0.35, 1) if want else (1.0, 0.12, 0.08, 1))
             self.slide_doors[k] = (holder, dx, dy, amount)
         opened = list(getattr(sim, "doors_opened", []))
         if hasattr(sim, "doors_opened"):
@@ -814,23 +828,210 @@ class FieldView:
         self._camera(px, py, dt)
         return events
 
+    # ----- Delivery B: lights ------------------------------------------------------------------------------------
+    def _add_pool_light(self, pos: tuple[float, float, float], colour: tuple[float, float, float], tag: str) -> None:
+        """A ceiling light: its glowing panel is always drawn; its PointLight is switched on only when it is one of the
+        nearest few (keeps the shader inside its light budget and the frame rate steady)."""
+        light = PointLight(f"ceiling-{tag}")
+        light.setColor((colour[0] * 1.6, colour[1] * 1.6, colour[2] * 1.6, 1))
+        light.setAttenuation((1.0, 0.0, 0.55))
+        node = self.scene.attachNewNode(light)
+        node.setPos(*pos)
+        self.light_pool.append((node, pos))
+        panel = architecture.light_panel(self.scene, pos, colour, 0.42 if tag.startswith("corridor") else 0.7,
+                                         0.10 if tag.startswith("corridor") else 0.18)
+        Pipeline.unlit(panel)
+        seed = (sum(ord(c) for c in tag) % 97) / 97.0
+        self.fixtures.append((panel, seed, colour))
+        node.setPythonTag("base_colour", light.getColor())
+        node.setPythonTag("flicker_seed", seed)
+
+    def _tint_room_lights(self, room: str, colour: tuple[float, float, float]) -> None:
+        for node, _pos in self.light_pool:
+            if node.getName().startswith(f"ceiling-room:{room}:"):
+                node.node().setColor((colour[0] * 1.6, colour[1] * 1.6, colour[2] * 1.6, 1))
+                node.setPythonTag("base_colour", node.node().getColor())
+
+    def _update_lights(self, px: float, py: float, dt: float) -> None:
+        """Switch on the nearest ceiling lights; some fittings flicker (a dying tube), a few stutter now and then."""
+        t = globalClock.getFrameTime()  # noqa: F821
+        wanted = sorted(self.light_pool, key=lambda item: (item[1][0] - px) ** 2 + (item[1][1] + py) ** 2)[:ACTIVE_LIGHTS]
+        nodes = [n for n, _ in wanted]
+        if nodes != self.active_lights:
+            for node in self.active_lights:
+                if node not in nodes:
+                    self.scene.clearLight(node)
+            for node in nodes:
+                if node not in self.active_lights:
+                    self.scene.setLight(node)
+            self.active_lights = nodes
+        for node in nodes:
+            seed = node.getPythonTag("flicker_seed") or 0.0
+            base = node.getPythonTag("base_colour")
+            level = _flicker(t, seed)
+            node.node().setColor((base[0] * level, base[1] * level, base[2] * level, 1))
+        for panel, seed, colour in self.fixtures:
+            level = _flicker(t, seed)
+            panel.setColorScale(level, level, level, 1)
+
+    def _build_flashlight(self) -> None:
+        """The player's flashlight: a spotlight from the right shoulder along the view, casting shadows when the
+        shader pipeline runs (F switches it on and off)."""
+        from panda3d.core import PerspectiveLens, Spotlight
+        spot = Spotlight("flashlight")
+        lens = PerspectiveLens()
+        lens.setFov(46)
+        lens.setNearFar(0.15, 14.0)
+        spot.setLens(lens)
+        spot.setColor((1.25, 1.15, 1.0, 1))
+        spot.setAttenuation((1.0, 0.0, 0.22))
+        spot.setExponent(18.0)
+        if self.pipeline is not None and self.pipeline.active:
+            spot.setShadowCaster(True, 1024, 1024)
+        self.flashlight = self.scene.attachNewNode(spot)
+        if self.flashlight_on:
+            self.scene.setLight(self.flashlight)
+
+    def toggle_flashlight(self) -> bool:
+        self.flashlight_on = not self.flashlight_on
+        if self.flashlight is not None:
+            self.scene.setLight(self.flashlight) if self.flashlight_on else self.scene.clearLight(self.flashlight)
+        return self.flashlight_on
+
+    # ----- the camera ---------------------------------------------------------------------------------------------
     def rotate_camera(self, degrees: float) -> None:
         self.cam_yaw = (self.cam_yaw + degrees) % 360.0
 
+    def look(self, yaw_degrees: float, pitch_degrees: float) -> None:
+        """Mouse look (third person): turn the view; the pitch stays between looking up a little and looking down."""
+        self.cam_yaw = (self.cam_yaw + yaw_degrees) % 360.0
+        self.tp_pitch = max(-18.0, min(48.0, self.tp_pitch + pitch_degrees))
+
     def zoom(self, factor: float) -> None:
-        self.cam_dist = max(3.5, min(16.0, self.cam_dist * factor))
+        if self.camera_mode == THIRD_PERSON:
+            self.tp_dist = max(0.9, min(3.2, self.tp_dist * factor))
+        else:
+            self.cam_dist = max(3.5, min(16.0, self.cam_dist * factor))
+
+    def toggle_camera_mode(self) -> str:
+        """V: third-person over-the-shoulder view <-> the classic overhead view."""
+        self.camera_mode = OVERHEAD if self.camera_mode == THIRD_PERSON else THIRD_PERSON
+        self._apply_camera_mode()
+        return self.camera_mode
+
+    def _apply_camera_mode(self) -> None:
+        third = self.camera_mode == THIRD_PERSON
+        lens = self.base.camLens
+        lens.setNearFar(0.05 if third else 0.3, 60.0)
+        lens.setFov(70 if third else 50)
+        if self.arch is not None:
+            if third:
+                self.arch.root.setClipPlaneOff()
+                if self.arch.ceiling is not None:
+                    self.arch.ceiling.show()
+            else:
+                self.arch.root.setClipPlane(self._cutaway)
+                if self.arch.ceiling is not None:
+                    self.arch.ceiling.hide()  # the overhead camera looks through the roof
+        for upper in self._uppers:
+            upper.setClipPlaneOff() if third else upper.setClipPlane(self._cutaway)
+        if getattr(self, "fog", None) is not None:
+            self.fog.setExpDensity(0.16 if third else 0.045)
+        shaded = self.pipeline is not None and self.pipeline.active
+        if shaded and getattr(self, "amb_np", None) is not None:  # the overhead view sees whole rooms: more fill light
+            self.amb_np.node().setColor((0.10, 0.08, 0.08, 1) if third else (0.40, 0.34, 0.34, 1))
+            self.sun_np.node().setColor((0.06, 0.05, 0.05, 1) if third else (0.45, 0.40, 0.40, 1))
+        self._cam_pos = None
 
     def _camera(self, px: float, py: float, dt: float) -> None:
+        if self.camera_mode == THIRD_PERSON:
+            self._camera_third(px, py, dt)
+        else:
+            self._camera_overhead(px, py, dt)
+        self._aim_flashlight(px, py)
+
+    def _camera_overhead(self, px: float, py: float, dt: float) -> None:
         yaw, pitch = math.radians(self.cam_yaw), math.radians(self.cam_pitch)
         back = self.cam_dist * math.cos(pitch)
         want = (px - math.sin(yaw) * back, -py - math.cos(yaw) * back, self.cam_dist * math.sin(pitch) + 0.8)
-        if self._cam_pos is None:
-            self._cam_pos = want
-        k = 1.0  # follow exactly (tests and the grid feel both want no lag)
-        self._cam_pos = tuple(c + (w - c) * k for c, w in zip(self._cam_pos, want))
+        self._cam_pos = want  # follow exactly (tests and the grid feel both want no lag)
         self.base.camera.setPos(*self._cam_pos)
-        self.base.camera.lookAt(px, -py, 0.7)
+        self.base.camera.lookAt(px, -py, 0.55)
         self._update_cutaway(px, py)
+
+    def _camera_third(self, px: float, py: float, dt: float) -> None:
+        """Over the right shoulder, behind the player along the view direction. Smoothly follows; never goes
+        through a wall (it slides in front of the first wall tile or closed door on the way)."""
+        yaw, pitch = math.radians(self.cam_yaw), math.radians(self.tp_pitch)
+        fx, fy = math.sin(yaw), math.cos(yaw)          # forward on the world plane (X, Y)
+        rx, ry = fy, -fx                                # right
+        back = self.tp_dist * math.cos(pitch)
+        best = None
+        for side in (SHOULDER, SHOULDER * 0.5, 0.0):   # narrow corridor: the shoulder offset shrinks first
+            pivot = (px + rx * side * 0.55, -py + ry * side * 0.55, PIVOT_Z)
+            want = [pivot[0] - fx * back + rx * side * 0.45, pivot[1] - fy * back + ry * side * 0.45,
+                    PIVOT_Z + self.tp_dist * math.sin(pitch) * 0.85]
+            if side and not self._clear((px, -py), pivot):
+                continue
+            free = self._free_distance(pivot, want)
+            total = max(1e-6, math.dist(pivot[:2], want[:2]))
+            if best is None or free / total > best[0] + 0.15:
+                best = (free / total, pivot, want, free, total)
+            if free >= total * 0.95:
+                break
+        _ratio, pivot, want, free, total = best
+        self.camera_blocked = free < total - 1e-3
+        if self.camera_blocked:
+            f = free / total
+            want[0] = pivot[0] + (want[0] - pivot[0]) * f
+            want[1] = pivot[1] + (want[1] - pivot[1]) * f
+        want[2] = min(want[2], 1.45)  # under the corridor pipes and trays
+        if self._cam_pos is None or dt <= 0:
+            self._cam_pos = tuple(want)
+        else:
+            k = 1.0 - math.exp(-dt * 14.0)
+            k = 1.0 if self.camera_blocked else k  # a wall: snap in front of it at once (never clip through)
+            self._cam_pos = tuple(c + (w - c) * k for c, w in zip(self._cam_pos, want))
+        self.base.camera.setPos(*self._cam_pos)
+        look_z = PIVOT_Z - 0.08 - math.sin(pitch) * 0.6
+        self.base.camera.lookAt(pivot[0] + fx * 2.5, pivot[1] + fy * 2.5, look_z)
+
+    def _clear(self, a: tuple[float, float], b: tuple[float, float, float]) -> bool:
+        """True when the straight line from a to b (world X, Y) stays in walkable space with the camera margin."""
+        return self._free_distance((a[0], a[1], 0.0), [b[0], b[1], 0.0]) >= math.dist(a, b[:2]) - 1e-6
+
+    def _free_distance(self, pivot: tuple[float, float, float], want: list[float]) -> float:
+        """How far the camera can move from the pivot toward `want` before a wall tile (grid ray march)."""
+        world = getattr(self, "_world_ref", None)
+        if world is None:
+            return math.dist(pivot[:2], want[:2])
+        dx, dy = want[0] - pivot[0], want[1] - pivot[1]
+        total = math.hypot(dx, dy)
+        if total < 1e-6:
+            return 0.0
+        steps = max(2, int(total / 0.04))
+        for k in range(1, steps + 1):
+            f = k / steps
+            wx, wy = pivot[0] + dx * f, pivot[1] + dy * f
+            # keep a margin: test the point a little beyond, and to the sides
+            for ox, oy in ((0, 0), (CAM_MARGIN, 0), (-CAM_MARGIN, 0), (0, CAM_MARGIN), (0, -CAM_MARGIN)):
+                gx, gy = int(math.floor(wx + ox)), int(math.floor(-(wy + oy)))
+                if not world.in_bounds(gx, gy) or not world.walkable(gx, gy) or \
+                        (world.tile_at(gx, gy) == "D" and not world.door_open(gx, gy)):  # a closed door blocks it too
+                    return max(0.0, total * (k - 1) / steps)
+        return total
+
+    def _aim_flashlight(self, px: float, py: float) -> None:
+        if self.flashlight is None:
+            return
+        if self.camera_mode == THIRD_PERSON:
+            cam = self.base.camera
+            self.flashlight.setPos(self.base.render, cam.getPos(self.base.render))
+            self.flashlight.setHpr(self.base.render, cam.getHpr(self.base.render))
+        else:  # overhead: held by the player, pointing where they face
+            heading = self.player.root.getH() if self.player is not None else 0.0
+            self.flashlight.setPos(px, -py, 1.0)
+            self.flashlight.setHpr(heading + 180.0, -18.0, 0)
 
     CUT_AHEAD, CUT_HEIGHT, CUT_SLOPE = 0.9, 0.35, 1.1
 
@@ -844,7 +1045,7 @@ class FieldView:
         k = self.CUT_SLOPE
         self._plane_node.setPlane(Plane(Vec3(-k * cx, -k * cy, -1.0), p0))
 
-    def screen_to_grid(self, dx: float, dy: float) -> tuple[float, float]:
+    def screen_to_grid(self, dx: float, dy: float) -> tuple[float, float]:  # same mapping in both camera modes
         """Turn a key direction (screen: up = away from the camera) into a grid direction for the simulation."""
         if dx == 0 and dy == 0:
             return dx, dy
@@ -857,3 +1058,13 @@ class FieldView:
 
     def destroy(self) -> None:
         self.scene.removeNode()
+
+
+def _flicker(t: float, seed: float) -> float:
+    """Light level 0..1.1 over time: steady for most fittings, a dying tube for about one in five."""
+    if seed < 0.2:  # a failing tube: long dark gaps and stutter
+        phase = (t * (0.7 + seed)) % 4.0
+        if phase < 0.35:
+            return 0.15 + 0.85 * (1.0 if math.sin(t * 60.0 + seed * 40) > 0.2 else 0.0)
+        return 0.95 + 0.05 * math.sin(t * 9.0 + seed * 10)
+    return 0.92 + 0.06 * math.sin(t * 2.3 + seed * 20) + 0.02 * math.sin(t * 17.0 + seed * 7)

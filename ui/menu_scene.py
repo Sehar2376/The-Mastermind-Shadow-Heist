@@ -125,6 +125,7 @@ class MenuBackdrop:
             puff.setBillboardPointEye()
             puff.setDepthWrite(False)
             puff.setLightOff(1)
+            puff.setShaderOff(1)  # Delivery B: drawn as it is under the shader pipeline too
             puff.setFogOff(1)
             puff.setBin("fixed", 10)
             puff.setColor(0.62, 0.50, 0.48, 1)

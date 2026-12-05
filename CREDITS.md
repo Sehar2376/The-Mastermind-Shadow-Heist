@@ -71,3 +71,10 @@ keycard, sci_fi_keycard_holder, animated_elevator, metal_door_scan, old_map). No
   project's existing character models (Emma, Ryan, Sophia, Daniel). The renders are own work; the models inside them keep
   their own licence status above (Sophia/Daniel fan models: NOT USABLE commercially).
 - Graphical puzzle panels, Hollow Syndrome stage cards and the Auto-Play overlay: drawn in code with the existing fonts.
+
+## Delivery B: 3D upgrade (4 Dec 2026)
+- Modelled level architecture (walls, ceilings, pipes, trays, vents, door frames and sliding doors), the opening and ending
+  cinematics (procedural city), the horror effects (WARNING banner, heartbeat vignette, figures in the fog, hands on glass,
+  dust) and every texture they use are generated in code for this project (`ui/architecture.py`, `ui/cinematics.py`,
+  `ui/horror_fx.py`). No outside image or model was added; the reference pictures were used only as mood inspiration.
+- panda3d-simplepbr (Mitchell Stokes and contributors), BSD-3-Clause: the optional shader pipeline (lighting, shadows, fog).

@@ -7,3 +7,5 @@ panda3d>=1.10.14
 panda3d-gltf>=1.3.0
 # Phase 4: cuts doorways out of the room models in the 3D window (optional: without it the cutting is skipped).
 numpy>=1.26
+# Delivery B: shader pipeline for the 3D window (shadows, fog, PBR). Optional.
+panda3d-simplepbr>=0.13
