@@ -212,6 +212,9 @@ def test_autoplay_plays_the_whole_story(app, lead):
     assert robot.finished and not robot.exited
     assert robot.levels_cleared == ["1.1", "1.2", "1.3", "2.1", "2.2", "2.3", "3.1", "3.2", "3.3"]
     assert robot.puzzles_solved == 31
+    # demo update (5 Dec 2026): the infected are real; the robot is hunted and escapes like a player, never restarting
+    assert robot.encounters >= 9 and robot.restarts == 0
+    assert {"hid", "held breath"} <= set(robot.escapes) and robot.wound_shown and robot.treated >= 1
     biggest, prev = 0.0, None
     for i, (code, x, y) in enumerate(robot.positions):
         if prev is not None and prev[0] == code and i not in robot.restart_frames:

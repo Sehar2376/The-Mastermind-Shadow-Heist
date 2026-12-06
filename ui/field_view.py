@@ -45,6 +45,10 @@ ZOMBIE_CLIPS = {  # which clips stand in for the names the view asks for (models
 }
 ZOMBIE_CLIP_LIFT = {"crawl": 0.40 * WORLD_SCALE, "crawl_fast": 0.64 * WORLD_SCALE}  # zombie_crawl's crawl clips sink below its origin: lift them
 FOLLOW_GAP = 0.80          # Phase 4: tiles between the lead and each companion walking behind
+# Demo update (5 Dec 2026): bodies never pass through each other ON SCREEN. Visual only: the simulation (positions,
+# collisions, AI, catching) is exactly as before.
+BODY_GAP = 0.62            # a zombie is never DRAWN closer than this to the player or a companion (tiles)
+DODGE_GAP = 0.95           # a companion steps aside when a zombie comes this close
 MODEL_TURN = {"sophia": 255.0}  # models whose mesh faces another way than the others
 # Delivery B: the camera
 THIRD_PERSON, OVERHEAD, FIRST_PERSON = "third", "overhead", "first"
@@ -252,6 +256,7 @@ class FieldView:
         return tex
 
     def build(self, state: Any) -> None:
+        self._release_level()
         self.scene.removeNode()
         self.missing_assets = []
         self.scene = self.base.render.attachNewNode("field-scene")
@@ -487,6 +492,7 @@ class FieldView:
         return x, y
 
     def _update_followers(self, px: float, py: float, dt: float) -> None:
+        self.follower_points = {}  # where the companions are drawn this frame (zombies are kept apart from them)
         if not getattr(self, "followers", None):
             return
         lx, ly = self._trail[-1]
@@ -494,12 +500,19 @@ class FieldView:
             self._trail.append((px, py))
             if len(self._trail) > 400:
                 del self._trail[:100]
+        sim = getattr(self, "_frame_sim", None)
+        hiding = sim is not None and getattr(sim, "in_hiding", None) is not None
         for k, (cid, body) in enumerate(self.followers):
             tx, ty = self._trail_point((k + 1) * FOLLOW_GAP)
             key = "follower:" + cid
+            tx, ty = self._dodge(key, tx, ty, sim, dt)
+            if not hiding:
+                self.follower_points[cid] = (tx, ty)
             last = self._last_pos.get(key, (tx, ty))
             body.root.setPos(tx, -ty, 0)
-            if self.camera_mode in (THIRD_PERSON, FIRST_PERSON) and self._cam_pos is not None:  # never block the view
+            if hiding:  # demo update: the whole team ducks out of sight while the lead hides in a locker
+                body.root.hide()
+            elif self.camera_mode in (THIRD_PERSON, FIRST_PERSON) and self._cam_pos is not None:  # never block the view
                 near = math.hypot(tx - self._cam_pos[0], -ty - self._cam_pos[1])
                 body.root.hide() if near < 0.75 else body.root.show()
             else:
@@ -512,6 +525,54 @@ class FieldView:
             else:
                 body.play(("idle",))
             self._last_pos[key] = (tx, ty)
+
+    def _dodge(self, key: str, tx: float, ty: float, sim: Any, dt: float) -> tuple[float, float]:
+        """Demo update (visual only): a companion steps aside from a zombie that comes too close, then eases back
+        onto the lead's trail. It never steps into a wall."""
+        offsets = self.__dict__.setdefault("_dodge_offsets", {})
+        ox, oy = offsets.get(key, (0.0, 0.0))
+        want = (0.0, 0.0)
+        if sim is not None:
+            for enemy in sim.enemies:
+                dx, dy = tx - enemy.x, ty - enemy.y
+                dist = math.hypot(dx, dy)
+                if dist < DODGE_GAP:
+                    if dist < 1e-3:
+                        dx, dy, dist = 1.0, 0.0, 1.0
+                    push = DODGE_GAP - dist
+                    want = (want[0] + dx / dist * push, want[1] + dy / dist * push)
+        rate = min(1.0, dt * 8.0)
+        ox, oy = ox + (want[0] - ox) * rate, oy + (want[1] - oy) * rate
+        nx, ny = tx + ox, ty + oy
+        world = getattr(sim, "world", None)
+        if world is not None and not world.walkable(int(nx), int(ny)):
+            ox, oy, nx, ny = 0.0, 0.0, tx, ty
+        offsets[key] = (ox, oy)
+        return nx, ny
+
+    @staticmethod
+    def _keep_apart(ex: float, ey: float, people: list, world: Any = None) -> tuple[float, float]:
+        """Demo update (visual only): where to DRAW a zombie so it never stands inside a person on screen."""
+        x0, y0 = ex, ey
+        # companions first, the player LAST (the player wins when both cannot be satisfied; companions also dodge)
+        for px, py in list(people[1:]) * 2 + list(people[:1]):
+            dx, dy = ex - px, ey - py
+            dist = math.hypot(dx, dy)
+            if dist < BODY_GAP:
+                if dist < 1e-3:
+                    dx, dy, dist = 0.0, 1.0, 1.0
+                ex, ey = px + dx / dist * BODY_GAP, py + dy / dist * BODY_GAP
+        if world is not None and not world.walkable(int(ex), int(ey)):
+            if not people:
+                return x0, y0
+            px, py = people[0]  # against a wall: the nearest free spot around the player at the same gap
+            base = math.atan2(y0 - py, x0 - px)
+            for turn in (0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8, math.pi):
+                cx, cy = px + math.cos(base + turn) * BODY_GAP, py + math.sin(base + turn) * BODY_GAP
+                if world.walkable(int(cx), int(cy)):
+                    return cx, cy
+            return x0, y0  # boxed in by walls: drawn where the simulation has it
+        return ex, ey
 
     # ----- room dressing: furniture, lamps, notes folders, sliding doors (generated grid rooms only) -----------
     def _prop_for_puzzle(self, state: Any, room: str, k: int) -> str:
@@ -785,6 +846,7 @@ class FieldView:
                 p.play(("idle",))
                 events["player_speed"] = 0.0
             self._last_pos["player"] = (px, py)
+        self._frame_sim = sim
         self._update_followers(px, py, dt)
         self._update_hiding_spots(state.sim)
         if self.lamp is not None:
@@ -798,7 +860,9 @@ class FieldView:
             body = self.enemies.get(enemy.enemy_id)
             if body is None:
                 continue
-            body.root.setPos(enemy.x, -enemy.y, 0)
+            people = [(px, py)] + list(getattr(self, "follower_points", {}).values())
+            dx_, dy_ = self._keep_apart(enemy.x, enemy.y, people, sim.world)
+            body.root.setPos(dx_, -dy_, 0)
             last = self._last_pos.get(enemy.enemy_id)
             moved = last is not None and (abs(enemy.x - last[0]) + abs(enemy.y - last[1])) > 1e-4
             name = enemy.state.name
@@ -1224,7 +1288,22 @@ class FieldView:
         gy = dx * s + dy * c
         return gx, gy
 
+    def _release_level(self) -> None:
+        """Demo update: let go of the previous level before a new one is built. The light pool used to keep every old
+        level's lamps alive, and Actors keep their animation data until cleaned up, so memory grew with every level."""
+        self.light_pool = []
+        bodies = [getattr(self, "player", None)] + [b for _c, b in getattr(self, "followers", [])] + \
+            list(getattr(self, "enemies", {}).values())
+        for body in bodies:
+            actor = getattr(body, "actor", None)
+            if actor is not None:
+                try:
+                    actor.cleanup()
+                except Exception:  # noqa: BLE001 - already gone: nothing to free
+                    pass
+
     def destroy(self) -> None:
+        self._release_level()
         self.scene.removeNode()
 
 

@@ -8,10 +8,16 @@ ROOT = Path(__file__).resolve().parents[1]
 BASELINE = json.loads((ROOT / "tests" / "data" / "zombie_update_baseline.json").read_text(encoding="utf-8"))
 
 
+# Files changed later ON PURPOSE, by an update the project owner asked for (the baseline file itself is not edited).
+LATER_APPROVED = {
+    "ui/autoplay.py": "demo update (5 Dec 2026): real infected chase the Auto-Play robot, which escapes like a player",
+}
+
+
 def test_protected_files_are_byte_identical():
     changed = [p for p, digest in BASELINE["files"].items()
                if hashlib.sha256((ROOT / p).read_bytes()).hexdigest() != digest]
-    assert len(BASELINE["files"]) == 789 and changed == []
+    assert len(BASELINE["files"]) == 789 and sorted(changed) == sorted(LATER_APPROVED)
 
 
 def test_grid_doors_and_patrol_routes_of_all_nine_levels_are_unchanged():

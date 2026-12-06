@@ -524,6 +524,28 @@ class MastermindApp(MenuScreens, ShowBase):
         if self.autoplay is None or self.view.camera_mode == OVERHEAD or self.view.player is None:
             return
         want = (180.0 - self.view.player.root.getH()) % 360.0
+        sim = state.sim
+        px, py = sim.player.x, sim.player.y
+        hunters = [e for e in sim.enemies if e.state.name in ("CHASE", "ATTACK", "SEARCH")
+                   and math.hypot(e.x - px, e.y - py) < 10.0]
+        view = self.view
+        if hunters:  # demo update: during a hunt the camera turns and pulls back so the infected stays in the picture
+            z = min(hunters, key=lambda e: math.hypot(e.x - px, e.y - py))
+            heading = math.degrees(math.atan2(z.x - px, (z.y - py)))
+            want = (180.0 - heading) % 360.0
+            if not hasattr(self, "_ap_cam_saved"):
+                self._ap_cam_saved = (view.tp_dist, view.tp_pitch)
+            k = min(1.0, dt * 1.5)
+            view.tp_dist += (4.2 - view.tp_dist) * k
+            view.tp_pitch += (36.0 - view.tp_pitch) * k
+        elif hasattr(self, "_ap_cam_saved"):  # the hunt is over: ease back to the normal view
+            dist, pitch = self._ap_cam_saved
+            k = min(1.0, dt * 1.0)
+            view.tp_dist += (dist - view.tp_dist) * k
+            view.tp_pitch += (pitch - view.tp_pitch) * k
+            if abs(view.tp_dist - dist) < 0.02 and abs(view.tp_pitch - pitch) < 0.2:
+                view.tp_dist, view.tp_pitch = dist, pitch
+                del self._ap_cam_saved
         diff = (want - self.view.cam_yaw + 540.0) % 360.0 - 180.0
         self.view.cam_yaw = (self.view.cam_yaw + diff * min(1.0, dt * 2.5)) % 360.0
 
@@ -1560,6 +1582,9 @@ class MastermindApp(MenuScreens, ShowBase):
             return
         ap._release()
         ap.exited = not ap.finished
+        if hasattr(self, "_ap_cam_saved"):  # demo update: give the player back their own camera distance
+            self.view.tp_dist, self.view.tp_pitch = self._ap_cam_saved
+            del self._ap_cam_saved
         self.last_autoplay = ap
         self.autoplay = None
         for node in self._autoplay_nodes:

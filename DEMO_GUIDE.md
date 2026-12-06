@@ -62,6 +62,9 @@ order cards, cipher wheel or password terminal).
 
 ## 6. Watch the Story (Auto-Play demo)
 On HQ, click **WATCH THE STORY (AUTO-PLAY): EMMA** or **… RYAN**.
+- The infected are real: they see, hear and hunt the robot player. It escapes like a player would: it runs to a hiding
+  spot it has found and hides (H), holds its breath (C), or outruns them. Once in the story it is wounded and uses the
+  treatment (T). (Auto-Play has a little demo pacing so the story always moves on: see `docs/DEMO_UPDATE_REPORT.md`.)
 - **PAUSE/RESUME** (F11) and **EXIT** (F12) are at the top.
 - Exit returns to HQ.
 - The demo never touches your save.

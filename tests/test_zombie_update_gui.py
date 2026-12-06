@@ -169,12 +169,24 @@ def test_every_infected_type_loads_its_own_model_darkened_and_opaque(app, code, 
 
 def test_darker_material_is_darker_but_never_black_under_two_lights(app):
     """Render the same infected with and without the red-grey tint, near the player's lamp and away from it."""
-    from panda3d.core import PNMImage
+    import random
+    from panda3d.core import ClockObject, PNMImage
+    random.seed(7)  # demo update: the same lamp flicker every run (the level's lights pick random flicker seeds)
+    clock = ClockObject.getGlobalClock()
+    mode, frame_time = clock.getMode(), clock.getFrameTime()
+    clock.setMode(ClockObject.MSlave)
+    clock.setFrameTime(12.0)  # a moment when no lamp is in a flicker gap
     state = to_field(app, "1.1")
     enemy = state.sim.enemies[0]
     body = app.view.enemies[enemy.enemy_id]
     state.sim.pause()
     app.view.set_camera_mode("third")  # final 3D update: whatever an earlier test chose
+    lamp_was_on = app.view.flashlight_on
+    if not lamp_was_on:  # demo update: the flashlight (the player's own light) always reaches the measured infected
+        app.view.toggle_flashlight()
+    followers, app.view.followers = app.view.followers, []  # demo update: no companion in front of the infected
+    for _cid, follower in followers:
+        follower.root.hide()
     app.view.cam_yaw = 90.0  # Delivery B: the shoulder camera looks east, at the infected
     app.view._cam_pos = None
     for offset in (1.2, 4.0):  # lamp close / lamp far
@@ -203,7 +215,13 @@ def test_darker_material_is_darker_but_never_black_under_two_lights(app):
         plain, dark = means
         assert dark < plain and dark > 0.02
     body.model.setColorScale(*ZOMBIE_TINT)
+    app.view.followers = followers
+    if app.view.flashlight_on != lamp_was_on:
+        app.view.toggle_flashlight()
     state.sim.resume()
+    clock.setMode(mode)
+    if mode == ClockObject.MSlave:
+        clock.setFrameTime(frame_time)
 
 
 def test_a_screamer_scream_is_shown_and_heard_in_the_window(app):

@@ -161,7 +161,7 @@ Finished levels unlock in **Chapters**, where you can replay them. Replays never
 | Classic mode (the original single mission, choose your team) | `python main.py --classic` |
 | Watch the whole story play itself (text) | `python main.py --demo` |
 | Start straight in a level (testing) | `python main.py --graphical --field 2.3` |
-| Watch the Story (3D Auto-Play) | Main menu: **WATCH THE STORY**, then choose Emma or Ryan (F11 pause, F12 stop) |
+| Watch the Story (3D Auto-Play) | Main menu: **WATCH THE STORY**, then choose Emma or Ryan (F11 pause, F12 stop). Real infected hunt the robot player; it hides, holds its breath or outruns them |
 
 The opening cinematic plays each time the 3D game starts. Skip it with Enter, Space, Esc or a click. To skip it
 always, set `MASTERMIND_SKIP_OPENING=1`. The ending cinematic plays once after THE END.
@@ -296,9 +296,10 @@ python -m pytest -q                                  # whole suite (offscreen, s
 MASTERMIND_RENDERER=gl python -m pytest -q           # the same with real OpenGL and shaders (needs EGL)
 python scripts/autoplay_check.py emma                # the whole story walked in 3D, Emma's route
 python scripts/autoplay_check.py ryan                # ... Ryan's route
+MASTERMIND_RENDERER=gl python scripts/record_autoplay_demo.py demo.mp4   # record the Auto-Play demo video (needs ffmpeg)
 ```
 
-Results for this build are in `docs/FINAL_3D_UPDATE_REPORT.md` (earlier: `docs/DELIVERY_B_REPORT.md`).
+Results for this build are in `docs/DEMO_UPDATE_REPORT.md` (earlier: `docs/FINAL_3D_UPDATE_REPORT.md`, `docs/DELIVERY_B_REPORT.md`).
 
 ## Credits and licences
 

@@ -1,6 +1,7 @@
 """Phase 4 acceptance: run the Auto-Play demo through the whole campaign, offscreen, for Emma or Ryan.
 
-Checks: all 9 levels cleared, all 31 puzzles solved with the panels, the story reaches HQ again, no teleporting
+Checks: all 9 levels cleared, real infected hunt the robot and it escapes without a restart,
+all 31 puzzles solved with the panels, the story reaches HQ again, no teleporting
 (largest move in one frame), the real save/profile objects untouched. Waits are shortened with --pace (movement speed is
 the normal game speed). Usage: python scripts/autoplay_check.py emma [--pace 0.02]
 """
@@ -44,11 +45,14 @@ def main() -> int:
     result = {"lead": a.lead, "frames": frames, "seconds": round(time.time() - t0, 1), "finished": robot.finished,
               "levels": robot.levels_cleared, "puzzles_solved_with_panels": robot.puzzles_solved,
               "restarts": robot.restarts, "max_move_per_frame_tiles": round(biggest, 3),
+              "hunts": robot.encounters, "escapes": {k: robot.escapes.count(k) for k in sorted(set(robot.escapes))},
+              "wound_shown_and_treated": robot.wound_shown and robot.treated >= 1,
               "back_at_real_hq": app.manager is manager and type(manager.current).__name__ == "HeadquartersState",
               "real_save_untouched": save.progress is None, "real_profile_untouched": not profile.completed_levels(a.lead)}
     app.destroy()
     print(json.dumps(result, indent=1))
     ok = (robot.finished and len(robot.levels_cleared) == 9 and robot.puzzles_solved == 31 and biggest < 0.3
+          and robot.encounters > 0 and robot.restarts == 0
           and result["back_at_real_hq"] and result["real_save_untouched"] and result["real_profile_untouched"])
     print("RESULT:", "PASS" if ok else "FAIL")
     return 0 if ok else 1
