@@ -54,6 +54,11 @@ MODEL_TURN = {"sophia": 255.0}  # models whose mesh faces another way than the o
 THIRD_PERSON, OVERHEAD, FIRST_PERSON = "third", "overhead", "first"
 CAMERA_CYCLE = (THIRD_PERSON, OVERHEAD, FIRST_PERSON)   # V: third person -> eagle eye (overhead) -> first person
 CAMERA_NAMES = {THIRD_PERSON: "THIRD PERSON", OVERHEAD: "EAGLE EYE (overhead)", FIRST_PERSON: "FIRST PERSON"}
+# Eagle eye (overhead): elevated survival-horror view. Distance from the player in tiles (min keeps a whole room in
+# view, so it can never zoom into the character), fixed look-down angle, and how fast the smooth follow catches up.
+EAGLE_DIST, EAGLE_MIN, EAGLE_MAX = 7.0, 5.5, 10.0
+EAGLE_PITCH, EAGLE_PITCH_MIN, EAGLE_PITCH_MAX = 47.0, 40.0, 60.0
+EAGLE_FOLLOW, EAGLE_SNAP = 7.0, 3.0
 TP_MIN, TP_MAX = 0.9, 4.5  # third-person distance; the mouse wheel goes past either end into first person / eagle eye
 BRIGHTNESS_LEVELS = 5      # Settings -> BRIGHTNESS (0 darkest .. 4 brightest)
 _FOG_THIRD = (0.13, 0.09, 0.065, 0.045, 0.03)
@@ -209,7 +214,8 @@ class FieldView:
         self.doors: dict[tuple[int, int], NodePath] = {}
         self.exit: NodePath | None = None
         self.exit_light: NodePath | None = None
-        self.cam_yaw, self.cam_dist, self.cam_pitch = 0.0, 8.5, 63.0  # overhead (classic) view
+        self.cam_yaw, self.cam_dist, self.cam_pitch = 0.0, EAGLE_DIST, EAGLE_PITCH  # eagle-eye (overhead) view
+        self._eagle_focus: tuple[float, float] | None = None  # smoothed point the eagle-eye camera follows
         self.camera_mode = THIRD_PERSON
         self.tp_dist, self.tp_pitch = 3.0, 28.0  # final 3D update: elevated, behind and above the player
         self.brightness = 2  # third person: distance behind, look-down angle (mouse / keys)
@@ -1019,17 +1025,17 @@ class FieldView:
             if want < TP_MIN:
                 self.set_camera_mode(FIRST_PERSON)
             elif want > TP_MAX:
-                self.cam_dist = 5.0
+                self.cam_dist = EAGLE_DIST  # enter eagle eye at a whole-room height, never a close-up
                 self.set_camera_mode(OVERHEAD)
             else:
                 self.tp_dist = want
         else:
             want = self.cam_dist * factor
-            if want < 3.5:
-                self.tp_dist = TP_MAX - 0.3
+            if want < EAGLE_MIN and self.cam_dist <= EAGLE_MIN + 1e-6:
+                self.tp_dist = TP_MAX - 0.3  # already at the closest room view: zooming in again goes back down
                 self.set_camera_mode(THIRD_PERSON)
             else:
-                self.cam_dist = min(18.0, want)
+                self.cam_dist = max(EAGLE_MIN, min(EAGLE_MAX, want))
 
     def toggle_camera_mode(self) -> str:
         """V: third person -> eagle eye (overhead) -> first person -> third person."""
@@ -1098,12 +1104,24 @@ class FieldView:
         self.base.camera.setHpr(-self.cam_yaw, -(self.tp_pitch - 12.0), 0)
 
     def _camera_overhead(self, px: float, py: float, dt: float) -> None:
+        """Eagle eye: an elevated survival-horror view (fixed look-down angle, whole-room height). It follows a
+        smoothed point near the player, so the room glides instead of jerking; it is far above the character, so it
+        can never enter or clip the player model; walls between the camera and the player are cut away."""
+        self.cam_pitch = max(EAGLE_PITCH_MIN, min(EAGLE_PITCH_MAX, self.cam_pitch))
+        self.cam_dist = max(EAGLE_MIN, min(EAGLE_MAX, self.cam_dist))
+        focus = self._eagle_focus
+        if self._cam_pos is None or focus is None or math.hypot(px - focus[0], py - focus[1]) > EAGLE_SNAP:
+            focus = (px, py)  # first frame, a new level or a teleport: snap
+        else:
+            k = 1.0 - math.exp(-EAGLE_FOLLOW * max(0.0, dt))
+            focus = (focus[0] + (px - focus[0]) * k, focus[1] + (py - focus[1]) * k)
+        self._eagle_focus = focus
+        fx, fy = focus
         yaw, pitch = math.radians(self.cam_yaw), math.radians(self.cam_pitch)
         back = self.cam_dist * math.cos(pitch)
-        want = (px - math.sin(yaw) * back, -py - math.cos(yaw) * back, self.cam_dist * math.sin(pitch) + 0.8)
-        self._cam_pos = want  # follow exactly (tests and the grid feel both want no lag)
+        self._cam_pos = (fx - math.sin(yaw) * back, -fy - math.cos(yaw) * back, self.cam_dist * math.sin(pitch) + 0.8)
         self.base.camera.setPos(*self._cam_pos)
-        self.base.camera.lookAt(px, -py, 0.55)
+        self.base.camera.lookAt(fx, -fy, 0.55)
         self._update_cutaway(px, py)
 
     def _camera_third(self, px: float, py: float, dt: float) -> None:
@@ -1265,17 +1283,19 @@ class FieldView:
             self.flashlight.setPos(px, -py, 1.0)
             self.flashlight.setHpr(heading + 180.0, -18.0, 0)
 
-    CUT_AHEAD, CUT_HEIGHT, CUT_SLOPE = 0.9, 0.35, 1.1
+    CUT_AHEAD, CUT_HEIGHT, CUT_SLOPE = 0.55, 0.30, 6.0
 
     def _update_cutaway(self, px: float, py: float) -> None:
-        """Clip what stands between the camera and the player (room models only, never the floor): a sloped plane
-        just in front of the player, facing away from the camera. Works for every camera angle."""
+        """Dollhouse cut for the eagle eye: walls and tall room parts on the camera's side of the player (from about
+        half a tile in front of them) are cut down to floor height, so they never hide the character; walls beside
+        and behind the player, furniture tops on the far side and the floor stay. The plane is steep, so the cut
+        is a clean line rather than a slope across the room."""
         from panda3d.core import Plane, Point3, Vec3
         yaw = math.radians(self.cam_yaw)
         cx, cy = -math.sin(yaw), -math.cos(yaw)          # direction from the player towards the camera (world)
         p0 = Point3(px + cx * self.CUT_AHEAD, -py + cy * self.CUT_AHEAD, self.CUT_HEIGHT)
         k = self.CUT_SLOPE
-        self._plane_node.setPlane(Plane(Vec3(-k * cx, -k * cy, -1.0), p0))
+        self._plane_node.setPlane(Plane(Vec3(k * cx, k * cy, 1.0), p0))  # Panda keeps the side the normal faces away from
 
     def screen_to_grid(self, dx: float, dy: float) -> tuple[float, float]:  # same mapping in both camera modes
         """Turn a key direction (screen: up = away from the camera) into a grid direction for the simulation."""

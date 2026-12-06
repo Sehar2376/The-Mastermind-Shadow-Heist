@@ -96,6 +96,7 @@ from direct.showbase.ShowBase import ShowBase  # noqa: E402
 
 from ui.field_view import BRIGHTNESS_LEVELS, CAMERA_NAMES, FIRST_PERSON, OVERHEAD, THIRD_PERSON, FieldView  # noqa: E402
 from ui.horror_fx import DangerVignette, WarningBanner, hands_texture  # noqa: E402
+from ui.howto_screen import HowToScreen, parse_guide  # noqa: E402
 from ui.render_pipeline import Pipeline  # noqa: E402
 from ui.map_view import MapView  # noqa: E402
 from ui.menu_scene import MenuBackdrop  # noqa: E402
@@ -142,6 +143,8 @@ class MastermindApp(MenuScreens, ShowBase):
         self._built_for: FieldState | None = None
         self._screen_key: object = None
         self._buttons: list[DirectButton] = []
+        self._howto = None  # the styled HOW TO PLAY guide while that screen is open (visual only)
+        self._howto_key = None
         self.puzzle_iface = None  # Phase 4: the graphical control panel of the puzzle on screen
         self.autoplay = None  # Phase 4: the Auto-Play demo while it runs
         self._autoplay_nodes: list = []
@@ -902,6 +905,8 @@ class MastermindApp(MenuScreens, ShowBase):
         if self.cinematic is not None:
             self.cinematic.update(dt)
         self.menu_bg.update(dt)
+        if self._howto is not None:
+            self._howto.update(dt)
         self._animate_intro(dt)
         self._animate_collection(dt)
         self._animate_character_card(dt)
@@ -994,6 +999,8 @@ class MastermindApp(MenuScreens, ShowBase):
             return
         self._transition(state)
         in_field = isinstance(state, FieldState)
+        if self._howto is not None and type(state).__name__ != "InstructionsState":
+            self._drop_howto()
         if in_field:
             self._enter_mode("field")
             self.scene.show()
@@ -1200,6 +1207,26 @@ class MastermindApp(MenuScreens, ShowBase):
             self._clear_buttons()
             self._button("CONTINUE  >>", self._send, a - 0.62, -0.88, 0.55, scale=0.05, extra=["ok"])
 
+    def _howto_screen(self, state, lines: list[str], left: float, right: float) -> None:  # noqa: ANN001
+        """HOW TO PLAY: the same lines, drawn as a styled guide (title with depth, step cards, tips) instead of plain
+        console text. Visual only: buttons, the command box and every word stay the same. Any other message on the
+        screen (for example 'help' output) falls back to the plain text, so nothing is ever hidden."""
+        guide = parse_guide(lines) if type(state).__name__ == "InstructionsState" and not self.ui.last_message else None
+        if guide is None:
+            self._drop_howto()
+            return
+        self.console.setText("")
+        key = (id(state), round(self.aspect, 2))
+        if self._howto is None or self._howto_key != key:
+            self._drop_howto()
+            self._howto = HowToScreen(self.aspect2d, self.fonts, guide, left, right, 0.74, -0.86)
+            self._howto_key = key
+
+    def _drop_howto(self) -> None:
+        if self._howto is not None:
+            self._howto.destroy()
+        self._howto, self._howto_key = None, None
+
     def _layout_panel(self, left: float, right: float, top: float, bottom: float) -> None:
         self.panel["frameSize"] = (left, right, bottom, top)
         self.panel_rule["frameSize"] = (left, right, top - 0.003, top + 0.003)
@@ -1226,6 +1253,7 @@ class MastermindApp(MenuScreens, ShowBase):
         else:
             self._fit_text(lines, right - (-a + 0.05) - 0.12, 1.50, scale, 0.030 if tabular else 0.036)
         self.console.setPos(-a + 0.12, 0.64)
+        self._howto_screen(state, lines, -a + 0.05, right)
         # Phase 4: every "type ..." instruction on these screens has a working box (Enter sends it)
         self.entry.setPos(right + 0.10, 0, -0.66)
         self.entry["width"] = max(8.0, (a - right - 0.22) / 0.055)
