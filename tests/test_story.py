@@ -339,7 +339,7 @@ def test_a_cutscene_turns_pages_with_enter_and_then_continues() -> None:
 def test_the_cutscene_screen_looks_like_a_cutscene() -> None:
     manager, ui, output = story_game()
     ui.handle_command("")                                                                # welcome
-    ui.handle_command("2")                                                               # returning player
+    ui.handle_command("")                                                                # the HOW TO PLAY guide
     ui.handle_command("1")                                                               # New Game -> choose character
     ui.handle_command("1")                                                               # Emma
     screen = render_state(manager.current, compact=True)
@@ -351,14 +351,14 @@ def test_the_cutscene_screen_looks_like_a_cutscene() -> None:
 # --- The flow --------------------------------------------------------------------------------------------------------------------
 def start_story(choice: str = "1"):
     manager, ui, output = story_game()
-    for command in ("", "2", "1", choice):                                               # welcome, returning, New Game, character
+    for command in ("", "", "1", choice):                                                # welcome, the guide, New Game, character
         ui.handle_command(command)
     return manager, ui, output
 
 
 def test_new_game_in_the_story_asks_who_you_play() -> None:
     manager, ui, _ = story_game()
-    ui.handle_command(""); ui.handle_command("2")
+    ui.handle_command(""); ui.handle_command("")                                          # welcome, the guide
     ui.handle_command("1")
     assert isinstance(manager.current, LeadSelectionState)
     screen = render_state(manager.current, compact=True)
@@ -374,7 +374,8 @@ def test_story_screens_use_the_stories_name_and_words() -> None:
     assert "MASTERMIND: SHADOW HEIST" in welcome.upper() and "Who really wants to save humanity?" in welcome
     assert "A deadly disease is spreading" in welcome and "The Mastermind" not in welcome
     ui.handle_command("")
-    assert "WELCOME" in render_state(manager.current, compact=True) and "PROFESSOR" not in render_state(manager.current)
+    guide = render_state(manager.current, compact=True)                                  # Phase 2: no question, the guide
+    assert "HOW TO PLAY" in guide and "PROFESSOR" not in render_state(manager.current)
     ui.handle_command("how")
     assert "You play Emma or Ryan" in ui.last_message and "Pick your specialists" not in ui.last_message
 

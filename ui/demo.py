@@ -16,7 +16,7 @@ import itertools
 from core.puzzle_states import PuzzleState
 from core.state_manager import State
 from core.story_states import CutsceneState, LeadSelectionState
-from core.states import (FirstTimeState, HeadquartersState, InstructionsState, MissionBriefingState, PlanConfirmedState, RoutePlanningState,
+from core.states import (DemoFirstTimeState, TutorialState, HeadquartersState, InstructionsState, MissionBriefingState, PlanConfirmedState, RoutePlanningState,
                          RouteReviewState, TeamSelectionState, WelcomeState)
 from mission.route_planner import RouteAlgorithm, RouteRequest, plan_route
 from mission.team import TeamSelection
@@ -46,8 +46,10 @@ class DemoPlayer:
             return "ok"
         if isinstance(state, LeadSelectionState):
             return "1"
-        if isinstance(state, FirstTimeState):
-            return "1"  # "first time - show me how it works"
+        if isinstance(state, DemoFirstTimeState):
+            return "1"  # "first time - show me how it works" (the demo's original script)
+        if isinstance(state, TutorialState):
+            return "ok"  # the animated tutorial (3D only): in text it simply finishes
         if isinstance(state, TeamSelectionState):
             return self._team_command(state)
         if isinstance(state, MissionBriefingState):

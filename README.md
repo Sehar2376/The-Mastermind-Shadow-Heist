@@ -162,6 +162,7 @@ Finished levels unlock in **Chapters**, where you can replay them. Replays never
 | Watch the whole story play itself (text) | `python main.py --demo` |
 | Start straight in a level (testing) | `python main.py --graphical --field 2.3` |
 | Watch the Story (3D Auto-Play, Developer Mode) | Main menu: **WATCH THE STORY**, then choose Emma or Ryan (F11 pause, F12 stop). Real infected hunt the robot player; it hides, holds its breath or outruns them |
+| Animated tutorial | A new player sees it right after the title screen (it replaces the old "Have you played before?" question). Watch it again any time: main menu, **WATCH TUTORIAL**. **Esc** skips it, **REPLAY** starts it again. See `docs/PHASE2_TUTORIAL_REPORT.md` |
 | Developer Mode | The game opens in **Player Mode**. Use **SWITCH TO DEVELOPER** (top-right corner) to show Auto-Play, every level, all characters and the developer tools. **SWITCH TO PLAYER** goes back. See `docs/PHASE1_UPGRADE_REPORT.md` |
 | Auto-Play one level (Developer Mode) | **WATCH THE STORY → ONE LEVEL** (or HQ: **AUTO-PLAY ONE LEVEL (CHOOSE)**): pick Emma or Ryan and any level 1.1 to 3.3. The demo starts at that level. Buttons: REPLAY LEVEL, STOP: OTHER LEVEL, RETURN TO MENU. See `docs/CAMERA_DEMO_PORTRAIT_SOUND_UPDATE.md` |
 
@@ -247,8 +248,15 @@ pipeline (Mesa llvmpipe; see [Known limitations](#known-limitations)) by `script
 |---|---|
 | ![Player Mode menu](docs/screenshots/40_menu_player_mode.jpg) Main menu in Player Mode (the default) | ![Developer Mode menu](docs/screenshots/41_menu_developer_mode.jpg) Developer Mode: Auto-Play and tools |
 | ![Settings](docs/screenshots/42_settings_redesign.jpg) Settings: one page, five groups | ![Briefing](docs/screenshots/43_mission_briefing.jpg) Mission briefing: situation, team, route |
-| ![Field Guide](docs/screenshots/44_field_guide.jpg) Field Guide (first-time tutorial) | ![NEXT pointer](docs/screenshots/45_next_goal_pointer.jpg) NEXT pointer and the MENU (Tab) button |
+| ![Field Guide](docs/screenshots/44_field_guide.jpg) Field Guide (K, any time) | ![NEXT pointer](docs/screenshots/45_next_goal_pointer.jpg) NEXT pointer and the MENU (Tab) button |
 | ![In-game menu](docs/screenshots/46_game_menu.jpg) In-game menu (Tab) | ![Characters](docs/screenshots/47_characters_readable.jpg) Characters: larger, easier-to-read text |
+
+### Phase 2: the animated tutorial (real gameplay, narrated, subtitled)
+
+| | |
+|---|---|
+| ![Tutorial: how to play](docs/screenshots/48_tutorial_intro.jpg) The tutorial opens over the real briefing | ![Tutorial: move](docs/screenshots/49_tutorial_move.jpg) Keys light up as they are used |
+| ![Tutorial: infected](docs/screenshots/50_tutorial_wound.jpg) A real infected, a real wound: the blood bar is framed | ![Tutorial: ready](docs/screenshots/51_tutorial_ready.jpg) The last card: REPLAY TUTORIAL or CONTINUE |
 
 ### Survival and horror
 

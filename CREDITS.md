@@ -39,6 +39,8 @@ file is added. See `assets/manifest.json`.
   LibriTTS speakers used: Emma 372, Ryan 204, Sophia 0, Daniel 540, Dr. Nadia Rourke 864, Professor 498
   (radio filter before the Level 3.3 reveal, clean after), Narrator 846.
 - The generator (piper-tts, GPL-3.0) was used only on the developer machine; it is not part of the game.
+- The tutorial narration (Phase 2, 7 Dec 2026, assets/audio/voice/tut_*.ogg) uses the same model and the same Narrator
+  speaker (846), made with tools/gen_tutorial_voice.py.
 - Leah, Hale, Ines and Noah have no voice yet (subtitles only) until voices are approved.
 
 ## Room models (29 Nov 2026)

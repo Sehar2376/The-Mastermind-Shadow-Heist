@@ -16,7 +16,7 @@ pytest.importorskip("panda3d")
 from core.bootstrap import new_state_manager  # noqa: E402
 from core.extra_states import begin_field_level  # noqa: E402
 from core.field_states import FieldState  # noqa: E402
-from core.states import DataPaths, FirstTimeState, InstructionsState  # noqa: E402
+from core.states import DataPaths, InstructionsState  # noqa: E402
 from panda3d.core import Point3  # noqa: E402
 from persistence.campaign_save import CampaignSave  # noqa: E402
 from persistence.profile import PlayerProfile  # noqa: E402
@@ -142,12 +142,9 @@ def test_the_guide_keeps_every_word_of_the_instructions():
     assert kinds.count("step") == 4 and kinds.count("tip") == 6
 
 
-def test_first_time_playing_shows_the_styled_guide_with_the_same_buttons(app):
+def test_how_to_play_shows_the_styled_guide_with_the_same_buttons(app):
     manager = app.manager
-    manager.switch(FirstTimeState(manager, PATHS))
-    manager.apply_pending()
-    app.refresh()
-    app.submit("1")                                        # "First time playing"
+    manager.switch(InstructionsState(manager, PATHS))      # HOW TO PLAY (the first-time question was replaced in Phase 2)
     manager.apply_pending()
     app.refresh()
     state = manager.current

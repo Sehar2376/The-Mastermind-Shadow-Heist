@@ -190,12 +190,8 @@ TEXT_STORY_WELCOME_LINES: Final[tuple[str, ...]] = (
     "One scientist says he is close to a cure.",
     "He needs a small team brave enough to go where no one came back from.",
 )
-TEXT_FIRST_TIME_TITLE_STORY: Final[str] = "Welcome"
 TEXT_WELCOME_PROMPT: Final[str] = "Press Enter to begin."
-TEXT_FIRST_TIME_TITLE: Final[str] = "Welcome, Professor"
-TEXT_FIRST_TIME_QUESTION: Final[str] = "Have you played before?"
-TEXT_FIRST_TIME_NEW: Final[str] = "First time - show me how it works"
-TEXT_FIRST_TIME_RETURNING: Final[str] = "I have played before"
+TEXT_MENU_TUTORIAL: Final[str] = "Watch the tutorial"  # Phase 2: the animated tutorial (3D window only)
 TEXT_LOAD_FAILED: Final[str] = "Could not load the game data"
 TEXT_INSTRUCTIONS: Final[tuple[str, ...]] = (
     "  You are the Professor. Plan the route for your crew through a building.",

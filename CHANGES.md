@@ -103,3 +103,11 @@ groups; the in-game MENU (Tab) replaces the four field buttons. New Field Guide 
 mission briefing with rendered art (`scripts/make_briefing_art.py`), NEXT goal pointer and room banner. The infected
 now find the player mainly by sound; lockers in every room except the start; a treatment for each solved puzzle. The
 third-person camera also checks the room models' own walls. Details: `docs/PHASE1_UPGRADE_REPORT.md`.
+
+# Phase 2 (part 1): the animated first-time tutorial
+The "Have you played before?" screen is gone. In the 3D game a new player now sees an animated, narrated tutorial
+played on the real level 1.1 (a throw-away sandbox: nothing is saved), with subtitles, key caps that light up and
+highlighted HUD parts; Esc skips it, REPLAY restarts it, and the main menu has WATCH TUTORIAL. In the text game a new
+player sees the HOW TO PLAY guide, then the main menu. New: `ui/tutorial.py`, `data/tutorial_script.json`,
+`assets/audio/voice/tut_*.ogg`, `tools/gen_tutorial_voice.py`, `scripts/record_tutorial.py`,
+`tests/test_phase2_tutorial.py`. Details: `docs/PHASE2_TUTORIAL_REPORT.md`.

@@ -48,7 +48,8 @@ class StateId(Enum):
     TECH_CHART = auto()  # the Logic and Technology chart (optional, for the project demonstration)
     COLLECTION = auto()  # Delivery A: the character collection
     CUTSCENE = auto()  # story: a scene of narration and dialogue
-    FIRST_TIME = auto()  # "have you played before?" (asked once ever)
+    TUTORIAL = auto()  # Phase 2: the animated first-time tutorial (replaces "have you played before?")
+    DEMO_FIRST_TIME = auto()  # the old "have you played before?", kept only for the automatic text demos
     HEADQUARTERS = auto()  # main menu
     INSTRUCTIONS = auto()
     TEAM_SELECTION = auto()

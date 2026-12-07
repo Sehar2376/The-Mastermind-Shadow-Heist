@@ -85,6 +85,8 @@ def make_app(manager: StateManager, headless: bool = False, size: tuple[int, int
     app = MastermindApp(manager)
     app.headless = headless
     app.cinematics_enabled = (not headless) if cinematics is None else cinematics
+    if getattr(manager, "campaign", None) is not None:
+        manager.cinematic_tutorial = True  # Phase 2: a new player sees the animated tutorial (ui/tutorial.py)
     if app.cinematics_enabled and os.environ.get("MASTERMIND_SKIP_OPENING") != "1":
         app.play_cinematic("opening")
     return app
@@ -529,7 +531,8 @@ class MastermindApp(MenuScreens, ShowBase):
 
     def _autoplay_camera(self, state, dt: float) -> None:  # noqa: ANN001
         """While Auto-Play walks, the third-person camera swings smoothly behind the player."""
-        if self.autoplay is None or self.view.camera_mode == OVERHEAD or self.view.player is None:
+        if self.autoplay is None or self.view.camera_mode == OVERHEAD or self.view.player is None \
+                or getattr(self.autoplay, "camera_free", False):
             return
         want = (180.0 - self.view.player.root.getH()) % 360.0
         sim = state.sim
@@ -613,6 +616,9 @@ class MastermindApp(MenuScreens, ShowBase):
         """Escape closes the TOPMOST thing only, and never presses anything behind it. Returns what it closed."""
         if self.skip_cinematic():
             return "cinematic"
+        if getattr(self.autoplay, "is_tutorial", False):
+            self.skip_tutorial()  # Phase 2: Escape skips the tutorial at any time
+            return "tutorial"
         state = self.manager.current
         name = type(state).__name__
         if getattr(self, "_guide", None) is not None:
@@ -664,6 +670,10 @@ class MastermindApp(MenuScreens, ShowBase):
         """Enter/Space: next dialogue line (story scenes)."""
         if self.skip_cinematic():
             return
+        if getattr(self.autoplay, "is_tutorial", False):
+            if self.autoplay.finished:
+                self.skip_tutorial()  # the last card: Enter goes on to the main menu
+            return  # the tutorial plays by itself; Enter does not press anything behind it
         if self._mode == "dialogue" and not self.entry["focus"]:
             self.next_line()
         elif self._mode == "intro" and not self._popup_nodes:
@@ -975,7 +985,13 @@ class MastermindApp(MenuScreens, ShowBase):
 
     def update_frame(self, dt: float) -> None:
         """One frame: in field mode drive the simulation from the held keys, then redraw; run fades and sounds."""
-        if self.autoplay is not None:
+        if self.autoplay is None and type(self.manager.current).__name__ == "TutorialState" and self.cinematic is None:
+            self.start_tutorial()  # Phase 2: a new player (or WATCH TUTORIAL): the animated tutorial starts
+        if getattr(self.autoplay, "is_tutorial", False):
+            self.autoplay.step(dt)
+            if self._tutorial_overlay is not None:
+                self._tutorial_overlay.update(dt)
+        elif self.autoplay is not None:
             self.autoplay.step(dt)
             if self.autoplay.finished:
                 if self.autoplay.level is None:
@@ -1204,7 +1220,8 @@ class MastermindApp(MenuScreens, ShowBase):
         self.toast.setPos(a - 0.06, 0.92)
         self.controls.setPos(-a + 0.06, -0.965)
         self.brand.show() if mode not in ("field", "briefing") and mode not in MENU_MODES else self.brand.hide()
-        self.controls.hide() if mode in MENU_MODES or mode == "briefing" else self.controls.show()
+        self.controls.hide() if mode in MENU_MODES or mode == "briefing" or getattr(self.autoplay, "is_tutorial", False) \
+            else self.controls.show()
         if mode != "field":
             self.alert.setText("")
             self.prompt.setText("")
@@ -1217,8 +1234,6 @@ class MastermindApp(MenuScreens, ShowBase):
             self._intro_screen(state)
         elif name == "HeadquartersState":
             self._main_menu_screen(state)
-        elif name == "FirstTimeState":
-            self._centred_options_screen(state)
         elif name == "ChapterSelectState":
             self._chapter_screen(state)
         elif name == "CharacterCollectionState":
@@ -1712,6 +1727,9 @@ class MastermindApp(MenuScreens, ShowBase):
         ap = self.autoplay
         if ap is None:
             return
+        if getattr(ap, "is_tutorial", False):
+            self.skip_tutorial()
+            return
         ap._release()
         ap.exited = not ap.finished
         if hasattr(self, "_ap_cam_saved"):  # demo update: give the player back their own camera distance
@@ -1725,6 +1743,89 @@ class MastermindApp(MenuScreens, ShowBase):
         self.audio.stop_voice()
         self._switch_manager(*ap.original)
         self.refresh()
+
+    # ----- Phase 2: the animated first-time tutorial -----------------------------------------------------------------
+    _tutorial_overlay = None
+
+    def start_tutorial(self, pace: float = 1.0) -> None:
+        """Play the animated tutorial (ui/tutorial.py) on its own throw-away state manager, like Auto-Play: the real
+        save and profile are never touched. The real game waits on its TutorialState until the tutorial ends."""
+        if self.autoplay is not None or getattr(self.manager, "campaign", None) is None:
+            return
+        from core.bootstrap import new_state_manager
+        from persistence.campaign_save import CampaignSave
+        from persistence.profile import PlayerProfile
+        from ui.tutorial import TutorialOverlay, TutorialPlay
+        original = (self.manager, self.ui)
+        sandbox = new_state_manager(profile=PlayerProfile(), campaign=self.manager.campaign, puzzles_required=True,
+                                    campaign_save=CampaignSave(), puzzle_assist=self.manager.puzzle_assist)
+        sandbox.tutorial_sandbox = True
+        self.close_popup()
+        self._switch_manager(sandbox, TextUI(sandbox, input_fn=lambda prompt: "", output_fn=lambda text: None))
+        self.autoplay = TutorialPlay(self, pace=pace, original=original)
+        self._tutorial_overlay = TutorialOverlay(self, self.autoplay)
+        self.refresh()
+
+    def _end_tutorial_run(self):  # noqa: ANN202
+        """Stop the tutorial's sandbox and give the window back to the real game. Returns the finished run."""
+        tp = self.autoplay
+        if not getattr(tp, "is_tutorial", False):
+            return None
+        tp._release()
+        tp.exited = not tp.finished
+        if self._guide_open():
+            self._guide.close()
+        self.close_popup()
+        if self._journal_open:
+            self.toggle_journal()
+        if self.map.full:
+            self._toggle_map()
+        if hasattr(self, "_ap_cam_saved"):
+            self.view.tp_dist, self.view.tp_pitch = self._ap_cam_saved
+            del self._ap_cam_saved
+        if self.view.camera_mode != THIRD_PERSON:
+            self.view.set_camera_mode(THIRD_PERSON)
+        self.last_tutorial = tp
+        self.autoplay = None
+        if self._tutorial_overlay is not None:
+            self._tutorial_overlay.destroy()
+            self._tutorial_overlay = None
+        self.audio.stop_voice()
+        self.controls.show()
+        self._switch_manager(*tp.original)
+        return tp
+
+    def _guide_open(self) -> bool:
+        return getattr(self, "_guide", None) is not None
+
+    def skip_tutorial(self) -> None:
+        """SKIP TUTORIAL / Escape / CONTINUE TO MAIN MENU: the tutorial ends and the player goes to the main menu
+        (Player Mode, with the Developer Mode switch in the corner). The old first-time question is never shown."""
+        if self._end_tutorial_run() is None:
+            return
+        state = self.manager.current
+        if type(state).__name__ == "TutorialState":
+            state.finish()
+        self.manager.apply_pending()
+        self._screen_key = None
+        self.refresh()
+
+    def replay_tutorial(self) -> None:
+        """REPLAY: the tutorial starts again from the beginning."""
+        tp = self._end_tutorial_run()
+        pace = tp.pace if tp is not None else 1.0
+        self._screen_key = None
+        self.start_tutorial(pace=pace)
+
+    def watch_tutorial(self) -> None:
+        """Main menu -> WATCH TUTORIAL: the same tutorial again; it ends back on the main menu."""
+        if self.autoplay is not None or getattr(self.manager, "campaign", None) is None:
+            return
+        from core.states import DataPaths, TutorialState
+        paths = DataPaths(settings.DEFAULT_MISSION_PATH, settings.CHARACTERS_FILE)
+        self.manager.switch(TutorialState(self.manager, paths, replay=True))
+        self.manager.apply_pending()
+        self.start_tutorial()
 
     # ----- Phase 1 upgrade: Player Mode / Developer Mode --------------------------------------------------------------
     MODE_CHIP_SCREENS = ("menu", "chapters", "collection", "text")
@@ -1786,6 +1887,8 @@ class MastermindApp(MenuScreens, ShowBase):
             self.manager.apply_pending()
         self._screen_key = None
         self.refresh()
+        if getattr(self.autoplay, "is_tutorial", False):
+            self.controls.hide()  # the tutorial's own subtitles use the bottom of the screen
 
     def replay_level_demo(self) -> None:
         """Level demo: play the same level again from its start (a fresh run, nothing carried over)."""
@@ -1814,7 +1917,7 @@ class MastermindApp(MenuScreens, ShowBase):
             self._toggle_map()
 
     def _autoplay_pause_key(self) -> None:
-        if self.autoplay is not None:
+        if self.autoplay is not None and not getattr(self.autoplay, "is_tutorial", False):
             self.toggle_autoplay_pause()
 
     def toggle_autoplay_pause(self) -> None:
@@ -2205,7 +2308,8 @@ class MastermindApp(MenuScreens, ShowBase):
                 b = self._mbutton(label, fn, 0, 0.36 - k * 0.12, 0.90, 0.10, 0.045, extra=extra,
                                   style="solid" if k == 0 else "menu", font=self.fonts.title)
                 b.setBin("gui-popup", 30)
-        self.controls.show()
+        if not getattr(self.autoplay, "is_tutorial", False):  # the tutorial's subtitles use the bottom of the screen
+            self.controls.show()
 
     def _open_document(self, state: FieldState, room: str) -> None:
         a = self.aspect

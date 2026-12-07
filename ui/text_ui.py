@@ -37,7 +37,7 @@ from core.extra_states import CharacterCollectionState, LevelSelectState, Syndro
 from core.field_states import DIRECTIONS, FieldState
 from world.simulation import SimState
 from core.story_states import CutsceneState, LeadSelectionState
-from core.states import (HeadquartersState, InstructionsState, MissionBriefingState, OptionsState,
+from core.states import (HeadquartersState, InstructionsState, TutorialState, MissionBriefingState, OptionsState,
                          PlanConfirmedState, RoutePlanningState, RouteReviewState, TeamSelectionState,
                          WelcomeState)
 from mission.characters import Character
@@ -164,7 +164,7 @@ def controls_for(state: State) -> list[tuple[str, str]]:
         rows = [("ok", "Begin (or press Enter)")]
     elif isinstance(state, CutsceneState):
         rows = [("ok", "Continue the story (or press Enter)")]
-    elif isinstance(state, InstructionsState):
+    elif isinstance(state, (InstructionsState, TutorialState)):
         rows = [("ok", "Go back to the menu (or press Enter)")]
     elif isinstance(state, OptionsState):
         rows = [(_number_range(len(state.options)), "Choose that option"),
@@ -267,7 +267,7 @@ def footer_for(state: State) -> str:
         return "Type quit to leave"
     if isinstance(state, CutsceneState):
         return "Press Enter to continue  |  quit"
-    if isinstance(state, InstructionsState):
+    if isinstance(state, (InstructionsState, TutorialState)):
         return "Press Enter to go back  |  quit"
     if isinstance(state, TeamSelectionState):
         return "Type a number to pick  |  ok to continue  |  help  |  quit"
@@ -373,7 +373,7 @@ def render_state(state: State, compact: bool = False) -> str:
         lines += _confirmed_screen(state)
     elif isinstance(state, OptionsState):
         lines += _menu_screen(state)
-    elif isinstance(state, InstructionsState):
+    elif isinstance(state, (InstructionsState, TutorialState)):
         lines += [*_header("HOW TO PLAY"), "", *state.lines]
     elif isinstance(state, TeamSelectionState):
         lines += _team_screen(state)
@@ -1457,7 +1457,7 @@ def _available_words(state: State) -> set[str]:
     """Command words that do something on this screen."""
     if isinstance(state, (WelcomeState, CutsceneState)):
         return {"ok"}
-    if isinstance(state, InstructionsState):
+    if isinstance(state, (InstructionsState, TutorialState)):
         return {"ok", "back"}
     if isinstance(state, PlanConfirmedState) or isinstance(state, OptionsState):
         return set(_MENU_WORDS)

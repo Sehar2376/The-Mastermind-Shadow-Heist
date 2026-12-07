@@ -210,6 +210,8 @@ class MenuScreens:
             items.append(("FIELD TRAINING", self._send, [index[settings.TEXT_MENU_TRAINING]]))
         if settings.TEXT_MENU_INSTRUCTIONS in index:
             items.append(("HOW TO PLAY", self._send, [index[settings.TEXT_MENU_INSTRUCTIONS]]))
+        if getattr(self.manager, "campaign", None) is not None and self.autoplay is None:
+            items.append(("WATCH TUTORIAL", self.watch_tutorial, []))  # Phase 2: the animated tutorial again
         items.append(("SETTINGS", self.toggle_settings, []))
         items.append(("EXIT", self._send, [index[settings.TEXT_MENU_EXIT]]))
         step = 0.105

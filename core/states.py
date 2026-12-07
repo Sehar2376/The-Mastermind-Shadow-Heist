@@ -121,8 +121,9 @@ class OptionsState(State):
 class WelcomeState(State):
     """The title screen at launch. Any confirm moves on.
 
-    A player who has already answered the "first time?" question goes straight to the main
-    menu; a new player is asked once.
+    A returning player goes straight to the main menu. A new player (Phase 2) sees the animated tutorial in the 3D
+    game (TutorialState), or the HOW TO PLAY guide in the text game, then the main menu. The old "Have you played
+    before?" question is gone.
     """
 
     state_id = StateId.WELCOME
@@ -142,31 +143,67 @@ class WelcomeState(State):
             return
         if self.manager.profile.intro_seen:
             self.manager.switch(HeadquartersState(self.manager, self._paths))
+        elif getattr(self.manager, "demo_mode", False):
+            # the automatic text demos (--demo) must print exactly what they always printed: only they keep the old
+            # question screen; a player never sees it
+            self.manager.switch(DemoFirstTimeState(self.manager, self._paths))
+        elif getattr(self.manager, "cinematic_tutorial", False) and self.manager.campaign is not None:
+            self.manager.switch(TutorialState(self.manager, self._paths))  # the 3D game: the animated tutorial
         else:
-            self.manager.switch(FirstTimeState(self.manager, self._paths))
+            self.manager.profile.mark_intro_seen()
+            self.manager.switch(InstructionsState(self.manager, self._paths))  # the text game: the guide, then the menu
 
 
-class FirstTimeState(OptionsState):
-    """"Have you played before?" Asked once ever; the answer is remembered in the player profile."""
+class DemoFirstTimeState(OptionsState):
+    """The original "Have you played before?" screen, kept ONLY so the automatic text demos (--demo, --classic --demo)
+    stay byte-for-byte the same as the original game (tests/test_classic_demo_preserved.py). Players never see it:
+    a new player gets the animated tutorial (3D) or the HOW TO PLAY guide (text)."""
 
-    state_id = StateId.FIRST_TIME
+    state_id = StateId.DEMO_FIRST_TIME
 
     def __init__(self, manager: StateManager, paths: DataPaths) -> None:
-        super().__init__(manager, settings.TEXT_FIRST_TIME_TITLE_STORY if manager.campaign else settings.TEXT_FIRST_TIME_TITLE,
-                         settings.TEXT_FIRST_TIME_QUESTION)
+        super().__init__(manager, "Welcome" if manager.campaign else "Welcome, Professor", "Have you played before?")
         self._paths = paths
         self._options = [
-            MenuOption(settings.TEXT_FIRST_TIME_NEW, self._new_player),
-            MenuOption(settings.TEXT_FIRST_TIME_RETURNING, self._returning_player),
+            MenuOption("First time - show me how it works", self._new_player),
+            MenuOption("I have played before", self._returning_player),
         ]
 
     def _new_player(self) -> None:
         self.manager.profile.mark_intro_seen()
-        self.manager.switch(InstructionsState(self.manager, self._paths))  # the guide, then the main menu
+        self.manager.switch(InstructionsState(self.manager, self._paths))
 
     def _returning_player(self) -> None:
         self.manager.profile.mark_intro_seen()
         self.manager.switch(HeadquartersState(self.manager, self._paths))
+
+
+class TutorialState(State):
+    """Phase 2: the animated first-time tutorial (drawn and played by ui/tutorial.py in the 3D window).
+
+    The window plays it on a throw-away sandbox and calls finish() when it ends or is skipped: the player is then
+    marked as having seen the introduction and goes to the main menu. `replay` is True when it was chosen from the
+    main menu (WATCH TUTORIAL). In a text window there is nothing to animate: Enter (or Back) simply finishes it."""
+
+    state_id = StateId.TUTORIAL
+
+    def __init__(self, manager: StateManager, paths: DataPaths, replay: bool = False) -> None:
+        super().__init__(manager)
+        self._paths = paths
+        self.replay = replay
+        self.lines = settings.TEXT_STORY_INSTRUCTIONS if manager.campaign else settings.TEXT_INSTRUCTIONS
+        self.done = False
+
+    def finish(self) -> None:
+        if self.done:
+            return
+        self.done = True
+        self.manager.profile.mark_intro_seen()
+        self.manager.switch(HeadquartersState(self.manager, self._paths))
+
+    def handle_action(self, action: Action) -> None:
+        if action in (Action.BACK, Action.CONFIRM):
+            self.finish()
 
 
 class HeadquartersState(OptionsState):
