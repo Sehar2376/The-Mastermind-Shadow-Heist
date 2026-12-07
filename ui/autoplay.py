@@ -54,9 +54,11 @@ def grid_path(world: Any, start: tuple[int, int], goal: tuple[int, int]) -> list
 class AutoPlay:
     """Drives the app one frame at a time (a generator), so pausing simply stops the generator."""
 
-    def __init__(self, app: Any, lead: str, pace: float = 1.0, original: tuple | None = None) -> None:
+    def __init__(self, app: Any, lead: str, pace: float = 1.0, original: tuple | None = None,
+                 level: str | None = None) -> None:
         self.app = app
         self.lead = lead
+        self.level = level  # demo update 2: one level only ("1.1" .. "3.3"); None = the whole story, as before
         self.pace = pace  # 1.0 = human reading pace; tests use a smaller value (waits only, never movement speed)
         self.paused = False
         self.finished = False
@@ -132,6 +134,9 @@ class AutoPlay:
 
     # ----- the robot player -------------------------------------------------------------------------------------
     def _run(self):
+        if self.level is not None:
+            yield from self._run_one_level(self.level)
+            return
         app = self.app
         started = False
         for _ in range(2_000_000):
@@ -162,6 +167,55 @@ class AutoPlay:
                 app._explore()
             elif name == "FieldState":
                 yield from self._play_level(state)
+            elif name.startswith("Puzzle"):
+                app.submit("return")
+            else:
+                yield from self._wait(2.5)
+                if self._state is state:
+                    app.submit("")
+            yield
+
+    def _run_one_level(self, code: str):
+        """Level demo: start straight at `code`, through the game's own level-test path: the story that leads into
+        the level, its real briefing, the real 3D level (the same FieldState, infected, puzzles and companions as in
+        the story), the story after it, then the level-done screen. It runs on Auto-Play's own throw-away session
+        (test mode), so nothing is advanced, saved or marked completed, and the campaign is never touched."""
+        import settings
+        from core.states import DataPaths
+        from core.story_states import begin_level, play_scenes
+        from story.session import CampaignSession
+        app = self.app
+        manager = app.manager
+        paths = DataPaths(settings.DEFAULT_MISSION_PATH, settings.CHARACTERS_FILE)
+        self.log.append(f"LEVEL DEMO {code}")
+        yield from self._wait(0.5)
+        session = CampaignSession.starting_at(manager.campaign, self.lead, code)
+        manager.session = session
+        play_scenes(manager, session.test_start_scenes(), lambda: begin_level(manager, paths))
+        app.refresh()
+        played = False
+        for _ in range(2_000_000):
+            app.refresh()
+            state = self._state
+            name = type(state).__name__
+            if played and name in ("TestLevelDoneState", "LevelSelectState", "HeadquartersState", "MainMenuState"):
+                self.log.append(f"LEVEL DEMO FINISHED {code}")
+                return
+            if name == "CutsceneState":
+                if app._mode == "dialogue":
+                    yield from self._read_line(state)
+                    if self._state is state:
+                        app.next_line()
+                else:
+                    yield from self._wait(3.0)
+                    if self._state is state:
+                        app.submit("")
+            elif name == "MissionBriefingState" and not played:
+                yield from self._wait(2.5)
+                app._explore()
+            elif name == "FieldState" and not played:
+                yield from self._play_level(state)
+                played = True
             elif name.startswith("Puzzle"):
                 app.submit("return")
             else:

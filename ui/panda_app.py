@@ -888,7 +888,11 @@ class MastermindApp(MenuScreens, ShowBase):
         if self.autoplay is not None:
             self.autoplay.step(dt)
             if self.autoplay.finished:
-                self.stop_autoplay()
+                if self.autoplay.level is None:
+                    self.stop_autoplay()  # the whole story: back to the menu, as before
+                elif not getattr(self.autoplay, "_finish_shown", False):
+                    self.autoplay._finish_shown = True  # one level: stay, offer REPLAY / OTHER LEVEL / EXIT
+                    self._autoplay_overlay()
         state = self.manager.current
         self._auto_close_solved_puzzle(state, dt)
         state = self.manager.current
@@ -1287,6 +1291,8 @@ class MastermindApp(MenuScreens, ShowBase):
                              a - right - 0.14, scale=0.040, extra=["emma"])
                 self._button("WATCH THE STORY (AUTO-PLAY): RYAN", self.start_autoplay, right + 0.08, y - 0.12,
                              a - right - 0.14, scale=0.040, extra=["ryan"])
+                self._button("AUTO-PLAY ONE LEVEL (CHOOSE)", self.level_demo_picker, right + 0.08, y - 0.24,
+                             a - right - 0.14, scale=0.040)
             if name == "MissionBriefingState" and getattr(self.manager, "session", None) is not None:
                 y = 0.62 - 0.12 * len(self._buttons) - 0.06
                 self._button("EXPLORE THE LEVEL IN 3D", self._explore, right + 0.08, y, a - right - 0.14)
@@ -1586,7 +1592,7 @@ class MastermindApp(MenuScreens, ShowBase):
         self.group_art.show()
 
     # ----- Phase 4: Auto-Play demo ---------------------------------------------------------------------------
-    def start_autoplay(self, lead: str = "emma", pace: float = 1.0) -> None:
+    def start_autoplay(self, lead: str = "emma", pace: float = 1.0, level: str | None = None) -> None:
         """Watch the Story: a robot player plays the campaign for `lead` on its own state manager, with an in-memory
         save and profile, so the real save and profile files are never touched. Exit returns to this HQ."""
         if self.autoplay is not None or getattr(self.manager, "campaign", None) is None:
@@ -1599,7 +1605,7 @@ class MastermindApp(MenuScreens, ShowBase):
         demo = new_state_manager(profile=PlayerProfile(), campaign=self.manager.campaign, puzzles_required=True,
                                  campaign_save=CampaignSave(), puzzle_assist=self.manager.puzzle_assist)
         self._switch_manager(demo, TextUI(demo, input_fn=lambda prompt: "", output_fn=lambda text: None))
-        self.autoplay = AutoPlay(self, lead, pace=pace, original=original)
+        self.autoplay = AutoPlay(self, lead, pace=pace, original=original, level=level)
         self._autoplay_overlay()
         self.refresh()
 
@@ -1621,6 +1627,22 @@ class MastermindApp(MenuScreens, ShowBase):
         self.audio.stop_voice()
         self._switch_manager(*ap.original)
         self.refresh()
+
+    def replay_level_demo(self) -> None:
+        """Level demo: play the same level again from its start (a fresh run, nothing carried over)."""
+        ap = self.autoplay
+        if ap is None or ap.level is None:
+            return
+        lead, pace, level = ap.lead, ap.pace, ap.level
+        self.stop_autoplay()
+        self.start_autoplay(lead, pace=pace, level=level)
+
+    def other_level_demo(self) -> None:
+        """Level demo: stop and choose another level (or leave from the chooser)."""
+        ap = self.autoplay
+        lead = ap.lead if ap is not None else "emma"
+        self.stop_autoplay()
+        self.level_demo_picker(lead)
 
     def _switch_manager(self, manager, ui) -> None:  # noqa: ANN001
         manager.field_campaign = True
@@ -1650,18 +1672,35 @@ class MastermindApp(MenuScreens, ShowBase):
         if ap is None:
             return
         colours = ((0.05, 0.25, 0.10, 0.95), (0.10, 0.55, 0.20, 1), (0.08, 0.40, 0.15, 1), (0.1, 0.1, 0.1, 0.6))
-        label = DirectLabel(text=f"AUTO-PLAY: {ap.lead.upper()}" + ("   (PAUSED)" if ap.paused else ""),
-                            text_font=self.fonts.title, text_scale=0.045, text_fg=theme.GREEN,
-                            frameColor=(0, 0, 0, 0.75), frameSize=(-0.40, 0.40, -0.03, 0.06), pos=(0.25, 0, 0.93),
+        done = ap.level is not None and ap.finished
+        text = f"AUTO-PLAY: {ap.lead.upper()}" + (f"  -  LEVEL {ap.level}" if ap.level else "")
+        if done:
+            text = f"LEVEL {ap.level} DEMO FINISHED"
+        elif ap.paused:
+            text += "   (PAUSED)"
+        label = DirectLabel(text=text, text_font=self.fonts.title, text_scale=0.045, text_fg=theme.GREEN,
+                            frameColor=(0, 0, 0, 0.75), frameSize=(-0.40, 0.40, -0.03, 0.06) if ap.level is None else (-0.62, 0.62, -0.03, 0.06),
+                            pos=(0.25, 0, 0.93),
                             parent=self.aspect2d)
         label.setBin("gui-popup", 50)
         self._autoplay_nodes.append(label)
-        for k, (text, fn) in enumerate((("RESUME (F11)" if ap.paused else "PAUSE (F11)", self.toggle_autoplay_pause),
-                                        ("EXIT (F12)", self.stop_autoplay))):
-            b = DirectButton(text=text, text_font=self.fonts.text, text_scale=0.038, text_fg=theme.WHITE,
-                             frameSize=(0, 0.36, -0.035, 0.055), text_pos=(0.18, -0.005), frameColor=colours,
-                             relief=DGG.FLAT, pos=(-0.12 + k * 0.40, 0, 0.83), command=fn, parent=self.aspect2d,
-                             clickSound=self._click, rolloverSound=self._hover)
+        if ap.level is None:  # the whole story: the same two controls as before
+            buttons = (("RESUME (F11)" if ap.paused else "PAUSE (F11)", self.toggle_autoplay_pause),
+                       ("EXIT (F12)", self.stop_autoplay))
+        elif done:
+            buttons = (("REPLAY LEVEL", self.replay_level_demo), ("OTHER LEVEL", self.other_level_demo),
+                       ("RETURN TO MENU (F12)", self.stop_autoplay))
+        else:
+            buttons = (("RESUME (F11)" if ap.paused else "PAUSE (F11)", self.toggle_autoplay_pause),
+                       ("REPLAY LEVEL", self.replay_level_demo), ("STOP: OTHER LEVEL", self.other_level_demo),
+                       ("RETURN TO MENU (F12)", self.stop_autoplay))
+        width = 0.36 if len(buttons) == 2 else 0.40
+        x0 = -0.12 if len(buttons) == 2 else 0.25 - (len(buttons) * (width + 0.04) - 0.04) / 2
+        for k, (text, fn) in enumerate(buttons):
+            b = DirectButton(text=text, text_font=self.fonts.text, text_scale=0.034, text_fg=theme.WHITE,
+                             frameSize=(0, width, -0.035, 0.055), text_pos=(width / 2, -0.005), frameColor=colours,
+                             relief=DGG.FLAT, pos=(x0 + k * (width + 0.04), 0, 0.83), command=fn,
+                             parent=self.aspect2d, clickSound=self._click, rolloverSound=self._hover)
             b.setBin("gui-popup", 50)
             self._autoplay_nodes.append(b)
 

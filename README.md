@@ -162,6 +162,7 @@ Finished levels unlock in **Chapters**, where you can replay them. Replays never
 | Watch the whole story play itself (text) | `python main.py --demo` |
 | Start straight in a level (testing) | `python main.py --graphical --field 2.3` |
 | Watch the Story (3D Auto-Play) | Main menu: **WATCH THE STORY**, then choose Emma or Ryan (F11 pause, F12 stop). Real infected hunt the robot player; it hides, holds its breath or outruns them |
+| Auto-Play one level | **WATCH THE STORY → ONE LEVEL** (or HQ: **AUTO-PLAY ONE LEVEL (CHOOSE)**): pick Emma or Ryan and any level 1.1 to 3.3. The demo starts at that level. Buttons: REPLAY LEVEL, STOP: OTHER LEVEL, RETURN TO MENU. See `docs/CAMERA_DEMO_PORTRAIT_SOUND_UPDATE.md` |
 
 The opening cinematic plays each time the 3D game starts. Skip it with Enter, Space, Esc or a click. To skip it
 always, set `MASTERMIND_SKIP_OPENING=1`. The ending cinematic plays once after THE END.

@@ -3,6 +3,7 @@
 A real on-screen window needs a display; these tests prove everything except that final step. They skip when Panda3D is not installed.
 """
 
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -86,7 +87,9 @@ def test_the_camera_follows_the_player(app):
     px, py = state.sim.player.x, state.sim.player.y
     # Delivery B: the default camera is over the right shoulder (smooth follow, a small offset to the side)
     # (final 3D update: elevated and mostly centred; backed against a wall it may sit diagonally behind)
-    assert after.x > before.x and after.x == pytest.approx(px, abs=1.0) and after.y < -py
+    # (camera update: the walk ends in the east corridor with a wall right behind the player; the camera now swings
+    # aside along the corridor instead of sitting on the player, so it follows from up to about 3 tiles away)
+    assert after.x > before.x and math.hypot(after.x - px, after.y + py) == pytest.approx(2.4, abs=0.9)
     assert app.field_nodes["player"].getPos().x == pytest.approx(px) and app.field_nodes["player"].getPos().y == pytest.approx(-py)
     # the classic overhead view (V) still follows exactly
     app.view.set_camera_mode("overhead")

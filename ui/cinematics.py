@@ -6,7 +6,9 @@ story's own tagline fade in.
 
 ENDING (after THE END of the story, about 21 s): the same city as the world falls. Buildings collapse one after another,
 explosions flash, a shockwave rolls across the ground, the camera shakes, the sky burns white, and the story's own last
-words close it: HUMANITY HAS FALLEN. / THE END.
+words close it: HUMANITY HAS FALLEN. / THE END. Ending sound update: the collapse is heard too (a deep structural
+rumble, falling concrete and rubble with each building, a heavy impact with each blast and one last impact when the
+sky burns white), from original sounds made by scripts/make_collapse_audio.py, under the music.
 
 Both are skippable (Enter, Space, Esc or a click) and purely visual: they change no game state. Deterministic city.
 """
@@ -110,6 +112,10 @@ class Cinematic:
         self.overlay = base.aspect2d.attachNewNode(f"cinematic-text-{kind}")
         self.overlay.setBin("gui-popup", 90)
         self.collapsed = 0
+        self.sounds: list[tuple[float, str]] = []  # ending sound update: (time, effect) as played, for the tests
+        self._next_debris = 0.0
+        self._next_impact = 0.0
+        self._snd_rng = random.Random("collapse-sound")  # its own dice: the city's visuals stay exactly as before
         self.explosions = 0
         self._saved_cam = (base.camera.getPos(), base.camera.getHpr(), base.camLens.getFov(), base.camLens.getNear(),
                            base.camLens.getFar())
@@ -348,12 +354,34 @@ class Cinematic:
             cam.setPos(-30 + t * 1.2 + sx, -28 + sz, 16 - t * 0.2 + sz)
             cam.lookAt(0, 70, 8)
 
+    def _sound(self, name: str, volume: float, rate: float = 1.0) -> None:
+        """Ending sound update: the collapse effects, mixed under the music at moderate levels (never clipping)."""
+        audio = getattr(self.base, "audio", None)
+        self.sounds.append((round(self.t, 2), name))
+        if audio is not None:
+            audio.sfx(name, volume, rate)
+
+    def _ending_sounds(self, t: float) -> None:
+        """The structure groans and gives way (a deep rumble that swells, twice), and at the end one last, heavy
+        impact when the sky burns white. The falls and blasts play their own sounds as they happen."""
+        played = {name for _, name in self.sounds}
+        if t >= 0.4 and "collapse_rumble" not in played:
+            self._sound("collapse_rumble", 0.55)
+        if t >= 6.2 and sum(1 for _, n in self.sounds if n == "collapse_rumble") < 2:
+            self._sound("collapse_rumble", 0.5, 0.92)
+        if t >= 11.9 and "collapse_final" not in played:
+            self._sound("collapse_final", 0.8)
+
     def _ending(self, t: float, dt: float) -> None:
+        self._ending_sounds(t)
         for b in self.buildings:
             if b["fall_at"] is None or t < b["fall_at"]:
                 continue
             if b["fallen"] == 0.0:
                 self.collapsed += 1
+                if t >= self._next_debris and t < 11.9:  # concrete and rubble falling (not a wall of noise)
+                    self._next_debris = t + 0.5
+                    self._sound("collapse_debris", self._snd_rng.uniform(0.38, 0.5), self._snd_rng.uniform(0.85, 1.1))
                 if self.rng.random() < 0.30 or self.collapsed % 7 == 1:
                     self._blast(b["x"], b["y"], t)
             b["fallen"] = min(1.0, b["fallen"] + dt * 0.35)
@@ -386,6 +414,9 @@ class Cinematic:
 
     def _blast(self, x: float, y: float, t: float) -> None:
         self.explosions += 1
+        if t < 11.9 and t >= self._next_impact:  # many blasts: one heavy impact at a time, not a barrage
+            self._next_impact = t + 0.8
+            self._sound("collapse_impact", self._snd_rng.uniform(0.55, 0.65), self._snd_rng.uniform(0.9, 1.05))
         flash = _card(self.root, self.flash_tex, 1.0)
         flash.setBillboardPointEye()
         flash.setPos(x, y, 4)

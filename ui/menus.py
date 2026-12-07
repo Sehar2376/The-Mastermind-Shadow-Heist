@@ -249,10 +249,64 @@ class MenuScreens:
     def _watch_story_clicked(self) -> None:
         self.popup("WATCH THE STORY (AUTO-PLAY)", [
             "The whole story plays by itself. Your saved game and profile are not touched.",
-            "Pause / resume: F11.   Exit: F12."],
+            "Pause / resume: F11.   Exit: F12.   ONE LEVEL: choose any level and watch only that one."],
             [("EMMA CARTER", lambda: (self.close_popup(), self.start_autoplay("emma"))),
              ("RYAN MITCHELL", lambda: (self.close_popup(), self.start_autoplay("ryan"))),
+             ("ONE LEVEL", lambda: self.level_demo_picker()),
              ("CANCEL", self.close_popup)])
+
+    LEVEL_DEMO_CODES = ("1.1", "1.2", "1.3", "2.1", "2.2", "2.3", "3.1", "3.2", "3.3")
+
+    def level_demo_picker(self, lead: str = "emma") -> None:
+        """Auto-Play, one level: pick the lead and any level (1.1 .. 3.3); the demo starts right at that level.
+        Nothing here changes the campaign: it is the same throw-away Auto-Play session as the full demo."""
+        self.close_popup()
+        self._level_demo_lead = lead
+        a = self.aspect
+        veil = DirectFrame(frameColor=(0, 0, 0, 0.88), frameSize=(-a, a, -1, 1), parent=self.aspect2d, state=DGG.NORMAL)
+        veil.setBin("gui-popup", 60)
+        half_w = min(1.05, a - 0.15)
+        top, bottom = 0.78, -0.80
+        box = DirectFrame(frameColor=(0.04, 0.0, 0.01, 1.0), frameSize=(-half_w, half_w, bottom, top), parent=veil)
+        DirectFrame(frameColor=theme.RED, frameSize=(-half_w, half_w, top - 0.006, top), parent=box)
+        OnscreenText(text="AUTO-PLAY: CHOOSE A LEVEL", pos=(0, top - 0.11), scale=0.06, fg=theme.WHITE,
+                     font=self.fonts.title, align=TextNode.ACenter, parent=box)
+        OnscreenText(text="The demo starts at the level you pick and plays only that level, with its real map, "
+                          "infected, puzzles and story. Your saved game is not touched.",
+                     pos=(-half_w + 0.08, top - 0.20), scale=0.038, fg=theme.TEXT, font=self.fonts.text,
+                     align=TextNode.ALeft, parent=box, wordwrap=(2 * half_w - 0.16) / 0.038)
+        # the lead
+        y = top - 0.36
+        OnscreenText(text="PLAY AS:", pos=(-half_w + 0.08, y - 0.015), scale=0.042, fg=theme.GREY_TEXT,
+                     font=self.fonts.title, align=TextNode.ALeft, parent=box)
+        for k, (cid, name) in enumerate((("emma", "EMMA CARTER"), ("ryan", "RYAN MITCHELL"))):
+            chosen = cid == lead
+            self._mbutton(("> " if chosen else "") + name, lambda c=cid: self.level_demo_picker(c),
+                          -0.20 + k * 0.62, y, 0.56, 0.09, 0.040, style="solid" if chosen else "small",
+                          font=self.fonts.text, parent=box)
+        # the nine levels, one row per mission
+        campaign = self.manager.campaign
+        y -= 0.17
+        for m, mission in enumerate(getattr(campaign, "missions", ())):
+            OnscreenText(text=f"MISSION {mission.number}: {mission.title.upper()}", pos=(-half_w + 0.08, y - 0.015),
+                         scale=0.038, fg=theme.RED_TEXT,
+                         font=self.fonts.title, align=TextNode.ALeft, parent=box)
+            y -= 0.10
+            for k, level in enumerate(mission.levels):
+                self._mbutton(f"LEVEL {level.code}", lambda c=level.code: self._start_level_demo(c),
+                              -half_w + 0.40 + k * 0.62, y, 0.56, 0.09, 0.042, style="small",
+                              font=self.fonts.text, parent=box)
+            y -= 0.13
+        self._mbutton("BACK", self._watch_story_clicked, -0.30, bottom + 0.09, 0.50, 0.09, 0.042, style="small",
+                      font=self.fonts.text, parent=box)
+        self._mbutton("CANCEL", self.close_popup, 0.30, bottom + 0.09, 0.50, 0.09, 0.042, style="small",
+                      font=self.fonts.text, parent=box)
+        self._popup_nodes = [veil]
+        self.popup_title = "AUTO-PLAY: CHOOSE A LEVEL"
+
+    def _start_level_demo(self, code: str) -> None:
+        self.close_popup()
+        self.start_autoplay(getattr(self, "_level_demo_lead", "emma"), level=code)
 
     # ----- stage cards (ChapterSelectState) -------------------------------------------------------------------------
     def stage_cards(self, state: Any) -> list[dict]:

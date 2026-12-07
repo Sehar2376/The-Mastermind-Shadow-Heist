@@ -189,7 +189,8 @@ def test_darker_material_is_darker_but_never_black_under_two_lights(app):
         follower.root.hide()
     app.view.cam_yaw = 90.0  # Delivery B: the shoulder camera looks east, at the infected
     app.view._cam_pos = None
-    for offset in (1.2, 4.0):  # lamp close / lamp far
+    for offset in (1.2, 3.0):  # lamp close / lamp far (camera update: 4.0 put the player against a wall, where
+        # the camera now swings aside instead of sitting inside the body; 3.0 is still away from the lamp)
         state.sim.player.x, state.sim.player.y = enemy.x - offset, enemy.y
         app.view.update(state, 1 / 30, False, "walk")
         app.view.set_threat_marks(set())  # final 3D update: no warning ring in the measured area

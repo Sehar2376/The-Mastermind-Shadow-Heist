@@ -59,7 +59,7 @@ CAMERA_NAMES = {THIRD_PERSON: "THIRD PERSON", OVERHEAD: "EAGLE EYE (overhead)", 
 EAGLE_DIST, EAGLE_MIN, EAGLE_MAX = 7.0, 5.5, 10.0
 EAGLE_PITCH, EAGLE_PITCH_MIN, EAGLE_PITCH_MAX = 47.0, 40.0, 60.0
 EAGLE_FOLLOW, EAGLE_SNAP = 7.0, 3.0
-TP_MIN, TP_MAX = 0.9, 4.5  # third-person distance; the mouse wheel goes past either end into first person / eagle eye
+TP_MIN, TP_MAX = 1.5, 4.5  # third-person distance; the mouse wheel goes past either end into first person / eagle eye
 BRIGHTNESS_LEVELS = 5      # Settings -> BRIGHTNESS (0 darkest .. 4 brightest)
 _FOG_THIRD = (0.13, 0.09, 0.065, 0.045, 0.03)
 _AMB_SHADED = (0.07, 0.12, 0.18, 0.26, 0.36)
@@ -69,6 +69,7 @@ SHOULDER = 0.16            # a small offset to the right (final 3D update: mostl
 PIVOT_Z = 1.02             # the point the camera orbits (just above the player's shoulder)
 CAM_TOP = 1.60             # highest camera point in third person (ceiling 1.78, beams from 1.68, pipes from 1.60)
 CAM_MARGIN = 0.28          # the camera keeps this far from a wall
+TP_BODY_GAP = 0.85         # third person: the camera keeps at least this far from the player's centre
 ACTIVE_LIGHTS = 5          # nearest ceiling lights switched on at a time (plus flashlight, fill and exit)
 
 
@@ -1124,51 +1125,131 @@ class FieldView:
         self.base.camera.lookAt(fx, -fy, 0.55)
         self._update_cutaway(px, py)
 
+    TP_SWINGS = (0.0, 25.0, -25.0, 50.0, -50.0, 75.0, -75.0, 100.0, -100.0, 135.0, -135.0, 160.0, -160.0, 180.0)
+
+    def _tp_free(self, px: float, py: float, swing: float, back: float, pitch: float):  # noqa: ANN202
+        """Free room for the camera behind the player, turned `swing` degrees from straight behind.
+        Returns (usable distance, pivot, direction). Straight behind keeps the small shoulder offset when it fits."""
+        a = math.radians(self.cam_yaw + swing)
+        bx, by = math.sin(a), math.cos(a)
+        if swing == 0.0:
+            rx, ry = by, -bx
+            best = None
+            for side in (SHOULDER, SHOULDER * 0.5, 0.0):   # narrow corridor: the shoulder offset shrinks first
+                pivot = (px + rx * side * 0.55, -py + ry * side * 0.55, PIVOT_Z)
+                if side and not self._clear((px, -py), pivot):
+                    continue
+                want = [pivot[0] - bx * back + rx * side * 0.45, pivot[1] - by * back + ry * side * 0.45, 0.0]
+                total = max(1e-6, math.dist(pivot[:2], want[:2]))
+                free = min(total, self._free_distance(pivot, want))
+                d = ((want[0] - pivot[0]) / total, (want[1] - pivot[1]) / total)
+                if best is None or free > best[0] + 0.15:
+                    best = (free, pivot, d)
+                if free >= total * 0.95:
+                    break
+            return best
+        pivot = (px, -py, PIVOT_Z)
+        free = min(back, self._free_distance(pivot, [px - bx * back, -py - by * back, 0.0]))
+        return free, pivot, (-bx, -by)
+
     def _camera_third(self, px: float, py: float, dt: float) -> None:
-        """Over the right shoulder, behind the player along the view direction. Smoothly follows; never goes
-        through a wall (it slides in front of the first wall tile or closed door on the way)."""
-        yaw, pitch = math.radians(self.cam_yaw), math.radians(self.tp_pitch)
-        fx, fy = math.sin(yaw), math.cos(yaw)          # forward on the world plane (X, Y)
-        rx, ry = fy, -fx                                # right
+        """Behind and a little above the player, along the view direction; smooth follow.
+        Camera-collision logic (a spring arm on the level grid and the room models):
+          * the arm is pulled in at once when a wall or closed door would come between camera and player (it never
+            goes through one), and lets out again smoothly (no sudden zoom-ins or jumps);
+          * backed against a wall, the arm swings round (smoothly; past 100 degrees only in a dead-end corner) to
+            wherever there is room,
+            preferring straight behind, so the camera never has to sit on the player;
+          * it always keeps at least TP_BODY_GAP from the player's centre where the level allows, and stays above
+            head height when close; in the rare spot with no room at all the character is faded, never cut open."""
+        pitch = math.radians(self.tp_pitch)
         back = self.tp_dist * math.cos(pitch)
-        best = None
-        for side in (SHOULDER, SHOULDER * 0.5, 0.0):   # narrow corridor: the shoulder offset shrinks first
-            pivot = (px + rx * side * 0.55, -py + ry * side * 0.55, PIVOT_Z)
-            want = [pivot[0] - fx * back + rx * side * 0.45, pivot[1] - fy * back + ry * side * 0.45,
-                    PIVOT_Z + self.tp_dist * math.sin(pitch) * 0.85]
-            if side and not self._clear((px, -py), pivot):
-                continue
-            free = self._free_distance(pivot, want)
-            total = max(1e-6, math.dist(pivot[:2], want[:2]))
-            if best is None or free / total > best[0] + 0.15:
-                best = (free / total, pivot, want, free, total)
-            if free >= total * 0.95:
-                break
-        if best[3] < 0.9:  # backed against a wall: try a little to either side (diagonally behind), same view
-            pivot = (px, -py, PIVOT_Z)
-            for swing in (35.0, -35.0, 70.0, -70.0):
-                a = yaw + math.radians(swing)
-                bx, by = math.sin(a), math.cos(a)
-                want = [px - bx * back, -py - by * back, PIVOT_Z + self.tp_dist * math.sin(pitch) * 0.85]
-                free = self._free_distance(pivot, want)
-                if free > best[3] + 0.35:
-                    best = (free / back, pivot, want, free, max(1e-6, back))
-        _ratio, pivot, want, free, total = best
-        self.camera_blocked = free < total - 1e-3
-        if self.camera_blocked:
-            f = free / total
-            want[0] = pivot[0] + (want[0] - pivot[0]) * f
-            want[1] = pivot[1] + (want[1] - pivot[1]) * f
-        want[2] = min(want[2], self._camera_ceiling(want[0], want[1]), self._camera_ceiling(px, -py))
-        # pulled in close by a wall: come down toward shoulder height instead of looking straight down on the head
+        snap = self._cam_pos is None or dt <= 0 or getattr(self, "_tp_swing", None) is None
+        # 1. which way round has room? (hysteresis: change only for a clearly better side)
+        scores = {}
+        for swing in self.TP_SWINGS:
+            usable = self._tp_free(px, py, swing, back, pitch)[0]
+            enough = min(back, TP_BODY_GAP + 0.6)          # "room enough": more than this does not matter
+            if usable >= min(back, TP_BODY_GAP):          # keeps clear of the body: prefer straight behind
+                scores[swing] = min(usable, enough) - 0.012 * abs(swing)
+            else:                                          # too close to the body: any side that is clear wins
+                scores[swing] = usable - 2.0 - 0.001 * abs(swing)
+        best = max(scores, key=scores.get)
+        models_were = self._model_blocked
+        if scores[best] < -1.0 and models_were:
+            # only furniture of a room model is in the way on every side: let the camera pass over that furniture
+            # (walls and doors still stop it) rather than sit on the player
+            self._model_blocked = False
+            for swing in self.TP_SWINGS:
+                usable = self._tp_free(px, py, swing, back, pitch)[0]
+                if usable >= min(back, TP_BODY_GAP):
+                    scores[swing] = min(usable, min(back, TP_BODY_GAP + 0.6)) - 0.012 * abs(swing)
+            best = max(scores, key=scores.get)
+        try:
+            self._camera_third_place(px, py, dt, pitch, back, snap, scores, best)
+        finally:
+            self._model_blocked = models_were
+
+    def _camera_third_place(self, px, py, dt, pitch, back, snap, scores, best) -> None:  # noqa: ANN001
+        current = 0.0 if snap else self._tp_target
+        if snap or scores[best] > scores.get(current, -9.0) + 0.12:
+            self._tp_target = best
+        if scores[0.0] >= scores[self._tp_target] - 0.02:   # straight behind is (nearly) as good: go back to it
+            self._tp_target = 0.0
+        # 2. turn the arm smoothly towards that side
+        if snap:
+            self._tp_swing = self._tp_target
+        else:
+            k = 1.0 - math.exp(-dt * 6.0)
+            step = self._tp_swing + (self._tp_target - self._tp_swing) * k
+            if abs(step - self._tp_target) > 0.5 and \
+                    self._tp_free(px, py, step, back, pitch)[0] < min(back, TP_BODY_GAP) <= \
+                    self._tp_free(px, py, self._tp_target, back, pitch)[0]:
+                step = self._tp_target  # turning round would sweep through the wall into the body: cut across
+            self._tp_swing = step
+        swing = self._tp_swing if abs(self._tp_swing) > 0.5 else 0.0
+        free, pivot, (dx, dy) = self._tp_free(px, py, swing, back, pitch)
+        # 3. arm length: pulled in at once by a wall, let out smoothly
+        target = back if free >= back - 1e-3 else max(min(free, TP_BODY_GAP), free - 0.25)  # stop short of a wall
+        if snap:
+            self._tp_len = min(back, free)
+        elif target < self._tp_len:
+            self._tp_len += (target - self._tp_len) * (1.0 - math.exp(-dt * 10.0))
+        else:
+            self._tp_len += (target - self._tp_len) * (1.0 - math.exp(-dt * 4.0))
+        self._tp_len = min(self._tp_len, free)              # hard limit: never through a wall
+        self.camera_blocked = free < back - 1e-3
+        want = [pivot[0] + dx * self._tp_len, pivot[1] + dy * self._tp_len, 0.0]
         near = math.hypot(want[0] - px, want[1] + py)
-        want[2] = min(want[2], PIVOT_Z + 0.18 + near * 0.28)
-        if self._cam_pos is None or dt <= 0:
+        # 4. height: above the shoulder; the closer the camera has to be, the more it looks down over the head
+        high = PIVOT_Z + self.tp_dist * math.sin(pitch) * 0.85
+        low = PIVOT_Z + 0.18 + max(near, 1.1) * 0.28     # never below about head height + 0.3
+        want[2] = min(high, low, self._camera_ceiling(want[0], want[1]), self._camera_ceiling(px, -py))
+        if self._cam_pos is None or snap:
             self._cam_pos = tuple(want)
         else:
             k = 1.0 - math.exp(-dt * 14.0)
-            k = 1.0 if self.camera_blocked else k  # a wall: snap in front of it at once (never clip through)
-            self._cam_pos = tuple(c + (w - c) * k for c, w in zip(self._cam_pos, want))
+            pos = [c + (w - c) * k for c, w in zip(self._cam_pos, want)]
+            # the smoothing must not take a short cut through a wall or through the body
+            if self._free_distance(pivot, pos) + 1e-3 < math.dist(pivot[:2], pos[:2]) or \
+                    math.hypot(pos[0] - px, pos[1] + py) < min(near, TP_BODY_GAP) - 1e-3:
+                pos = list(want)
+            self._cam_pos = tuple(pos)
+        gap = math.hypot(self._cam_pos[0] - px, self._cam_pos[1] + py)
+        self._fade_player(gap)
+        # close to the player (a short corridor, a wall behind): widen the lens a little so the whole body, head to
+        # feet, still fits, instead of a close-up of the back of the head
+        fov = 75.0 + 20.0 * min(1.0, max(0.0, (1.7 - gap) / 0.85))
+        cur = self.base.camLens.getFov()[0]
+        fov = fov if snap else cur + (fov - cur) * (1.0 - math.exp(-dt * 6.0))
+        if abs(fov - cur) > 0.05:
+            self.base.camLens.setFov(fov)
+        # look ahead the way the player faces; only when swung far round (a dead-end corner) turn to the player
+        b = min(1.0, max(0.0, (abs(swing) - 60.0) / 60.0))
+        yaw = math.radians(self.cam_yaw)
+        fx, fy = math.sin(yaw) * (1.0 - b) - dx * b, math.cos(yaw) * (1.0 - b) - dy * b
+        norm = math.hypot(fx, fy) or 1.0
+        fx, fy = fx / norm, fy / norm
         self.base.camera.setPos(*self._cam_pos)
         # look at the floor some way AHEAD of the player: the whole character stays in view, and so does the floor in
         # front (to steer, and to see what comes); the steeper the pitch, the closer the point
@@ -1181,10 +1262,28 @@ class FieldView:
         half_v = math.radians(self.base.camLens.getFov()[1] / 2.0)
         base_angle = math.atan2(cz - look_z, max(0.05, math.hypot(tx - cx, ty - cy)))
         feet_angle = math.atan2(cz - 0.02, max(0.05, math.hypot(px - cx, -py - cy)))
-        head_angle = math.atan2(cz - 1.15, max(0.05, math.hypot(px - cx, -py - cy)))
+        head_angle = math.atan2(cz - 1.25, max(0.05, math.hypot(px - cx, -py - cy)))
         angle = min(max(base_angle, feet_angle - half_v * 0.8), head_angle + half_v * 0.8)  # the head stays in view
         if angle > base_angle + 1e-4:
             self.base.camera.setP(-math.degrees(angle))
+
+    def _fade_player(self, gap: float) -> None:
+        """Only where the level leaves no room for the camera at all: fade the character a little instead of
+        showing the camera inside the model (fully solid again as soon as there is room)."""
+        body = self.player.root if self.player is not None else None
+        if body is None:
+            return
+        alpha = 1.0 if gap >= TP_BODY_GAP else max(0.35, (gap - 0.25) / (TP_BODY_GAP - 0.25))
+        if alpha >= 0.999:
+            if getattr(self, "_player_faded", False):
+                body.clearColorScale()
+                body.clearTransparency()
+                self._player_faded = False
+            return
+        from panda3d.core import TransparencyAttrib
+        body.setTransparency(TransparencyAttrib.MAlpha)
+        body.setAlphaScale(alpha)
+        self._player_faded = True
 
     def _camera_ceiling(self, wx: float, wy: float) -> float:
         """How high the third-person camera may go at a world point: under the corridor beams, and inside a room

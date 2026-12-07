@@ -39,7 +39,7 @@ def to_field(app):
 def test_portraits_exist_for_the_speaking_characters():
     for who in ("Emma", "Ryan", "Sophia", "Daniel", "Voss", "Professor (radio)", "Dr. Rourke", "Leah", "Hale"):
         assert theme.portrait_for(who) is not None, who
-    assert theme.portrait_for("Noah") is None  # no model for Noah (decision of 28 Nov 2026)
+    assert theme.portrait_for("Noah").name == "noah.png"  # portrait update (Dec 2026): a static face, no 3D model
 
 
 def test_menu_screens_are_themed_with_buttons(app):

@@ -22,10 +22,12 @@ def test_the_professor_is_a_radio_silhouette_until_the_reveal():
         assert path.name == "professor.png" and "PROFESSOR" in label
 
 
-def test_dr_rourke_is_a_female_silhouette_never_the_male_model():
+def test_dr_rourke_is_a_female_portrait_never_the_male_model():
+    # portrait update (Dec 2026, the user's request): the female scientist now has a face, rendered from an
+    # uploaded female model (scripts/make_story_portraits.py); still never the male lab-coat model
     path, label = theme.speaker_card("Dr. Rourke")
-    assert path.name == "silhouette_rourke.png" and label == "DR. NADIA ROURKE"
-    assert not (theme.UI_DIR / "portraits" / "rourke.png").exists()
+    assert path.name == "rourke.png" and label == "DR. NADIA ROURKE" and path.is_file()
+    assert theme.speaker_card("Rourke")[0].name == "rourke.png"
 
 
 def test_the_reveal_scene_is_the_level_3_3_outro():

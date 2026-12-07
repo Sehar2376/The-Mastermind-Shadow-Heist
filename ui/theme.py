@@ -30,11 +30,12 @@ GREY_TEXT = (0.80, 0.77, 0.76, 1.0)
 
 TITLE = "MASTERMIND: SHADOW HEIST"
 
-# who appears in story lines -> portrait id (assets/ui/portraits/<id>.png). Noah has no model (decision of 28 Nov 2026).
+# who appears in story lines -> portrait id (assets/ui/portraits/<id>.png). Portrait update (Dec 2026): Noah and the
+# female scientist, Dr. Nadia Rourke, now have static portraits rendered from uploaded models (no 3D model in game).
 PORTRAITS = {"emma": "emma", "ryan": "ryan", "sophia": "sophia", "daniel": "daniel", "leah": "anna", "ines": "anna",
-             "anna": "anna", "hale": "hale", "mercer": "mercer"}
+             "anna": "anna", "hale": "hale", "mercer": "mercer", "noah": "noah", "rourke": "rourke"}
 # The Professor stays a silhouette ("VOICE ON THE RADIO") until his reveal in the Level 3.3 outro, "The Professor
-# Arrives" (Story V4). Dr. Nadia Rourke has no approved model yet: a female silhouette (decision of 29 Nov 2026).
+# Arrives" (Story V4).
 PROFESSOR_NAMES = ("professor", "voss")
 REVEAL_SCENE_TITLES = ("The Professor Arrives",)
 RADIO_LABEL = "VOICE ON THE RADIO"
@@ -42,11 +43,11 @@ RADIO_LABEL = "VOICE ON THE RADIO"
 
 def speaker_card(speaker: str, professor_revealed: bool = False) -> tuple[Path | None, str] | None:
     """(portrait image, name label) for a speaker such as 'Professor (radio)' or 'Daniel (to Sophia)', or None
-    when nobody should be pictured (narration, Noah)."""
+    when nobody should be pictured (narration)."""
     key = speaker.split("(")[0].strip().lower()
     if key.startswith("the "):
         key = key[4:]
-    if not key or key == "narrator" or key == "noah":
+    if not key or key == "narrator":
         return None
     portraits = UI_DIR / "portraits"
     if key.split(" ")[0] in PROFESSOR_NAMES:
@@ -54,7 +55,8 @@ def speaker_card(speaker: str, professor_revealed: bool = False) -> tuple[Path |
             return portraits / "professor.png", "PROFESSOR VOSS" if key.startswith("voss") else "THE PROFESSOR"
         return portraits / "silhouette_radio.png", RADIO_LABEL
     if key in ("dr. rourke", "rourke", "dr rourke"):
-        return portraits / "silhouette_rourke.png", "DR. NADIA ROURKE"
+        face = portraits / "rourke.png"
+        return (face if face.is_file() else portraits / "silhouette_rourke.png"), "DR. NADIA ROURKE"
     pid = PORTRAITS.get(key) or PORTRAITS.get(key.split(" ")[0])
     if pid is None:
         return None
@@ -63,7 +65,7 @@ def speaker_card(speaker: str, professor_revealed: bool = False) -> tuple[Path |
 
 
 def portrait_for(speaker: str, professor_revealed: bool = False) -> Path | None:
-    """The portrait image for a speaker (a silhouette for the hidden Professor and for Dr. Rourke), or None."""
+    """The portrait image for a speaker (a silhouette for the hidden Professor), or None."""
     card = speaker_card(speaker, professor_revealed)
     return card[0] if card else None
 

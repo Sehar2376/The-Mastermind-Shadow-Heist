@@ -78,3 +78,12 @@ keycard, sci_fi_keycard_holder, animated_elevator, metal_door_scan, old_map). No
   dust) and every texture they use are generated in code for this project (`ui/architecture.py`, `ui/cinematics.py`,
   `ui/horror_fx.py`). No outside image or model was added; the reference pictures were used only as mood inspiration.
 - panda3d-simplepbr (Mitchell Stokes and contributors), BSD-3-Clause: the optional shader pipeline (lighting, shadows, fog).
+
+## Story portraits: Dr. Nadia Rourke and Noah (Dec 2026)
+
+* `assets/ui/portraits/rourke.png` (the female scientist) is a still render of the uploaded model
+  `shen_mei_from_resident_evil_infinite_darkness.glb` (from SHELTH_01_characters.zip). It was earlier set aside as a
+  Sophia candidate only. Resident Evil is Capcom's property. Licence not checked: **not cleared for commercial use**.
+* `assets/ui/portraits/noah.png` is a still render of the uploaded model `joyful_steps.glb` (unassigned until now).
+  Source and licence not recorded: **not cleared for commercial use**.
+* Only the two 512 x 512 pictures are in the game, not the models. They were made with `scripts/make_story_portraits.py`.

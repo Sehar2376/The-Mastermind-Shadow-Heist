@@ -24,7 +24,10 @@ _SPEAKERS = {"emma": ("emma", 1), "ryan": ("ryan", 1), "sophia": ("sophia", 1), 
 ORDER = ("emma", "ryan", "professor", "noah", "sophia", "leah", "daniel", "ines", "hale", "rourke")
 MODELS = {"emma": "player", "ryan": "ryan", "sophia": "sophia", "daniel": "daniel", "professor": "professor"}
 PORTRAITS = {"emma": "emma", "ryan": "ryan", "sophia": "sophia", "daniel": "daniel", "professor": "professor",
-             "leah": "anna", "ines": "anna", "hale": "hale"}  # the images the dialogue already uses (assets/ui/portraits)
+             "leah": "anna", "ines": "anna", "hale": "hale",
+             # portrait update: the female scientist and Noah now have faces (from uploaded models, see
+             # scripts/make_story_portraits.py); the same pictures as in their story scenes
+             "rourke": "rourke", "noah": "noah"}  # the images the dialogue already uses (assets/ui/portraits)
 
 
 def speaker_id(label: str) -> tuple[str, int] | None:
@@ -173,9 +176,10 @@ def entries(campaign: Any, revealed: dict[str, int]) -> list[Entry]:
         if cid == "rourke":
             if stage >= 2:
                 out.append(Entry(cid, 2, "Dr. Nadia Rourke", "Biochemist, Erebos Institute (her own words, Log 311)",
-                                 "", None, None, seen, "FROM THE LOGS"))
+                                 "", PORTRAITS["rourke"], None, seen, "FROM THE LOGS"))
             else:
-                out.append(Entry(cid, 1, "Rourke", "Met in a memory", "", None, None, seen, "FROM THE MEMORIES"))
+                out.append(Entry(cid, 1, "Rourke", "Met in a memory", "", PORTRAITS["rourke"], None, seen,
+                                 "FROM THE MEMORIES"))
             continue
         char = _character(campaign, cid)
         if char is not None:

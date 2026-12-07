@@ -62,6 +62,9 @@ order cards, cipher wheel or password terminal).
 
 ## 6. Watch the Story (Auto-Play demo)
 On HQ, click **WATCH THE STORY (AUTO-PLAY): EMMA** or **… RYAN**.
+To watch only one level, click **AUTO-PLAY ONE LEVEL (CHOOSE)** (or **WATCH THE STORY → ONE LEVEL** on the main
+menu). Pick the lead and a level from 1.1 to 3.3. The demo starts right at that level and stops when it is done.
+Then choose **REPLAY LEVEL**, **OTHER LEVEL** or **RETURN TO MENU**. The same buttons are on screen while it plays.
 - The infected are real: they see, hear and hunt the robot player. It escapes like a player would: it runs to a hiding
   spot it has found and hides (H), holds its breath (C), or outruns them. Once in the story it is wounded and uses the
   treatment (T). (Auto-Play has a little demo pacing so the story always moves on: see `docs/DEMO_UPDATE_REPORT.md`.)

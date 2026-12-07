@@ -1868,7 +1868,7 @@
    "id": "noah",
    "role": "Noah (Emma's brother, final scene)",
    "status": "none",
-   "note": "No 3D model for now (decision 28 Nov 2026). cartoon_asian_boy.glb is not selected. Anna never replaces Noah."
+   "note": "No 3D model in the game. Portrait update (Dec 2026, at the user's request): a static portrait (assets/ui/portraits/noah.png) rendered from the uploaded model joyful_steps.glb (unassigned until then). cartoon_asian_boy.glb is still not selected. Anna never replaces Noah. Licence of the source model not checked: not cleared for commercial use."
   },
   {
    "id": "emma_alt_outfit",
@@ -1952,7 +1952,7 @@
    "id": "modern_scientist_in_a_lab_coat",
    "role": "NPC: researchers / lab staff",
    "status": "decide",
-   "note": "Recovered from Downloads 28 Nov. Kept in the separate asset collection; recovery is not approval."
+   "note": "Recovered from Downloads 28 Nov. Kept in the separate asset collection; recovery is not approval. Checked Dec 2026 for the female scientist: the model is a man, so it was not used for her."
   },
   {
    "id": "black_tie_executive",
