@@ -132,7 +132,12 @@ def test_the_briefing_offers_3d_and_the_classic_route_planner_and_starts_3d(app)
     _until(app, lambda s: type(s).__name__ == "MissionBriefingState")
     app.refresh()
     labels = [b["text"] for b in app._buttons]
-    assert "EXPLORE THE LEVEL IN 3D" in labels and "CLASSIC ROUTE PLANNER" in labels
+    # Phase 1 upgrade: one big way into the 3D level; the classic route planner is a Developer Mode extra
+    assert any("ENTER THE LEVEL" in str(x) for x in labels) and "CLASSIC ROUTE PLANNER" not in labels
+    app.set_dev_mode(True)
+    labels = [b["text"] for b in app._buttons]
+    assert "CLASSIC ROUTE PLANNER" in labels
+    app.set_dev_mode(False)
     app._explore()
     assert isinstance(app.manager.current, FieldState)
 

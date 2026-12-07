@@ -131,6 +131,7 @@ def test_minimap_shows_live_infected_only_in_found_places(app):
     assert sim.room_at((int(m[2]), int(m[3]))) == sim.room_at(walker.tile)
 
 
+@pytest.mark.usefixtures("classic_senses")  # Phase 1: an infected that sees from afar
 def test_a_chasing_infected_pulses_on_the_map(app):
     state = to_field(app, "1.1")
     state.visited |= {r for r, _ in state.sim.level.rooms}
@@ -225,6 +226,7 @@ def test_darker_material_is_darker_but_never_black_under_two_lights(app):
         clock.setFrameTime(frame_time)
 
 
+@pytest.mark.usefixtures("classic_senses")  # Phase 1: an infected that sees from afar
 def test_a_screamer_scream_is_shown_and_heard_in_the_window(app):
     state = to_field(app, "3.1")
     screamer = next(e for e in state.sim.enemies if e.kind == "screamer")

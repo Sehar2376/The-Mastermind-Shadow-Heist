@@ -8,6 +8,9 @@ import settings
 from world.enemy import EnemyState
 from world.simulation import FieldSimulation, Level, SimState
 
+# Phase 1 upgrade: these tests check the perception mechanics with the earlier (pre sound-first) ranges
+pytestmark = pytest.mark.usefixtures("classic_senses")
+
 HALL = ["#" * 22] + ["#" + "." * 20 + "#"] * 5 + ["#" * 22]
 WALLED = ["#" * 22, "#" + "." * 9 + "#" + "." * 10 + "#", "#" + "." * 9 + "#" + "." * 10 + "#", "#" + "." * 9 + "#" + "." * 10 + "#", "#" * 22]
 LOOP = ["#" * 14, "#" + "." * 12 + "#", "#.##########.#", "#.##########.#", "#" + "." * 12 + "#", "#" * 14]

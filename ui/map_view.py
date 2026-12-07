@@ -129,7 +129,7 @@ class MapView:
                 ("   fast", ENEMY_COLOURS["fast"], self.font, 0.04), ("   strong", ENEMY_COLOURS["strong"], self.font, 0.04),
                 ("   screamer", ENEMY_COLOURS["screamer"], self.font, 0.04),
                 ("Hiding spot found", (0.25, 0.95, 0.45, 1), self.font, 0.04),
-                ("M or Tab: close", (0.8, 0.77, 0.76, 1), self.font, 0.04)]
+                ("M: close the map", (0.8, 0.77, 0.76, 1), self.font, 0.04)]
         y = 0.70
         for text, colour, font, size in rows:
             t = TextNode("legend")

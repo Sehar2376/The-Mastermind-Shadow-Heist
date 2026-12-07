@@ -104,7 +104,11 @@ class Enemy:
         distance = math.hypot(dx, dy)
         if getattr(sim, "player_hidden", False):  # holding breath: no sight, no close sense
             return False
-        reach = self.sight_range * (0.5 if sim.player.mode == "sneak" else 1.0)
+        # Phase 1 upgrade (sound first): an infected mainly HEARS you. It notices you by sight only very close
+        # (ENEMY_DETECT_SIGHT); once it is chasing you it keeps you in view a little further (ENEMY_CHASE_SIGHT).
+        cap = settings.ENEMY_CHASE_SIGHT if self.state in (EnemyState.CHASE, EnemyState.ATTACK) \
+            else settings.ENEMY_DETECT_SIGHT
+        reach = min(self.sight_range, cap) * (0.5 if sim.player.mode == "sneak" else 1.0)
         if distance > reach:
             return False
         if distance > settings.ENEMY_CLOSE_SENSE:
@@ -141,8 +145,13 @@ class Enemy:
             self._begin_search(sim, "lost the player: they hid")
 
     def hear(self, sim: FieldSimulation, source: Tile, loudness: float) -> None:
-        """A noise reached this enemy. Busy chasing? Ignore it. Otherwise go and look."""
-        if self.state in (EnemyState.CHASE, EnemyState.ATTACK) or self.stationary:
+        """A noise reached this enemy. Chasing? It follows the sound (sound first: your footsteps keep it on your
+        trail even where it cannot see you). Otherwise it goes and looks."""
+        if self.stationary or self.state is EnemyState.ATTACK:
+            return
+        if self.state is EnemyState.CHASE:
+            self.last_known = source
+            self._unseen_time = 0.0
             return
         self.target = source
         self.last_known = source

@@ -110,6 +110,10 @@ class StateManager:
         # puzzles can be played but the route may be finished without them (the older behaviour, kept for tests).
         self.puzzles_required = puzzles_required
         self.campaign_save = campaign_save if campaign_save is not None else CampaignSave()  # story progress (memory only by default)
+        # Phase 1 upgrade: Player Mode (False, the default every time the game starts) shows only what a player needs;
+        # Developer Mode (True, switched on from the top corner of the menus) also shows every character, every level,
+        # the whole story, the test tools and Auto-Play. It never changes the saved game.
+        self.dev_mode = False
         self.field_campaign = False  # True: story levels are walked in 3D (the Panda3D window sets it); False: route planner
         # False (normal play): a clue is announced by its title only and a puzzle screen does not list the clues it
         # needs; the player reads the clue file (`clues`) and works out what matters. True (the automatic demo,

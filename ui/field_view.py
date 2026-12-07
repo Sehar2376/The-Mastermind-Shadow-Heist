@@ -1143,6 +1143,7 @@ class FieldView:
                 total = max(1e-6, math.dist(pivot[:2], want[:2]))
                 free = min(total, self._free_distance(pivot, want))
                 d = ((want[0] - pivot[0]) / total, (want[1] - pivot[1]) / total)
+                free = self._model_limit(pivot, d, free)
                 if best is None or free > best[0] + 0.15:
                     best = (free, pivot, d)
                 if free >= total * 0.95:
@@ -1150,7 +1151,22 @@ class FieldView:
             return best
         pivot = (px, -py, PIVOT_Z)
         free = min(back, self._free_distance(pivot, [px - bx * back, -py - by * back, 0.0]))
+        free = self._model_limit(pivot, (-bx, -by), free)
         return free, pivot, (-bx, -by)
+
+    def _model_limit(self, pivot, d, free: float) -> float:  # noqa: ANN001
+        """Phase 1 upgrade: shorten an arm that would end behind a room model's own wall (see _model_ray)."""
+        if not self._model_blocked or free <= 0.2 or getattr(self, "_rays_off", False):
+            return free
+        cache = self.__dict__.setdefault("_ray_cache", {})
+        key = (round(pivot[0] * 4), round(pivot[1] * 4), round(d[0] * 20), round(d[1] * 20), round(free * 4))
+        if key not in cache:
+            if len(cache) > 20000:
+                cache.clear()
+            end = (pivot[0] + d[0] * free, pivot[1] + d[1] * free, 1.45)
+            hit = self._model_ray((pivot[0], pivot[1], 1.15), end)
+            cache[key] = free if hit is None else max(0.0, free * hit - 0.18)
+        return cache[key]
 
     def _camera_third(self, px: float, py: float, dt: float) -> None:
         """Behind and a little above the player, along the view direction; smooth follow.
@@ -1166,14 +1182,31 @@ class FieldView:
         back = self.tp_dist * math.cos(pitch)
         snap = self._cam_pos is None or dt <= 0 or getattr(self, "_tp_swing", None) is None
         # 1. which way round has room? (hysteresis: change only for a clearly better side)
-        scores = {}
-        for swing in self.TP_SWINGS:
-            usable = self._tp_free(px, py, swing, back, pitch)[0]
-            enough = min(back, TP_BODY_GAP + 0.6)          # "room enough": more than this does not matter
+        enough = min(back, TP_BODY_GAP + 0.6)              # "room enough": more than this does not matter
+
+        def score(swing: float, usable: float) -> float:
             if usable >= min(back, TP_BODY_GAP):          # keeps clear of the body: prefer straight behind
-                scores[swing] = min(usable, enough) - 0.012 * abs(swing)
-            else:                                          # too close to the body: any side that is clear wins
-                scores[swing] = usable - 2.0 - 0.001 * abs(swing)
+                return min(usable, enough) - 0.012 * abs(swing)
+            return usable - 2.0 - 0.001 * abs(swing)       # too close to the body: any side that is clear wins
+
+        # grid walls first (cheap), then the room models' own walls only for the best candidates (a model can only
+        # shorten an arm, so once a checked candidate beats every unchecked one, the rest need no ray)
+        self._rays_off = True
+        try:
+            rough = {swing: score(swing, self._tp_free(px, py, swing, back, pitch)[0]) for swing in self.TP_SWINGS}
+        finally:
+            self._rays_off = False
+        scores = dict(rough)
+        checked: set = set()
+        for swing in sorted(rough, key=rough.get, reverse=True):
+            best_checked = max((scores[c] for c in checked), default=-99.0)
+            if best_checked >= rough[swing]:
+                break
+            scores[swing] = score(swing, self._tp_free(px, py, swing, back, pitch)[0])
+            checked.add(swing)
+        for swing in rough:
+            if swing not in checked:
+                scores[swing] = min(rough[swing], -50.0)  # not checked against the models: never chosen
         best = max(scores, key=scores.get)
         models_were = self._model_blocked
         if scores[best] < -1.0 and models_were:
@@ -1338,6 +1371,7 @@ class FieldView:
         remembered for the level (a vertical probe from 1.55 down to 0.95 against that room's model only)."""
         from panda3d.core import BitMask32, CollisionHandlerQueue, CollisionNode, CollisionSegment, CollisionTraverser
         self._model_cache: dict[tuple[int, int], bool] = {}
+        self._ray_cache = {}
         self._probe_trav, self._probe_queue = CollisionTraverser("camera-probe"), CollisionHandlerQueue()
         self._probe_seg = CollisionSegment(0, 0, 1.55, 0, 0, 0.95)
         node = CollisionNode("camera-probe")
@@ -1369,6 +1403,34 @@ class FieldView:
                 break
         cache[(sx, sy)] = hit
         return hit
+
+    def _model_ray(self, a: tuple[float, float, float], b: tuple[float, float, float]) -> float | None:
+        """Phase 1 upgrade: where (0..1 along a -> b) the first room-model surface is, or None. Only the room models of
+        the rooms the two ends are in are tested (cheap enough to do every frame)."""
+        if not hasattr(self, "_probe_seg") or not getattr(self, "_skin_nodes", None):
+            return None
+        rooms = set()
+        for wx, wy in ((a[0], a[1]), (b[0], b[1])):
+            gx, gy = int(math.floor(wx)), int(math.floor(-wy))
+            for room, (x0, y0, w, h) in getattr(self, "_room_rects", {}).items():
+                if x0 <= gx < x0 + w and y0 <= gy < y0 + h and room in self._skin_nodes:
+                    rooms.add(room)
+        if not rooms:
+            return None
+        length = math.dist(a, b)
+        if length < 1e-6:
+            return None
+        self._probe_seg.setPointA(*a)
+        self._probe_seg.setPointB(*b)
+        best = None
+        for room in rooms:
+            self._probe_queue.clearEntries()
+            self._probe_trav.traverse(self._skin_nodes[room][1])
+            for i in range(self._probe_queue.getNumEntries()):
+                p = self._probe_queue.getEntry(i).getSurfacePoint(self.base.render)
+                f = math.dist(a, (p.x, p.y, p.z)) / length
+                best = f if best is None or f < best else best
+        return best
 
     def _aim_flashlight(self, px: float, py: float) -> None:
         if self.flashlight is None:

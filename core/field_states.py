@@ -87,6 +87,38 @@ class FieldState(State):
     def remaining_checkpoints(self) -> list[str]:
         return [c for c in self.mission.checkpoints if c not in self.visited]
 
+    def next_goal(self) -> dict | None:
+        """Phase 1 upgrade: where to go next, for the on-screen pointer. In this order: the next checkpoint room still
+        to visit (its terminal if it has one), else the nearest unsolved terminal, else the exit. Returns
+        {"label", "tile", "kind"} or None."""
+        sim = self.sim
+        rooms = dict(sim.level.rooms)
+        terminals = {room: tile for tile, room in sim.level.terminals}
+        remaining = self.remaining_checkpoints()
+        if remaining:
+            room = remaining[0]
+            order = list(self.mission.checkpoints).index(room) + 1
+            tile = terminals.get(room)
+            if tile is None and room in rooms:
+                x, y, w, h = rooms[room]
+                tile = (x + w // 2, y + h // 2)
+            if tile is not None:
+                return {"label": f"{self.mission.name_of(room)}  (checkpoint {order})", "tile": tuple(tile),
+                        "kind": "checkpoint"}
+        unsolved = []
+        for room, tile in terminals.items():
+            slot = self.board.slot(room) if self.board is not None else None
+            if slot is not None and not slot.puzzle.solved:
+                unsolved.append((math.hypot(tile[0] + 0.5 - sim.player.x, tile[1] + 0.5 - sim.player.y), room, tile))
+        if unsolved:
+            _d, room, tile = min(unsolved)
+            return {"label": f"{self.mission.name_of(room)}  (terminal: solve its puzzle)", "tile": tuple(tile),
+                    "kind": "terminal"}
+        if sim.level.exit is not None:
+            return {"label": "THE EXIT  (press E there)" if self.can_exit else "THE EXIT", "tile": tuple(sim.level.exit),
+                    "kind": "exit"}
+        return None
+
     @property
     def can_exit(self) -> bool:
         return self.solved == self.total_puzzles and not self.remaining_checkpoints()
@@ -155,11 +187,12 @@ class FieldState(State):
         sim = self.sim
         parts = [f"BLOOD {int(math.ceil(sim.blood))}%"]
         if sim.bleeding:
-            parts.append("BLEEDING" + (" - T to treat (1 left)" if sim.treatments_left else " - no treatment left"))
+            parts.append("BLEEDING" + (f" - T to treat ({sim.treatments_left} left)" if sim.treatments_left
+                                       else " - no treatment left"))
         elif sim.treatments_left:
-            parts.append("treatment: 1")
+            parts.append(f"treatments: {sim.treatments_left}")
         else:
-            parts.append("treatment used")
+            parts.append("no treatment (solve a puzzle)")
         if sim.in_hiding is not None:
             parts.append("HIDDEN (H to come out)")
         return "   ".join(parts)
@@ -313,7 +346,7 @@ class FieldState(State):
                 f"Puzzles solved: {self.solved} of {self.total_puzzles}, with their attempts and hints",
                 f"Rooms found: {len(self.visited)}, clues: {len(self.board.clues_held)}, time: {int(self.elapsed // 60)} min",
                 f"Your position, blood {int(math.ceil(self.sim.blood))}%, treatment "
-                f"{'available' if self.sim.treatments_left else 'used'}, hiding spots found: {len(self.sim.discovered_spots)}",
+                f"{self.sim.treatments_left if self.sim.treatments_left else 'none'}, hiding spots found: {len(self.sim.discovered_spots)}",
                 "Not kept: where the infected are (they start their rounds again)"]
 
     def wait(self, seconds: float = 0.5) -> None:
@@ -362,7 +395,13 @@ class FieldState(State):
         self.sim.resume()
         slot = self.board.slot(room)
         if slot is not None and slot.puzzle.solved:
-            self._say(f"Puzzle solved ({self.solved} of {self.total_puzzles}).")
+            given = self.__dict__.setdefault("_kits_given", set())
+            kit = ""
+            if room not in given:  # Phase 1 upgrade: each solved puzzle gives one medical kit (once per puzzle)
+                given.add(room)
+                if self.sim.add_treatment():
+                    kit = f" Medical kit found: {self.sim.treatments_left} treatment(s) (T)."
+            self._say(f"Puzzle solved ({self.solved} of {self.total_puzzles}).{kit}")
 
     def handle_action(self, action: Action) -> None:
         if action is Action.PAUSE:

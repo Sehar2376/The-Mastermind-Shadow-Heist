@@ -129,13 +129,12 @@ class FieldSimulation:
         if not level.rooms:
             return {}
         start_room = self.room_at(level.start)
-        exit_room = self.room_at(level.exit) if level.exit is not None else None
         avoid = {tile for tile, _room in level.terminals} | {level.start} | ({level.exit} if level.exit else set())
         avoid |= {tuple(p) for route in level.patrols for p in route}
         doors = set(self.world.find("D"))
         candidates: dict[str, Tile] = {}
         for room, (x, y, w, h) in level.rooms:
-            if room in (start_room, exit_room):
+            if room == start_room:  # Phase 1 upgrade: every other room (the exit room too) gets a locker
                 continue
             best: tuple[float, Tile] | None = None
             for ty in range(y, y + h):
@@ -213,7 +212,8 @@ class FieldSimulation:
             self.wounds += 1
             if not self.bleeding:
                 self.bleeding = True
-                left = "1 treatment left: press T" if self.treatments_left else "no treatment left"
+                left = (f"{self.treatments_left} treatment{'s' if self.treatments_left > 1 else ''} left: press T"
+                        if self.treatments_left else "no treatment left: solve a puzzle to get one")
                 self.events.append(f"You are wounded and bleeding! ({left})")
 
     def _bleed(self, dt: float) -> None:
@@ -226,16 +226,25 @@ class FieldSimulation:
             self.catch_player("blood loss")
 
     def treat(self) -> tuple[bool, str]:
-        """Use the level's ONE bleeding treatment. Not used up when you are not bleeding."""
+        """Use one bleeding treatment (you start with one; each solved puzzle gives one more). Not used up when you are
+        not bleeding."""
         if self.state is not SimState.RUNNING:
             return False, "You can only treat a wound while the level is running."
         if not self.bleeding:
             return False, "You are not bleeding."
         if self.treatments_left <= 0:
-            return False, "No treatment left. Finish the level before you bleed out."
+            return False, "No treatment left. Solve a puzzle to get one, or finish the level before you bleed out."
         self.treatments_left -= 1
         self.bleeding = False
-        return True, "You bind the wound. The bleeding stops (no treatment left)."
+        left = self.treatments_left
+        return True, f"You bind the wound. The bleeding stops ({left if left else 'no'} treatment{'s' if left != 1 else ''} left)."
+
+    def add_treatment(self) -> bool:
+        """Phase 1 upgrade: a solved puzzle gives a medical kit (one more treatment, up to TREATMENTS_MAX)."""
+        if self.treatments_left >= settings.TREATMENTS_MAX:
+            return False
+        self.treatments_left = min(settings.TREATMENTS_MAX, self.treatments_left + settings.TREATMENTS_PER_PUZZLE)
+        return True
 
     def hold_breath(self) -> tuple[bool, str]:
         """Start stealth (C in the window, `hold` in the text game). Returns (started, message)."""

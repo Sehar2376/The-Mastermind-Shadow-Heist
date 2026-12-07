@@ -161,8 +161,9 @@ Finished levels unlock in **Chapters**, where you can replay them. Replays never
 | Classic mode (the original single mission, choose your team) | `python main.py --classic` |
 | Watch the whole story play itself (text) | `python main.py --demo` |
 | Start straight in a level (testing) | `python main.py --graphical --field 2.3` |
-| Watch the Story (3D Auto-Play) | Main menu: **WATCH THE STORY**, then choose Emma or Ryan (F11 pause, F12 stop). Real infected hunt the robot player; it hides, holds its breath or outruns them |
-| Auto-Play one level | **WATCH THE STORY → ONE LEVEL** (or HQ: **AUTO-PLAY ONE LEVEL (CHOOSE)**): pick Emma or Ryan and any level 1.1 to 3.3. The demo starts at that level. Buttons: REPLAY LEVEL, STOP: OTHER LEVEL, RETURN TO MENU. See `docs/CAMERA_DEMO_PORTRAIT_SOUND_UPDATE.md` |
+| Watch the Story (3D Auto-Play, Developer Mode) | Main menu: **WATCH THE STORY**, then choose Emma or Ryan (F11 pause, F12 stop). Real infected hunt the robot player; it hides, holds its breath or outruns them |
+| Developer Mode | The game opens in **Player Mode**. Use **SWITCH TO DEVELOPER** (top-right corner) to show Auto-Play, every level, all characters and the developer tools. **SWITCH TO PLAYER** goes back. See `docs/PHASE1_UPGRADE_REPORT.md` |
+| Auto-Play one level (Developer Mode) | **WATCH THE STORY → ONE LEVEL** (or HQ: **AUTO-PLAY ONE LEVEL (CHOOSE)**): pick Emma or Ryan and any level 1.1 to 3.3. The demo starts at that level. Buttons: REPLAY LEVEL, STOP: OTHER LEVEL, RETURN TO MENU. See `docs/CAMERA_DEMO_PORTRAIT_SOUND_UPDATE.md` |
 
 The opening cinematic plays each time the 3D game starts. Skip it with Enter, Space, Esc or a click. To skip it
 always, set `MASTERMIND_SKIP_OPENING=1`. The ending cinematic plays once after THE END.
@@ -239,6 +240,15 @@ pipeline (Mesa llvmpipe; see [Known limitations](#known-limitations)) by `script
 | ![Room](docs/screenshots/15_gameplay_emma_room.jpg) The default elevated third-person camera | ![Overhead view](docs/screenshots/28_overhead_view.jpg) Eagle-eye (overhead) view |
 | ![Map](docs/screenshots/16_full_map.jpg) Full map and minimap legend | ![Puzzle](docs/screenshots/17_puzzle.jpg) A puzzle terminal |
 | ![First person](docs/screenshots/28b_first_person_view.jpg) First-person view (V or zoom in) | ![Early warning](docs/screenshots/33_zombie_early_warning.jpg) Early warning: arrow, distance, zombie symbol on the minimap |
+
+### Phase 1 upgrade: modes, menus, Field Guide, briefings
+
+| | |
+|---|---|
+| ![Player Mode menu](docs/screenshots/40_menu_player_mode.jpg) Main menu in Player Mode (the default) | ![Developer Mode menu](docs/screenshots/41_menu_developer_mode.jpg) Developer Mode: Auto-Play and tools |
+| ![Settings](docs/screenshots/42_settings_redesign.jpg) Settings: one page, five groups | ![Briefing](docs/screenshots/43_mission_briefing.jpg) Mission briefing: situation, team, route |
+| ![Field Guide](docs/screenshots/44_field_guide.jpg) Field Guide (first-time tutorial) | ![NEXT pointer](docs/screenshots/45_next_goal_pointer.jpg) NEXT pointer and the MENU (Tab) button |
+| ![In-game menu](docs/screenshots/46_game_menu.jpg) In-game menu (Tab) | ![Characters](docs/screenshots/47_characters_readable.jpg) Characters: larger, easier-to-read text |
 
 ### Survival and horror
 

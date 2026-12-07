@@ -86,14 +86,16 @@ class MenuScreens:
         self.popup_title = ""
         return True
 
-    def popup(self, title: str, lines: list[str], buttons: list[tuple[str, Any]]) -> None:
-        """A centred dark panel over a dimmed screen that blocks clicks behind it. Esc closes it (same as CANCEL)."""
+    def popup(self, title: str, lines: list[str], buttons: list[tuple[str, Any]], columns: int = 0) -> None:
+        """A centred dark panel over a dimmed screen that blocks clicks behind it. Esc closes it (same as CANCEL).
+        columns > 0 (Phase 1 upgrade): the buttons are laid out in a grid of that many columns (a menu)."""
         self.close_popup()
         a = self.aspect
         veil = DirectFrame(frameColor=(0, 0, 0, 0.88), frameSize=(-a, a, -1, 1), parent=self.aspect2d, state=DGG.NORMAL)
         veil.setBin("gui-popup", 60)
         half_w = min(1.05, a - 0.15)
-        height = 0.36 + 0.065 * len(lines)
+        rows = (len(buttons) + columns - 1) // columns if columns else 1
+        height = 0.36 + 0.065 * len(lines) + 0.13 * (rows - 1)
         top = height / 2 + 0.06
         box = DirectFrame(frameColor=(0.04, 0.0, 0.01, 1.0), frameSize=(-half_w, half_w, -height / 2 - 0.08, top),
                           parent=veil)
@@ -103,11 +105,13 @@ class MenuScreens:
         for k, line in enumerate(lines):
             OnscreenText(text=line, pos=(-half_w + 0.08, top - 0.22 - k * 0.065), scale=0.042, fg=theme.TEXT,
                          font=self.fonts.text, align=TextNode.ALeft, parent=box, wordwrap=(2 * half_w - 0.16) / 0.042)
-        n = len(buttons)
-        bw = min(0.55, (2 * half_w - 0.2 - 0.05 * (n - 1)) / max(1, n))
+        n = columns or len(buttons)
+        bw = min(0.55 if not columns else 0.90, (2 * half_w - 0.2 - 0.05 * (n - 1)) / max(1, n))
         for k, (label, fn) in enumerate(buttons):
-            x = -((bw + 0.05) * n - 0.05) / 2 + bw / 2 + k * (bw + 0.05)
-            self._mbutton(label, fn, x, -height / 2 + 0.0, bw, 0.10, 0.045, style="solid" if k == 0 else "small",
+            col, row = (k % columns, k // columns) if columns else (k, 0)
+            x = -((bw + 0.05) * n - 0.05) / 2 + bw / 2 + col * (bw + 0.05)
+            y = top - 0.22 - 0.065 * len(lines) - 0.08 - row * 0.13 if columns else -height / 2 + 0.0
+            self._mbutton(label, fn, x, y, bw, 0.10, 0.045, style="solid" if k == 0 else "small",
                           font=self.fonts.text, parent=box)
         self._popup_nodes = [veil]
         self.popup_title = title
@@ -181,14 +185,16 @@ class MenuScreens:
         self.console.setText(self._render(state, wide=True))  # kept for tests and screen readers (not drawn)
         self.heading.setText("MAIN MENU")  # (hidden here; kept for tests and screen readers)
         save = self.manager.campaign_save.progress
-        key = ("menu", id(state), round(a, 2), len(state.options), save, self.autoplay is None)
+        dev = bool(getattr(self.manager, "dev_mode", False))
+        key = ("menu", id(state), round(a, 2), len(state.options), save, self.autoplay is None, dev)
         if key == self._screen_key:
             return
         self._screen_key = key
         self._clear_buttons()
         self._clear_cards()
         self._title_block(0.72, 0.13)
-        self._label(self._dashboard_line(), 0, 0.47, 0.046, theme.TEXT)
+        self._status_band(0.47)
+        self._label(self._dashboard_line(), 0, 0.47, 0.046, theme.WHITE)
         index = {getattr(o, "label", str(o)): str(i + 1) for i, o in enumerate(state.options)}
         items: list[tuple[str, Any, list]] = []
         if settings.TEXT_MENU_CONTINUE in index:
@@ -198,8 +204,8 @@ class MenuScreens:
             items.append(("CHAPTERS", self._send, [index[settings.TEXT_MENU_CHAPTERS]]))
         if settings.TEXT_MENU_CHARACTERS in index:
             items.append(("CHARACTERS", self._send, [index[settings.TEXT_MENU_CHARACTERS]]))
-        if self.autoplay is None and getattr(self.manager, "campaign", None) is not None:
-            items.append(("WATCH THE STORY", self._watch_story_clicked, []))
+        if dev and self.autoplay is None and getattr(self.manager, "campaign", None) is not None:
+            items.append(("WATCH THE STORY", self._watch_story_clicked, []))  # Developer Mode only (spoilers)
         if settings.TEXT_MENU_TRAINING in index:
             items.append(("FIELD TRAINING", self._send, [index[settings.TEXT_MENU_TRAINING]]))
         if settings.TEXT_MENU_INSTRUCTIONS in index:
@@ -211,13 +217,33 @@ class MenuScreens:
         self._panel(-0.50, 0.50, top - step * len(items) - 0.03, top + 0.02)
         for k, (label, fn, extra) in enumerate(items):
             self._mbutton(label, fn, 0, top - 0.055 - k * step, 0.92, 0.095, 0.050, extra=extra)
-        dev = [(lab, index[key_]) for lab, key_ in (("LEVEL SELECT [TEST]", settings.TEXT_MENU_LEVEL_SELECT),
-                                                    ("WALK A LEVEL [TEST]", settings.TEXT_MENU_FIELD),
-                                                    ("TECH CHART", settings.TEXT_MENU_TECH_CHART)) if key_ in index]
-        self._label("DEVELOPER", 0, -0.80, 0.034, theme.GREY_TEXT, self.fonts.title)
-        for k, (label, cmd) in enumerate(dev):
-            x = -((0.52 + 0.04) * len(dev) - 0.04) / 2 + 0.26 + k * 0.56
+        if not dev:  # Player Mode: only what a player needs; the tools are in Developer Mode (top-right corner)
+            return
+        tools = [(lab, index[key_]) for lab, key_ in (("LEVEL SELECT [TEST]", settings.TEXT_MENU_LEVEL_SELECT),
+                                                      ("WALK A LEVEL [TEST]", settings.TEXT_MENU_FIELD),
+                                                      ("TECH CHART", settings.TEXT_MENU_TECH_CHART)) if key_ in index]
+        self._label("DEVELOPER TOOLS", 0, -0.80, 0.034, theme.AMBER, self.fonts.title)
+        for k, (label, cmd) in enumerate(tools):
+            x = -((0.52 + 0.04) * len(tools) - 0.04) / 2 + 0.26 + k * 0.56
             self._mbutton(label, self._send, x, -0.88, 0.52, 0.07, 0.034, extra=[cmd], style="small", fg=theme.GREY_TEXT)
+
+    def _status_band(self, y: float) -> None:
+        """Phase 1 upgrade: the status line on the main menu sits on a dark band with thin red edges and a slow, faint
+        red glow moving along it, so it reads clearly over the moving backdrop."""
+        from direct.interval.IntervalGlobal import LerpPosInterval, Sequence
+        a = self.aspect
+        w = min(1.30, a - 0.2)
+        band = DirectFrame(frameColor=(0.02, 0.0, 0.0, 0.72), frameSize=(-w, w, y - 0.045, y + 0.06), parent=self.aspect2d)
+        DirectFrame(frameColor=(0.55, 0.04, 0.05, 0.9), frameSize=(-w, w, y + 0.056, y + 0.06), parent=band)
+        DirectFrame(frameColor=(0.55, 0.04, 0.05, 0.9), frameSize=(-w, w, y - 0.045, y - 0.041), parent=band)
+        glow = DirectFrame(frameColor=(0.75, 0.06, 0.06, 0.09), frameSize=(-0.22, 0.22, y - 0.041, y + 0.056),
+                           parent=band, pos=(-w + 0.22, 0, 0))
+        glow.setTransparency(True)
+        anim = Sequence(LerpPosInterval(glow, 5.0, (w - 0.22, 0, 0), blendType="easeInOut"),
+                        LerpPosInterval(glow, 5.0, (-w + 0.22, 0, 0), blendType="easeInOut"))
+        anim.loop()
+        self._frames = getattr(self, "_frames", []) + [band]
+        self._band_anims = getattr(self, "_band_anims", []) + [anim]
 
     def _dashboard_line(self) -> str:
         campaign = self.manager.campaign
@@ -308,6 +334,112 @@ class MenuScreens:
         self.close_popup()
         self.start_autoplay(getattr(self, "_level_demo_lead", "emma"), level=code)
 
+    # ----- Phase 1 upgrade: the mission briefing as a picture page ---------------------------------------------------
+    def _briefing_screen(self, state: Any) -> None:
+        """The level's briefing before the 3D level: a picture of the real level (with its infected) behind, the mission
+        and level centred in bold, how far you are in the story, the situation, the route (start, checkpoints in order,
+        goal) and what clears the level, then ONE big button into the 3D level. Every word comes from the briefing."""
+        self._enter_mode("briefing")
+        a = self.aspect
+        session = self.manager.session
+        code = session.level_code
+        self.console.setText("\n".join(theme.clean_screen(self._render(state, wide=True))))  # tests / screen readers
+        self.heading.setText("MISSION BRIEFING")
+        dev = bool(getattr(self.manager, "dev_mode", False))
+        key = ("briefing", id(state), round(a, 2), dev)
+        if key == self._screen_key:
+            return
+        self._screen_key = key
+        self._clear_buttons()
+        self._clear_cards()
+        self._set_backdrop(f"briefing/level_{code.replace('.', '_')}.jpg")
+        campaign = self.manager.campaign
+        mission_def, _level = campaign.find_level(code)
+        codes = list(campaign.level_codes())
+        index = codes.index(code)
+        tabs = {t.key: t for t in getattr(state, "tabs", ()) or ()}
+
+        def lines_of(tab: str, heading: str | None = None) -> list[str]:
+            t = tabs.get(tab)
+            if t is None:
+                return []
+            return [l for sec in t.sections if heading is None or sec.heading == heading for l in sec.lines]
+
+        # a dark band from the top and a dark panel at the bottom so the text reads over the picture
+        shade = DirectFrame(frameColor=(0.0, 0.0, 0.0, 0.25), frameSize=(-a, a, -1, 1), parent=self.aspect2d)
+        top_band = DirectFrame(frameColor=(0.02, 0.0, 0.0, 0.80), frameSize=(-a, a, 0.42, 1), parent=self.aspect2d)
+        DirectFrame(frameColor=(0.60, 0.04, 0.05, 1), frameSize=(-a, a, 0.415, 0.42), parent=self.aspect2d)
+        self._frames = getattr(self, "_frames", []) + [shade, top_band]
+        self._label(f"MISSION {mission_def.number}  -  {mission_def.title.upper()}", 0, 0.86, 0.046, theme.RED_TEXT,
+                    self.fonts.title)
+        self._label(f"LEVEL {code}", 0, 0.70, 0.11, theme.WHITE, self.fonts.title)
+        self._label(state.mission.title.upper(), 0, 0.58, 0.064, theme.WHITE, self.fonts.title)
+        # progress: nine pips, this level lit
+        pip_w = 0.075
+        x0 = -(pip_w + 0.02) * len(codes) / 2
+        for k, c in enumerate(codes):
+            colour = theme.RED if k < index else ((0.95, 0.75, 0.25, 1) if k == index else (0.25, 0.22, 0.22, 1))
+            pip = DirectFrame(frameColor=colour, frameSize=(0, pip_w, 0, 0.018), parent=self.aspect2d,
+                              pos=(x0 + k * (pip_w + 0.02), 0, 0.485))
+            self._frames.append(pip)
+        self._label(f"LEVEL {index + 1} OF {len(codes)}   |   MISSION {mission_def.number} OF {len(campaign.missions)}"
+                    f"   |   DIFFICULTY: {str(getattr(state.mission, 'difficulty', '')).upper() or '-'}",
+                    0, 0.44, 0.034, theme.TEXT, self.fonts.title)
+        # the situation (story text, exactly) on the left; the route and the goal on the right
+        half = a - 0.10
+        left_r = -0.04
+        panel_l = DirectFrame(frameColor=(0.03, 0.0, 0.01, 0.74), frameSize=(-half, left_r, -0.66, 0.34),
+                              parent=self.aspect2d)
+        panel_r = DirectFrame(frameColor=(0.03, 0.0, 0.01, 0.74), frameSize=(left_r + 0.06, half, -0.66, 0.34),
+                              parent=self.aspect2d)
+        self._frames += [panel_l, panel_r]
+        self._label("THE SITUATION", -half + 0.06, 0.26, 0.046, theme.RED_TEXT, self.fonts.title, TextNode.ALeft)
+        situation = " ".join(lines_of("situation"))
+        self._label(situation, -half + 0.06, 0.18, 0.040, theme.WHITE, self.fonts.text, TextNode.ALeft,
+                    wrap=(left_r - (-half) - 0.12) / 0.040)
+        team = lines_of("people")
+        if team:
+            self._label("YOUR TEAM", -half + 0.06, -0.28, 0.040, theme.RED_TEXT, self.fonts.title, TextNode.ALeft)
+            for k, line in enumerate(team[:3]):
+                self._label(line.split(".")[0] + ".", -half + 0.06, -0.35 - k * 0.07, 0.032, theme.TEXT, self.fonts.text,
+                            TextNode.ALeft, wrap=(left_r - (-half) - 0.12) / 0.032)
+        rx = left_r + 0.12
+        self._label("YOUR ROUTE", rx, 0.26, 0.046, theme.RED_TEXT, self.fonts.title, TextNode.ALeft)
+        places = lines_of("objectives", "PLACES")
+        for k, line in enumerate(places):
+            kind, _, place = line.partition(" ")
+            kind = line[:12].strip()
+            place = line[12:].strip() or place
+            y = 0.17 - k * 0.085
+            colour = theme.GREEN if kind.startswith("GOAL") else (theme.AMBER if kind.startswith("CHECK") else theme.WHITE)
+            dot = DirectFrame(frameColor=colour, frameSize=(-0.016, 0.016, -0.016, 0.016), parent=self.aspect2d,
+                              pos=(rx + 0.02, 0, y + 0.012))
+            dot.setR(45)
+            self._frames.append(dot)
+            if k < len(places) - 1:
+                link = DirectFrame(frameColor=(0.5, 0.45, 0.45, 0.8), frameSize=(-0.003, 0.003, -0.07, -0.02),
+                                   parent=self.aspect2d, pos=(rx + 0.02, 0, y + 0.012))
+                self._frames.append(link)
+            self._label(kind, rx + 0.07, y, 0.034, colour, self.fonts.title, TextNode.ALeft)
+            self._label(place, rx + 0.40, y, 0.040, theme.WHITE, self.fonts.text, TextNode.ALeft)
+        clear = [l for l in lines_of("clear") if "submit your route" not in l.lower()]
+        y = 0.17 - len(places) * 0.085 - 0.04
+        self._label("TO CLEAR THE LEVEL", rx, y, 0.040, theme.RED_TEXT, self.fonts.title, TextNode.ALeft)
+        for k, line in enumerate(clear):
+            self._label("-  " + line, rx, y - 0.07 - k * 0.062, 0.034, theme.TEXT, self.fonts.text, TextNode.ALeft,
+                        wrap=(half - rx - 0.05) / 0.034)
+        # the actions: one big way in; the guide; developer extras only in Developer Mode
+        go = self._mbutton("ENTER THE LEVEL  >   (Enter)", self._explore, 0, -0.80, 0.95, 0.12, 0.056, style="solid",
+                           font=self.fonts.title)
+        self.briefing_start_button = go
+        self._mbutton("FIELD GUIDE: CONTROLS  (K)", self.show_controls_help, -a + 0.50, -0.80, 0.70, 0.09, 0.036,
+                      style="solid", font=self.fonts.text)
+        if dev:
+            self._mbutton("CLASSIC ROUTE PLANNER", self._route_planner, a - 0.50, -0.80, 0.70, 0.09, 0.036,
+                          style="solid", font=self.fonts.text)
+        self._label("The infected follow SOUND: walk or sneak, and do not run unless you must.", 0, -0.93, 0.034,
+                    theme.GREY_TEXT, self.fonts.text)
+
     # ----- stage cards (ChapterSelectState) -------------------------------------------------------------------------
     def stage_cards(self, state: Any) -> list[dict]:
         """Every level of the story for the shown lead: completed / available / locked (the same rules as the state)."""
@@ -319,7 +451,7 @@ class MenuScreens:
         for mission in campaign.missions:
             for level in mission.levels:
                 kind = kinds.get(level.code)
-                status = {"replay": "completed", "continue": "available"}.get(kind, "locked")
+                status = {"replay": "completed", "continue": "available", "dev": "open"}.get(kind, "locked")
                 cards.append({"code": level.code, "mission": mission.number, "mission_title": mission.title,
                               "title": load_mission(level.path).title, "status": status,
                               "command": options.get(level.code)})
@@ -400,7 +532,7 @@ class MenuScreens:
 
     def _stage_card(self, card: dict, x0: float, top: float, w: float, h: float) -> None:
         status = card["status"]
-        edge = {"completed": GREEN_EDGE, "available": theme.RED, "locked": GREY}[status]
+        edge = {"completed": GREEN_EDGE, "available": theme.RED, "locked": GREY, "open": theme.AMBER}[status]
         colours = ((0.05, 0.02, 0.02, 0.78), (0.30, 0.03, 0.04, 0.92), (0.18, 0.02, 0.03, 0.9), (0.04, 0.04, 0.04, 0.6))
         b = DirectButton(frameSize=(0, w, -h, 0), frameColor=colours, relief=DGG.FLAT, pos=(x0, 0, top),
                          command=self._card_clicked, extraArgs=[card], parent=self.aspect2d,
@@ -417,7 +549,7 @@ class MenuScreens:
                      fg=GREY if dim else theme.TEXT, font=self.fonts.text, align=TextNode.ALeft, parent=b,
                      wordwrap=(w - 0.08) / 0.038)
         badge = {"completed": "COMPLETED  -  REPLAY", "available": "AVAILABLE  -  CONTINUE",
-                 "locked": "LOCKED"}[status]
+                 "locked": "LOCKED", "open": "DEVELOPER  -  PLAY"}[status]
         OnscreenText(text=badge, pos=(0.04, -h + 0.05), scale=0.034, fg=edge, font=self.fonts.title,
                      align=TextNode.ALeft, parent=b)
         if status == "locked":
@@ -525,7 +657,7 @@ class MenuScreens:
                 v = y / 127.0  # 0 top .. 1 bottom
                 for x in range(64):
                     u = abs(x / 63.0 - 0.5) * 2
-                    alpha = max(0.0, 1 - u ** 2) * (0.10 + 0.22 * v)
+                    alpha = max(0.0, 1 - u ** 2) * (0.20 + 0.36 * v)  # Phase 1 upgrade: a brighter spotlight
                     img.setXelA(x, y, 0.95, 0.80, 0.70, alpha)
             tex = Texture("coll-spot")
             tex.load(img)
@@ -573,8 +705,8 @@ class MenuScreens:
             label, done = "LEVELS LED", state.led[entry.cid]
         else:
             label, done = "STORY LEVELS WITH THEM", len(facts["levels"])
-        self._ctext(parent, label, l + 0.02, 0.33, 0.028, theme.GREY_TEXT, self.fonts.title)
-        self._ctext(parent, "-" if locked else f"{done}/{total}", r - 0.02, 0.33, 0.028, theme.WHITE, self.fonts.title,
+        self._ctext(parent, label, l + 0.02, 0.33, 0.034, theme.TEXT, self.fonts.title)
+        self._ctext(parent, "-" if locked else f"{done}/{total}", r - 0.02, 0.33, 0.034, theme.WHITE, self.fonts.title,
                    TextNode.ARight)
         self._cbar(parent, l + 0.02, r - 0.02, 0.29, 0 if locked else done / max(1, total), theme.RED, 0.016)
         rows = (("FIRST MET", "-" if locked else (entry.first_seen.split(" (")[0] or "-")),
@@ -584,8 +716,8 @@ class MenuScreens:
             top = 0.22 - k * 0.105
             self._cbox(parent, l + 0.02, r - 0.02, top - 0.085, top, fill=(0.03, 0.0, 0.0, 0.7),
                       edge=(0.55, 0.05, 0.06, 0.9), line=0.003)
-            self._ctext(parent, name, l + 0.05, top - 0.055, 0.030, theme.TEXT, self.fonts.title)
-            self._ctext(parent, value if len(value) <= 24 else value[:23] + "...", r - 0.05, top - 0.055, 0.030,
+            self._ctext(parent, name, l + 0.05, top - 0.058, 0.036, theme.WHITE, self.fonts.title)
+            self._ctext(parent, value if len(value) <= 24 else value[:23] + "...", r - 0.05, top - 0.058, 0.036,
                        theme.AMBER if not locked else GREY, self.fonts.text, TextNode.ARight)
         # abilities
         y = -0.15
@@ -593,7 +725,7 @@ class MenuScreens:
                     parent=parent)
         DirectFrame(frameColor=(0.45, 0.05, 0.06, 0.9), frameSize=(r - w * 0.30, r - 0.02, y - 0.002, y + 0.002),
                     parent=parent)
-        self._ctext(parent, "ABILITIES", (l + r) / 2, y - 0.012, 0.030, theme.WHITE, self.fonts.title, TextNode.ACenter)
+        self._ctext(parent, "ABILITIES", (l + r) / 2, y - 0.014, 0.038, theme.WHITE, self.fonts.title, TextNode.ACenter)
         tiles = self._abilities(entry)
         tw = (w - 0.04 - 0.04 * 2) / 3
         for k, (glyph, name, level) in enumerate(tiles[:3]):
@@ -604,8 +736,8 @@ class MenuScreens:
                 self._lock_icon(tile, x0 + tw / 2, -0.31, 0.045)
             else:
                 self._ctext(tile, glyph, x0 + tw / 2, -0.335, 0.075, theme.AMBER, self.fonts.title, TextNode.ACenter)
-            self._ctext(parent, "?" if locked else name, x0 + tw / 2, -0.47, 0.026, theme.TEXT, self.fonts.text,
-                       TextNode.ACenter, wrap=tw / 0.026)
+            self._ctext(parent, "?" if locked else name, x0 + tw / 2, -0.475, 0.032, theme.WHITE, self.fonts.title,
+                       TextNode.ACenter, wrap=tw / 0.032)
             for d in range(5):  # five pips under each ability (filled by its strength out of 10)
                 on = not locked and d < round(level / 2)
                 DirectFrame(frameColor=theme.AMBER if on else (0.25, 0.22, 0.22, 0.9),
@@ -635,13 +767,13 @@ class MenuScreens:
         self._ctext(parent, letter, cx, 0.625, 0.10, theme.WHITE, self.fonts.title, TextNode.ACenter)
         box = self._cbox(parent, l + 0.02, r - 0.02, 0.06, 0.50, fill=(0.03, 0.0, 0.0, 0.70), edge=theme.RED,
                         line=0.004)
-        self._ctext(box, "SKILL FILE", l + 0.06, 0.445, 0.030, theme.GREY_TEXT, self.fonts.title)
+        self._ctext(box, "SKILL FILE", l + 0.06, 0.445, 0.036, theme.AMBER, self.fonts.title)
         skills = dict(entry.skills)
         for k, name in enumerate(("logic", "technology", "analysis", "observation")):
             y = 0.37 - k * 0.085
             value = skills.get(name)
-            self._ctext(box, name.upper(), l + 0.06, y, 0.028, theme.TEXT, self.fonts.title)
-            self._ctext(box, "-" if entry.locked or value is None else f"{value}/10", r - 0.06, y, 0.028,
+            self._ctext(box, name.upper(), l + 0.06, y, 0.034, theme.WHITE, self.fonts.title)
+            self._ctext(box, "-" if entry.locked or value is None else f"{value}/10", r - 0.06, y, 0.034,
                        theme.AMBER if value is not None and not entry.locked else GREY, self.fonts.title,
                        TextNode.ARight)
             self._cbar(box, l + 0.06, r - 0.06, y - 0.03, 0 if entry.locked or value is None else value / 10.0,
@@ -650,7 +782,7 @@ class MenuScreens:
             self._ctext(box, "No skill file: known only from the story.", cx, 0.09, 0.026, theme.GREY_TEXT,
                        align=TextNode.ACenter)
         # biography, or what the story has shown of them
-        self._ctext(parent, "BIOGRAPHY" if entry.bio else "IN THE STORY", l + 0.02, -0.02, 0.030, theme.GREY_TEXT,
+        self._ctext(parent, "BIOGRAPHY" if entry.bio else "IN THE STORY", l + 0.02, -0.02, 0.040, theme.AMBER,
                    self.fonts.title)
         if entry.locked:
             text = "Not met yet. This character appears later in the story."
@@ -660,13 +792,13 @@ class MenuScreens:
             facts = state.facts(entry.cid)
             where = ", ".join(facts["levels"]) or "the story so far"
             text = f"Appears in: {where}." + (f" First heard in {entry.first_seen}." if entry.first_seen else "")
-        self._ctext(parent, text, l + 0.02, -0.09, 0.033, theme.TEXT if not entry.locked else GREY,
-                   wrap=(r - l - 0.04) / 0.033)
+        self._ctext(parent, text, l + 0.02, -0.10, 0.040, theme.WHITE if not entry.locked else GREY,
+                   wrap=(r - l - 0.04) / 0.040)
         if not entry.locked and entry.bio:
             facts = state.facts(entry.cid)
             if facts["levels"]:
-                self._ctext(parent, "SEEN IN LEVELS  " + "  ".join(facts["levels"]), l + 0.02, -0.62, 0.028,
-                           theme.AMBER, self.fonts.title, wrap=(r - l - 0.04) / 0.028)
+                self._ctext(parent, "SEEN IN LEVELS  " + "  ".join(facts["levels"]), l + 0.02, -0.66, 0.036,
+                           theme.AMBER, self.fonts.title, wrap=(r - l - 0.04) / 0.036)
 
     def _collection_roster(self, state: Any, a: float) -> None:
         """Bottom: one tile per character (portrait, or a padlock while locked); the chosen one is outlined red."""
@@ -965,7 +1097,58 @@ class MenuScreens:
         self.assist_arrow.setR(math.degrees(math.atan2(sx, sy)))
         self.assist_arrow.show()
 
+    def _goal_hud(self, state: Any) -> None:
+        """Phase 1 upgrade: NEXT: <place>, an arrow turned towards it (relative to the camera) and the distance."""
+        if not hasattr(self, "goal_arrow"):
+            return
+        goal = state.next_goal() if hasattr(state, "next_goal") else None
+        self.goal_now = goal
+        if goal is None:
+            self.goal_arrow.hide()
+            self.goal_text.setText("")
+            return
+        sim = state.sim
+        dx, dy = goal["tile"][0] + 0.5 - sim.player.x, goal["tile"][1] + 0.5 - sim.player.y
+        yaw = math.radians(self.view.cam_yaw)
+        wx, wy = dx, -dy
+        sx = wx * math.cos(yaw) - wy * math.sin(yaw)
+        sy = wx * math.sin(yaw) + wy * math.cos(yaw)
+        metres = math.hypot(dx, dy) * 1.6
+        here = math.hypot(dx, dy) < 1.4
+        self.goal_arrow.setR(math.degrees(math.atan2(sx, sy)))
+        self.goal_arrow.show() if not here else self.goal_arrow.hide()
+        text = f"NEXT:  {goal['label'].upper()}" + ("   -   YOU ARE THERE" if here else f"   {metres:.0f} m")
+        self.goal_text.setText(text)
+        width = self.goal_text.textNode.getWidth() * 0.040
+        cx = 0.33  # between the level panel (left) and the minimap (right)
+        self.goal_text.setPos(cx - width / 2 + 0.03, 0.872)
+        self.goal_arrow.setPos(cx - width / 2 - 0.03, 0, 0.885)
+        # entering a room: its name in large letters for a moment (and whether it is a checkpoint or has a terminal)
+        room = getattr(state, "current_room", None)
+        if room != getattr(self, "_banner_room", None):
+            self._banner_room = room
+            if room is not None and hasattr(state, "mission"):
+                tags = []
+                if room in getattr(state.mission, "checkpoints", ()):
+                    tags.append(f"CHECKPOINT {list(state.mission.checkpoints).index(room) + 1}")
+                if any(r == room for _t, r in sim.level.terminals):
+                    tags.append("TERMINAL HERE (E)")
+                if sim.level.exit is not None and sim.room_at(sim.level.exit) == room:
+                    tags.append("EXIT HERE")
+                self.room_banner.setText(state.mission.name_of(room).upper() + ("\n" + "   |   ".join(tags) if tags else ""))
+                self._banner_time = 2.6
+        t = getattr(self, "_banner_time", 0.0)
+        if t > 0:
+            self._banner_time = t - 1 / 30
+            self.room_banner.setAlphaScale(min(1.0, t / 0.6))
+        elif self.room_banner.getText():
+            self.room_banner.setText("")
+
     def _hide_survival_hud(self) -> None:
+        if hasattr(self, "goal_arrow"):
+            self.goal_arrow.hide()
+            self.goal_text.setText("")
+            self.room_banner.setText("")
         if hasattr(self, "threat_arrow"):
             self.threat_arrow.hide()
             self.threat_text.setText("")
@@ -1018,6 +1201,25 @@ class MenuScreens:
         self.threat_text = OnscreenText(text="", pos=(0, -0.66), scale=0.046, fg=(1.0, 0.55, 0.45, 1),
                                         font=self.fonts.title, align=TextNode.ACenter, parent=self.aspect2d,
                                         mayChange=True, shadow=(0, 0, 0, 0.95), bg=(0.12, 0.0, 0.0, 0.75))
+        # Phase 1 upgrade: the "NEXT" pointer at the top: where to go now (checkpoint, terminal or exit) and how far
+        img = PNMImage(64, 64, 4)
+        img.alphaFill(0)
+        for y in range(64):
+            for x in range(64):
+                if (y < 34 and abs(x - 31.5) <= (y - 2) * 0.62) or (34 <= y < 60 and abs(x - 31.5) <= 7):
+                    img.setXelA(x, y, 0.45, 1.0, 0.55, 1.0)
+        tex = Texture("goal-arrow")
+        tex.load(img)
+        self.goal_arrow = OnscreenImage(image=tex, pos=(0, 0, 0.885), scale=0.035, parent=self.aspect2d)
+        self.goal_arrow.setTransparency(TransparencyAttrib.MAlpha)
+        self.goal_text = OnscreenText(text="", pos=(0.06, 0.872), scale=0.040, fg=(0.80, 1.0, 0.82, 1),
+                                      font=self.fonts.title, align=TextNode.ALeft, parent=self.aspect2d, mayChange=True,
+                                      shadow=(0, 0, 0, 0.95), bg=(0.0, 0.06, 0.02, 0.70))
+        self.goal_now = None
+        self.room_banner = OnscreenText(text="", pos=(0, 0.36), scale=0.070, fg=(0.97, 0.95, 0.93, 1),
+                                        font=self.fonts.title, align=TextNode.ACenter, parent=self.aspect2d,
+                                        mayChange=True, shadow=(0, 0, 0, 0.95))
+        self.room_banner.setTransparency(TransparencyAttrib.MAlpha)
         self.threat_now: list = []
         self._threat_heard: dict[str, float] = {}
         self._threat_sound_at = -99.0

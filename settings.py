@@ -104,6 +104,11 @@ ENEMY_SPEED_SCALE: Final[float] = 0.90
 # this many tiles is announced (on-screen arrow + distance, a soft sound, a ring on the minimap) before it is on them.
 THREAT_WARNING_RANGE: Final[float] = 8.0
 ENEMY_SIGHT_RANGE: Final[float] = 7.0  # tiles (halved when the player sneaks)
+# Phase 1 upgrade (7 Dec 2026), SOUND FIRST: the infected find you mainly by the noise you make (walking a little,
+# running a lot; sneaking, standing still and hiding make none). Sight only works very close: it notices you by sight
+# within ENEMY_DETECT_SIGHT tiles; an infected already chasing you keeps you in view up to ENEMY_CHASE_SIGHT tiles.
+ENEMY_DETECT_SIGHT: Final[float] = 1.5
+ENEMY_CHASE_SIGHT: Final[float] = 4.0
 ENEMY_FOV_DEGREES: Final[float] = 110.0
 ENEMY_CLOSE_SENSE: Final[float] = 1.2  # tiles: an infected this close notices you even behind its back
 ENEMY_ATTACK_RANGE: Final[float] = 0.9
@@ -116,23 +121,27 @@ ENEMY_PATH_MAX_EXPANSIONS: Final[int] = 4000
 ENEMY_STUCK_TIME: Final[float] = 1.5
 
 # --- Zombie update (30 Nov 2026): breathing, stealth (C / hold) and four infected types ----------------------------
-ENEMY_BREATH_RANGE: Final[float] = 2.5  # tiles: an infected this close hears the player breathing, even through walls
+ENEMY_BREATH_RANGE: Final[float] = 1.5  # tiles: an infected this close hears the player breathing, even through walls
+# (Phase 1 upgrade, sound first: was 2.5; standing still and quiet is now safe unless an infected is right next to you)
 STEALTH_KEY: Final[str] = "c"  # the 3D window key; the text game uses the command `hold`
 STEALTH_CORRIDOR_SECONDS: Final[float] = 30.0  # protection started in a corridor lasts this long (or until a room)
 STEALTH_ROOM_NOTICE_SECONDS: Final[float] = 30.0  # shown countdown in a room (protection lasts until you leave it)
 STEALTH_COOLDOWN_SECONDS: Final[float] = 60.0  # after protection ends, before it can be used again
-SCREAMER_LOUDNESS: Final[float] = 16.0  # the Screamer's scream (sound-map units): alerts infected nearby
-SCREAMER_COOLDOWN: Final[float] = 8.0  # seconds between two screams
+SCREAMER_LOUDNESS: Final[float] = 12.0  # the Screamer's scream (sound-map units): alerts infected nearby
+SCREAMER_COOLDOWN: Final[float] = 12.0  # seconds between two screams
+# (Phase 1 upgrade, Mission 3 balance: the scream was 16.0 every 8 s; the Strong infected heard 1.5x and searched 14 s)
 SCREAMER_TURN_DEGREES_PER_SECOND: Final[float] = 40.0  # a Screamer stands still and slowly looks around
 # Per type: speed factor, sight range (tiles, halved when sneaking), search time (s), hearing factor, stationary.
 ZOMBIE_TYPES: Final[dict[str, dict[str, float]]] = {
     "normal": {"speed": 1.0, "sight": 7.0, "search": 8.0, "hearing": 1.0, "stationary": 0.0},
     "fast": {"speed": 1.25, "sight": 5.0, "search": 8.0, "hearing": 1.0, "stationary": 0.0},
-    "strong": {"speed": 0.85, "sight": 7.0, "search": 14.0, "hearing": 1.5, "stationary": 0.0},
+    "strong": {"speed": 0.85, "sight": 7.0, "search": 10.0, "hearing": 1.25, "stationary": 0.0},
     "screamer": {"speed": 0.0, "sight": 7.0, "search": 8.0, "hearing": 1.0, "stationary": 1.0},
 }
 # --- Delivery A (4 Dec 2026): hiding spots, the survival assistant, bleeding ------------------------------------------
-HIDING_SPOTS_PER_LEVEL: Final[int] = 3  # at most this many per level, in different rooms (never the start/exit room)
+# Phase 1 upgrade: a hiding locker in EVERY room except the start room (where holding your breath already protects
+# you until you leave it). Was: at most 3 per level, never in the start or exit room.
+HIDING_SPOTS_PER_LEVEL: Final[int] = 99
 HIDING_DISCOVER_RANGE: Final[float] = 3.5  # tiles, with line of sight: the spot is noticed and stays on the map
 HIDING_TOO_CLOSE: Final[float] = 1.5  # an infected this close that is chasing you sees you get in: hiding fails
 HIDE_KEY: Final[str] = "h"  # the 3D window; the text game uses `hide` (and `hide` again to come out)
@@ -140,7 +149,10 @@ TREAT_KEY: Final[str] = "t"  # the 3D window; the text game uses `treat`
 BLOOD_MAX: Final[float] = 100.0
 BLEED_PER_SECOND: Final[float] = 1.6  # about a minute from full to collapse
 BLEED_RUN_FACTOR: Final[float] = 1.5  # running makes it worse
-TREATMENTS_PER_LEVEL: Final[int] = 1  # ONE treatment per level attempt; nothing refills it (a restart starts afresh)
+TREATMENTS_PER_LEVEL: Final[int] = 1  # treatments you start a level attempt with (a restart starts afresh)
+# Phase 1 upgrade: every puzzle you solve gives one more treatment (a medical kit in the terminal room), up to this many
+TREATMENTS_PER_PUZZLE: Final[int] = 1
+TREATMENTS_MAX: Final[int] = 3
 ASSISTANT_DANGER_RANGE: Final[float] = 5.0  # tiles: an infected this close that could see you soon counts as danger
 # The types per patrol slot, by how many infected a level has (= the mission number: 1, 2, 3). Routes are unchanged.
 ZOMBIE_TYPES_BY_COUNT: Final[dict[int, tuple[str, ...]]] = {

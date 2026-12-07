@@ -109,8 +109,10 @@ class CharacterCollectionState(State):
 def collection_reveals(manager: StateManager) -> dict[str, int]:
     """What the collection may show: the profile's reveals, plus what earlier progress proves was seen (profiles from
     before Delivery A did not record reveals)."""
-    from story.collection import reveals_from_progress
+    from story.collection import ORDER, reveals_from_progress
     campaign = manager.campaign
+    if getattr(manager, "dev_mode", False):  # Developer Mode: every character, fully revealed (spoilers on purpose)
+        return {cid: 2 for cid in ORDER}
     found = dict(getattr(manager.profile, "revealed", {}) or {})
     done: set[str] = set()
     for lead in campaign.leads:
@@ -284,10 +286,13 @@ class ChapterSelectState(OptionsState):
                     self.unlocked.append((level.code, "replay"))
                 elif level.code == nxt:
                     self.unlocked.append((level.code, "continue"))
+                elif getattr(manager, "dev_mode", False):
+                    self.unlocked.append((level.code, "dev"))  # Developer Mode: every level open (played like a replay)
         self._options = []
         for code, kind in self.unlocked:
             title = load_mission(campaign.find_level(code)[1].path).title
-            label = f"Level {code}  {title}  " + ("(replay)" if kind == "replay" else "(continue the story)")
+            label = f"Level {code}  {title}  " + {"replay": "(replay)", "dev": "(developer: play)"}.get(
+                kind, "(continue the story)")
             self._options.append(MenuOption(label, (lambda c=code, k=kind: self._start(c, k))))
         other = [c for c in campaign.leads if c != self.lead_id]
         for c in other:

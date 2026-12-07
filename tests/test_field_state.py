@@ -224,6 +224,7 @@ def test_pause_freezes_everything_and_resume_continues():
     assert state.sim.player.tile != here
 
 
+@pytest.mark.usefixtures("classic_senses")  # Phase 1 upgrade: an infected that sees from afar (earlier ranges)
 def test_a_dangerous_run_stops_a_multi_step_command_at_the_first_alarm():
     manager, ui, state = start_field("3.1")
     enemy = state.sim.enemies[0]

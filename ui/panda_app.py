@@ -83,6 +83,7 @@ def make_app(manager: StateManager, headless: bool = False, size: tuple[int, int
     at start and the ending after THE END (default: in a real window only; tests call play_cinematic themselves)."""
     _configure(headless, size)
     app = MastermindApp(manager)
+    app.headless = headless
     app.cinematics_enabled = (not headless) if cinematics is None else cinematics
     if app.cinematics_enabled and os.environ.get("MASTERMIND_SKIP_OPENING") != "1":
         app.play_cinematic("opening")
@@ -215,8 +216,9 @@ class MastermindApp(MenuScreens, ShowBase):
         self.accept("f9", self._volume, ["narration", 0.1])
         self.accept("f10", self.toggle_settings)
         self.accept("m", self._toggle_map)
-        self.accept("tab", self._toggle_map)
+        self.accept("tab", self.toggle_game_menu)
         self.accept("j", self.toggle_journal)
+        self.accept("k", self.show_controls_help)  # Phase 1 upgrade: the controls and survival guide, any time
         self.accept("window-event", self._window_event)
         self.taskMgr.add(self._frame, "mastermind-frame")
         self.refresh()
@@ -353,6 +355,9 @@ class MastermindApp(MenuScreens, ShowBase):
             self._backdrop_name = name
 
     def _clear_buttons(self) -> None:
+        for anim in getattr(self, "_band_anims", []):
+            anim.finish()
+        self._band_anims = []
         for b in self._buttons + getattr(self, "_frames", []):
             b.destroy()
         self._buttons = []
@@ -610,6 +615,9 @@ class MastermindApp(MenuScreens, ShowBase):
             return "cinematic"
         state = self.manager.current
         name = type(state).__name__
+        if getattr(self, "_guide", None) is not None:
+            self._guide.close()
+            return "guide"
         if self._settings_open:
             self.toggle_settings()
             return "settings"
@@ -660,6 +668,8 @@ class MastermindApp(MenuScreens, ShowBase):
             self.next_line()
         elif self._mode == "intro" and not self._popup_nodes:
             self.submit("")
+        elif self._mode == "briefing" and not self._popup_nodes and getattr(self, "_guide", None) is None:
+            self._explore()  # Phase 1 upgrade: Enter on the briefing goes straight into the level
 
     def _advance_click(self) -> None:
         if self.skip_cinematic():
@@ -688,6 +698,53 @@ class MastermindApp(MenuScreens, ShowBase):
         self.show_toast(self.audio.toggle_mute())
 
     # ----- sound settings (mouse) ----------------------------------------------------------------------------
+    # ----- Phase 1 upgrade: the Field Guide (controls and survival rules, illustrated) -----------------------------
+    def show_controls_help(self, page: int = 0) -> None:
+        """Open the Field Guide (K, MENU -> CONTROLS, or by itself before a first-time player's first level)."""
+        from ui.field_guide import FieldGuide
+        if getattr(self, "_guide", None) is not None:
+            return
+        self.close_popup()
+        self._guide = FieldGuide(self, self.aspect2d, page, on_close=self._guide_closed)  # the level waits meanwhile
+
+    def _guide_closed(self) -> None:
+        self._guide = None
+        from ui import crash_guard
+        crash_guard.save_pref("field_guide_seen", True)
+        self._screen_key = None
+
+    def _maybe_first_guide(self, state) -> None:  # noqa: ANN001
+        """Before the very first level a player starts, show the Field Guide once (not during Auto-Play; not in the
+        automatic tests, unless MASTERMIND_GUIDE=1)."""
+        if self.autoplay is not None or getattr(self, "_guide", None) is not None or getattr(self, "_guide_checked", False):
+            return
+        self._guide_checked = True
+        if getattr(self, "headless", False) and os.environ.get("MASTERMIND_GUIDE") != "1":
+            return
+        from ui import crash_guard
+        if not crash_guard.load_pref("field_guide_seen", False):
+            self.show_controls_help(0)
+
+    def toggle_game_menu(self) -> None:
+        """Phase 1 upgrade: the in-game MENU: every in-level option in one clear list, each with its key."""
+        if self.popup_title == "MENU":
+            self.close_popup()
+            return
+        state = self.manager.current
+        if not isinstance(state, FieldState):
+            return
+        def run(fn, *args):  # noqa: ANN001, ANN202
+            return lambda: (self.close_popup(), fn(*args))
+        self.popup("MENU", ["Everything you can do in a level. The key in brackets does the same at any time."],
+                   [("MAP  (M)", run(self._toggle_map)), ("JOURNAL / CLUES  (J)", run(self.toggle_journal)),
+                    ("SOUND & SETTINGS", run(self.toggle_settings)), ("CAMERA VIEW  (V)", run(self._cycle_camera)),
+                    ("CONTROLS  (K)", run(self.show_controls_help)), ("PAUSE  (P)", run(self.field_action, Action.PAUSE)),
+                    ("CLOSE", self.close_popup)], columns=2)
+
+    def _cycle_camera(self) -> None:
+        self.view.toggle_camera_mode()
+        self.show_toast(f"CAMERA: {CAMERA_NAMES[self.view.camera_mode]}", 2.0)
+
     def toggle_settings(self) -> None:
         """A panel with four volume sliders (music, effects, dialogue, narration), mute and auto-advance."""
         if self._settings_open:
@@ -706,74 +763,107 @@ class MastermindApp(MenuScreens, ShowBase):
         if isinstance(state, FieldState) and state.sim.state.name == "RUNNING":
             state.sim.pause()
             self._paused_by_settings = True
+        self._settings_panel()
+
+    # Phase 1 upgrade: one clear settings page in five labelled groups. Every control is a real, working button or
+    # slider with a one-line explanation under it. The same controls and the same saved preferences as before.
+    def _settings_panel(self) -> None:
         f = self.fonts
-        frame = DirectFrame(frameColor=(0.05, 0.0, 0.01, 1.0), frameSize=(-self.aspect, self.aspect, -1, 1),
+        a = self.aspect
+        frame = DirectFrame(frameColor=(0.04, 0.0, 0.01, 1.0), frameSize=(-a, a, -1, 1),
                             parent=self.aspect2d, state=DGG.NORMAL)  # covers (and blocks clicks on) the screen behind
         frame.setBin("gui-popup", 80)  # above every menu label: nothing shows through
         self._settings_nodes.append(frame)
-        OnscreenText(text="SOUND", pos=(-0.85, 0.48), scale=0.08, fg=theme.WHITE, font=f.title, align=TextNode.ALeft,
-                     parent=frame)
+        DirectFrame(frameColor=(0.55, 0.04, 0.05, 1), frameSize=(-a, a, 0.80, 0.806), parent=frame)
+        OnscreenText(text="SETTINGS", pos=(-a + 0.12, 0.85), scale=0.085, fg=theme.WHITE, font=f.title,
+                     align=TextNode.ALeft, parent=frame)
+        OnscreenText(text="Every change works at once and is kept for the next time you play.", pos=(-a + 0.62, 0.86),
+                     scale=0.034, fg=theme.GREY_TEXT, font=f.text, align=TextNode.ALeft, parent=frame)
+        close = DirectButton(text="CLOSE  (ESC)", text_font=f.title, text_scale=0.042, text_fg=theme.WHITE,
+                             frameSize=(-0.20, 0.20, -0.04, 0.065), frameColor=_BTN_COLOURS, relief=DGG.FLAT,
+                             pos=(a - 0.28, 0, 0.855), command=self.toggle_settings, parent=frame, clickSound=self._click)
+        self._settings_nodes.append(close)
+        col_w = min(1.15, a - 0.15)
+        left, right = -a + 0.10, 0.06
+
+        def group(title: str, hint: str, x: float, y: float) -> None:
+            DirectFrame(frameColor=(0.55, 0.04, 0.05, 1), frameSize=(x, x + 0.008, y - 0.055, y + 0.03), parent=frame)
+            OnscreenText(text=title, pos=(x + 0.03, y - 0.03), scale=0.052, fg=theme.WHITE, font=f.title,
+                         align=TextNode.ALeft, parent=frame)
+            OnscreenText(text=hint, pos=(x + 0.03 + len(title) * 0.034, y - 0.028), scale=0.030, fg=theme.GREY_TEXT,
+                         font=f.text, align=TextNode.ALeft, parent=frame)
+
+        def describe(text: str, x: float, y: float) -> None:
+            OnscreenText(text=text, pos=(x, y), scale=0.031, fg=(0.80, 0.76, 0.74, 1), font=f.text, align=TextNode.ALeft,
+                         parent=frame, wordwrap=(col_w - 0.05) / 0.031)
+
+        def button(text: str, fn, x: float, y: float, width: float, extra=None) -> DirectButton:  # noqa: ANN001
+            b = DirectButton(text=text, text_font=f.text, text_scale=0.040, text_fg=theme.WHITE, text_align=TextNode.ALeft,
+                             text_pos=(0.03, -0.013), frameSize=(0, width, -0.04, 0.055), frameColor=_BTN_COLOURS,
+                             relief=DGG.FLAT, pos=(x, 0, y), command=fn, extraArgs=extra or [], parent=frame,
+                             clickSound=self._click, rolloverSound=self._hover)
+            self._settings_nodes.append(b)
+            return b
+
         self.settings_sliders = {}
-        for k, (label, chan) in enumerate((("Music", "music"), ("Sound effects", "sfx"), ("Dialogue (characters)", "dialogue"),
-                                           ("Narration (narrator)", "narration"))):
-            y = 0.30 - k * 0.19
-            OnscreenText(text=label, pos=(-0.85, y - 0.015), scale=0.05, fg=theme.TEXT, font=f.text, align=TextNode.ALeft,
+
+        def slider(label: str, chan: str, x: float, y: float, note: str) -> None:
+            OnscreenText(text=label, pos=(x, y - 0.012), scale=0.042, fg=theme.WHITE, font=f.text, align=TextNode.ALeft,
                          parent=frame)
-            val = OnscreenText(text=f"{round(self.audio.get_volume(chan) * 100)}%", pos=(0.86, y - 0.015), scale=0.05,
-                               fg=theme.RED_TEXT, font=f.text, align=TextNode.ARight, parent=frame, mayChange=True)
-            slider = DirectSlider(range=(0, 1), value=self.audio.get_volume(chan), pageSize=0.1, scale=0.42,
-                                  pos=(0.25, 0, y), parent=frame, thumb_frameColor=(0.85, 0.1, 0.1, 1),
-                                  frameColor=(0.25, 0.05, 0.06, 1), thumb_relief=DGG.FLAT)
-            slider["command"] = self._slider_moved
-            slider["extraArgs"] = [chan, slider, val]
-            self.settings_sliders[chan] = slider
-        y = -0.48
-        for label, fn, x in ((("MUTE: ON" if self.audio.muted else "MUTE: OFF"), self._mute_button, -0.85),
-                             (("AUTO-ADVANCE: ON" if self.auto_advance else "AUTO-ADVANCE: OFF"), self._auto_button, -0.35),
-                             ("CLOSE", self.toggle_settings, 0.45)):
-            b = DirectButton(text=label, text_font=f.text, text_scale=0.045, text_fg=theme.WHITE, text_align=TextNode.ALeft,
-                             text_pos=(0.03, -0.015), frameSize=(0, 0.46 if label != "CLOSE" else 0.4, -0.045, 0.06),
-                             frameColor=_BTN_COLOURS, relief=DGG.FLAT, pos=(x, 0, y), command=fn, parent=frame,
-                             clickSound=self._click)
-            self._settings_nodes.append(b)
-        # Delivery A: the optional survival assistant (advice only: it never moves the player)
-        on = FieldState.assistant_enabled
-        b = DirectButton(text="SURVIVAL ASSISTANT: ON" if on else "SURVIVAL ASSISTANT: OFF", text_font=f.text,
-                         text_scale=0.045, text_fg=theme.WHITE, text_align=TextNode.ALeft, text_pos=(0.03, -0.015),
-                         frameSize=(0, 0.96, -0.045, 0.06), frameColor=_BTN_COLOURS, relief=DGG.FLAT, pos=(-0.85, 0, -0.66),
-                         command=self._assistant_button, parent=frame, clickSound=self._click)
-        self.assistant_button = b
-        self._settings_nodes.append(b)
+            val = OnscreenText(text=f"{round(self.audio.get_volume(chan) * 100)}%", pos=(x + col_w - 0.02, y - 0.012),
+                               scale=0.042, fg=theme.RED_TEXT, font=f.title, align=TextNode.ARight, parent=frame,
+                               mayChange=True)
+            sl = DirectSlider(range=(0, 1), value=self.audio.get_volume(chan), pageSize=0.1, scale=0.30,
+                              pos=(x + col_w * 0.62, 0, y), parent=frame, thumb_frameColor=(0.85, 0.1, 0.1, 1),
+                              frameColor=(0.25, 0.05, 0.06, 1), thumb_relief=DGG.FLAT)
+            sl["command"] = self._slider_moved
+            sl["extraArgs"] = [chan, sl, val]
+            self.settings_sliders[chan] = sl
+            describe(note, x, y - 0.06)
+
+        # ---- left column: SOUND and VOICE
+        y = 0.66
+        group("SOUND", "what you hear", left, y)
+        slider("Music", "music", left, y - 0.13, "The background music of menus, levels and the ending.")
+        slider("Sound effects", "sfx", left, y - 0.26, "Footsteps, doors, zombies, alarms, puzzle sounds.")
+        button("MUTE: ON" if self.audio.muted else "MUTE: OFF", self._mute_button, left, y - 0.375, 0.50)
+        describe("Turns every sound off or on at once (F5 key).", left + 0.55, y - 0.385)
+        y = 0.12
+        group("VOICE", "the characters and the narrator", left, y)
+        slider("Dialogue (characters)", "dialogue", left, y - 0.13, "The voices of Emma, Ryan and the others.")
+        slider("Narration (narrator)", "narration", left, y - 0.26, "The narrator who reads the story screens.")
+        button("AUTO-ADVANCE: ON" if self.auto_advance else "AUTO-ADVANCE: OFF", self._auto_button, left, y - 0.375, 0.50)
+        describe("ON: the story moves to the next line by itself. OFF: press SPACE / click.", left + 0.55, y - 0.385)
+        # ---- right column: DISPLAY, SURVIVAL MODE, ADVANCED
+        y = 0.66
+        group("DISPLAY", "what you see", right, y)
         level = self.view.brightness
-        b = DirectButton(text=f"BRIGHTNESS: {'#' * (level + 1)}{'-' * (BRIGHTNESS_LEVELS - 1 - level)}  ( [ / ] )",
-                         text_font=f.text, text_scale=0.045, text_fg=theme.WHITE, text_align=TextNode.ALeft,
-                         text_pos=(0.03, -0.015), frameSize=(0, 0.98, -0.045, 0.06), frameColor=_BTN_COLOURS,
-                         relief=DGG.FLAT, pos=(0.17, 0, -0.66), command=self._brightness_step, extraArgs=[1],
-                         parent=frame, clickSound=self._click)
+        bar = "#" * (level + 1) + "-" * (BRIGHTNESS_LEVELS - 1 - level)
+        b = button(f"BRIGHTNESS: {bar}  ( [ / ] )", self._brightness_step, right, y - 0.12, col_w * 0.75, [1])
         self.brightness_button = b
-        self._settings_nodes.append(b)
-        # Delivery B: camera view and scare effects
-        for label, fn, x in (("CAMERA: " + CAMERA_NAMES[self.view.camera_mode], self._camera_button, -0.85),
-                             ("SCARE EFFECTS: " + ("ON" if self.view.scare_effects else "OFF"), self._scare_button, 0.17)):
-            b = DirectButton(text=label, text_font=f.text, text_scale=0.040, text_fg=theme.WHITE, text_align=TextNode.ALeft,
-                             text_pos=(0.03, -0.015), frameSize=(0, 0.98, -0.045, 0.06), frameColor=_BTN_COLOURS,
-                             relief=DGG.FLAT, pos=(x, 0, -0.82), command=fn, parent=frame, clickSound=self._click)
-            self._settings_nodes.append(b)
-            if fn == self._camera_button:
-                self.camera_button = b
-            else:
-                self.scare_button = b
+        describe(f"Level {level + 1} of {BRIGHTNESS_LEVELS}. Click to make the levels lighter (it wraps round to the "
+                 "darkest). In a level: [ darker, ] lighter.", right, y - 0.19)
+        self.camera_button = button("CAMERA: " + CAMERA_NAMES[self.view.camera_mode], self._camera_button, right,
+                                    y - 0.30, col_w * 0.75)
+        describe("Third person (behind you), Eagle Eye (from above, the whole room) or first person. V in a level.",
+                 right, y - 0.37)
+        y = 0.12
+        group("SURVIVAL MODE", "help while you play", right, y)
+        on = FieldState.assistant_enabled
+        self.assistant_button = button("SURVIVAL ASSISTANT: ON" if on else "SURVIVAL ASSISTANT: OFF",
+                                       self._assistant_button, right, y - 0.12, col_w * 0.75)
+        describe("Short advice on screen when the infected are near (hide, hold your breath, treat a wound). It "
+                 "never moves you.", right, y - 0.19)
+        self.scare_button = button("SCARE EFFECTS: " + ("ON" if self.view.scare_effects else "OFF"),
+                                   self._scare_button, right, y - 0.30, col_w * 0.75)
+        describe("Sudden apparitions and screen shakes. Turn OFF for a calmer game.", right, y - 0.37)
+        y = -0.42
+        group("ADVANCED", "graphics", right, y)
         from ui import crash_guard
         safe = crash_guard.safe_mode_saved()
-        b = DirectButton(text="GRAPHICS: SAFE MODE (restart to apply)" if safe else "GRAPHICS: FULL (shadows, fog)",
-                         text_font=f.text, text_scale=0.034, text_fg=theme.WHITE, text_align=TextNode.ALeft,
-                         text_pos=(0.03, -0.012), frameSize=(0, 1.0, -0.04, 0.05), frameColor=_BTN_COLOURS,
-                         relief=DGG.FLAT, pos=(-0.50, 0, -0.93), command=self._graphics_button, parent=frame,
-                         clickSound=self._click)
-        self.graphics_button = b
-        self._settings_nodes.append(b)
-        OnscreenText(text=f"Now: {self.pipeline.reason}", pos=(0, -0.985), scale=0.026, fg=theme.GREY_TEXT,
-                     font=f.text, align=TextNode.ACenter, parent=frame)
+        self.graphics_button = button("GRAPHICS: SAFE MODE (restart to apply)" if safe else "GRAPHICS: FULL (shadows, fog)",
+                                      self._graphics_button, right, y - 0.12, col_w * 0.75)
+        describe(f"SAFE MODE uses simpler graphics for older computers. Now: {self.pipeline.reason}", right, y - 0.19)
 
     def _graphics_button(self) -> None:
         from ui import crash_guard
@@ -899,7 +989,7 @@ class MastermindApp(MenuScreens, ShowBase):
         if isinstance(state, FieldState):
             self._update_mouse_look(state)
             self._autoplay_camera(state, dt)
-            if not self._doc_open:
+            if not self._doc_open and getattr(self, "_guide", None) is None:  # the Field Guide holds the level still
                 state.tick(dt, self.move_vector(), self.move_mode())
             self.refresh(light=True, dt=dt)
             self._update_horror_fx(state, dt)
@@ -911,6 +1001,8 @@ class MastermindApp(MenuScreens, ShowBase):
         self.menu_bg.update(dt)
         if self._howto is not None:
             self._howto.update(dt)
+        if getattr(self, "_guide", None) is not None:
+            self._guide.update(dt)
         self._animate_intro(dt)
         self._animate_collection(dt)
         self._animate_character_card(dt)
@@ -1017,6 +1109,7 @@ class MastermindApp(MenuScreens, ShowBase):
                 self.field_nodes.update({eid: body.root for eid, body in self.view.enemies.items()})
                 self._built_for = state
                 self._report_model_problems()
+                self._maybe_first_guide(state)
                 self._last_enemy_states = {}
                 self._last_solved = state.solved
                 self._close_document()
@@ -1025,6 +1118,7 @@ class MastermindApp(MenuScreens, ShowBase):
             self._field_hud(state)
             self._survival_hud(state)
             self._threat_hud(state)
+            self._goal_hud(state)
             self.map.documents = self.view.documents
             fx, fy = state.sim.player.facing if getattr(state.sim.player, "facing", None) else (0.0, -1.0)
             self.map.update(state, math.degrees(math.atan2(-fx, -fy)), self.aspect)
@@ -1035,6 +1129,7 @@ class MastermindApp(MenuScreens, ShowBase):
             self._built_for = None
             self.hud.setText("")
             self._screen(state)
+        self._update_mode_chip(state, in_field)
         self.audio.play_music(self._cue(state))
         self._save_notice()
 
@@ -1108,8 +1203,8 @@ class MastermindApp(MenuScreens, ShowBase):
         self.brand.setPos(-a + 0.06, 0.92)
         self.toast.setPos(a - 0.06, 0.92)
         self.controls.setPos(-a + 0.06, -0.965)
-        self.brand.show() if mode != "field" and mode not in MENU_MODES else self.brand.hide()
-        self.controls.hide() if mode in MENU_MODES else self.controls.show()
+        self.brand.show() if mode not in ("field", "briefing") and mode not in MENU_MODES else self.brand.hide()
+        self.controls.hide() if mode in MENU_MODES or mode == "briefing" else self.controls.show()
         if mode != "field":
             self.alert.setText("")
             self.prompt.setText("")
@@ -1140,6 +1235,8 @@ class MastermindApp(MenuScreens, ShowBase):
             self._card_screen(state)
         elif name.startswith("Puzzle"):
             self._puzzle_screen(state)
+        elif name == "MissionBriefingState" and getattr(self.manager, "session", None) is not None:
+            self._briefing_screen(state)  # Phase 1 upgrade: a picture page with one way into the 3D level
         else:
             self._text_screen(state)
 
@@ -1275,7 +1372,7 @@ class MastermindApp(MenuScreens, ShowBase):
         else:
             self._set_backdrop("bg_main.png")
         key = ("text", id(state), len(getattr(state, "options", ()) or ()), getattr(state, "selected_index", None),
-               getattr(state, "cursor", None), getattr(state, "lead_id", None), getattr(state, "field_mode", None))
+               getattr(state, "cursor", None), getattr(state, "lead_id", None), getattr(state, "field_mode", None), self.dev_mode)
         if key != self._screen_key:
             self._screen_key = key
             self._clear_buttons()
@@ -1285,7 +1382,8 @@ class MastermindApp(MenuScreens, ShowBase):
                 self._menu_buttons(state, right + 0.08, 0.62, a - right - 0.14)
             if syndrome is not None:
                 self._buttons += self._syndrome_cards(syndrome, -a + 0.10, right - 0.05, 0.40, -0.82)
-            if name == "HeadquartersState" and self.autoplay is None and getattr(self.manager, "campaign", None) is not None:
+            if name == "HeadquartersState" and self.dev_mode and self.autoplay is None and \
+                    getattr(self.manager, "campaign", None) is not None:
                 y = 0.62 - 0.12 * len(self._buttons) - 0.10
                 self._button("WATCH THE STORY (AUTO-PLAY): EMMA", self.start_autoplay, right + 0.08, y,
                              a - right - 0.14, scale=0.040, extra=["emma"])
@@ -1626,6 +1724,67 @@ class MastermindApp(MenuScreens, ShowBase):
         self._autoplay_nodes = []
         self.audio.stop_voice()
         self._switch_manager(*ap.original)
+        self.refresh()
+
+    # ----- Phase 1 upgrade: Player Mode / Developer Mode --------------------------------------------------------------
+    MODE_CHIP_SCREENS = ("menu", "chapters", "collection", "text")
+
+    @property
+    def dev_mode(self) -> bool:
+        return bool(getattr(self.manager, "dev_mode", False))
+
+    def _update_mode_chip(self, state, in_field: bool) -> None:  # noqa: ANN001
+        """The small switch in the top-right corner of the menu screens: which mode is on, and a button to change it.
+        The game always starts in Player Mode."""
+        show = (not in_field and self.autoplay is None and self._mode in self.MODE_CHIP_SCREENS
+                and getattr(self.manager, "campaign", None) is not None)
+        key = (show, self.dev_mode, round(self.aspect, 2))
+        if key == getattr(self, "_mode_chip_key", None):
+            return
+        self._mode_chip_key = key
+        for node in getattr(self, "_mode_chip_nodes", []):
+            node.destroy()
+        self._mode_chip_nodes = []
+        if not show:
+            return
+        a = self.aspect
+        dev = self.dev_mode
+        badge = DirectLabel(text="DEVELOPER MODE" if dev else "PLAYER MODE", text_font=self.fonts.title,
+                            text_scale=0.034, text_fg=theme.AMBER if dev else theme.WHITE,
+                            frameColor=(0.35, 0.18, 0.02, 0.85) if dev else (0.30, 0.02, 0.03, 0.85),
+                            frameSize=(-0.21, 0.21, -0.025, 0.045), pos=(a - 0.72, 0, 0.945), parent=self.aspect2d)
+        switch = DirectButton(text="SWITCH TO PLAYER" if dev else "SWITCH TO DEVELOPER", text_font=self.fonts.text,
+                              text_scale=0.030, text_fg=theme.WHITE, frameSize=(-0.25, 0.25, -0.025, 0.045),
+                              frameColor=_BTN_COLOURS, relief=DGG.FLAT, pos=(a - 0.27, 0, 0.945),
+                              command=self.toggle_dev_mode, parent=self.aspect2d,
+                              clickSound=self._click, rolloverSound=self._hover)
+        for n in (badge, switch):
+            n.setBin("gui-popup", 10)
+        self._mode_chip_nodes = [badge, switch]
+
+    def toggle_dev_mode(self) -> None:
+        if self.dev_mode:
+            self.set_dev_mode(False)
+            return
+        self.popup("SWITCH TO DEVELOPER MODE?", [
+            "Developer Mode shows EVERYTHING: every character, every level, the whole story (spoilers!), the test tools,",
+            "Auto-Play (the full story or one level) and the demo video. Levels played from here are like replays:",
+            "your saved game is not changed. Switch back with SWITCH TO PLAYER in the same corner."],
+            [("SWITCH TO DEVELOPER", lambda: (self.close_popup(), self.set_dev_mode(True))), ("CANCEL", self.close_popup)])
+
+    def set_dev_mode(self, on: bool) -> None:
+        self.manager.dev_mode = bool(on)
+        state = self.manager.current
+        name = type(state).__name__
+        # screens that show mode-dependent content are rebuilt so the change is seen at once
+        if name in ("ChapterSelectState", "CharacterCollectionState"):
+            from core.extra_states import ChapterSelectState, CharacterCollectionState
+            if name == "ChapterSelectState":
+                self.manager.switch(ChapterSelectState(self.manager, state._paths, state.lead_id))
+            else:
+                self.manager.switch(CharacterCollectionState(self.manager))
+            self.manager.apply_pending()
+        self._screen_key = None
         self.refresh()
 
     def replay_level_demo(self) -> None:
@@ -1999,14 +2158,15 @@ class MastermindApp(MenuScreens, ShowBase):
                                   "M map   J journal   C hold breath   H hide   T treat   P pause   Alt cursor")
         self.toast.setPos(a - 0.06, -0.88)
         stopped = sim.state.name if sim.state.name in ("PAUSED", "CAUGHT") and self.autoplay is None else ""
+        if stopped == "PAUSED" and self._settings_open:
+            stopped = ""  # settings opened from a level pause it: show the settings page, not the pause menu over it
         key = ("field", id(state), round(a, 2), stopped)
         if key != self._screen_key:
             self._screen_key = key
             self._clear_buttons()
-            for k, (label, fn) in enumerate((("MAP (M)", self._toggle_map), ("JOURNAL (J)", self.toggle_journal),
-                                              ("SOUND", self.toggle_settings))):
-                self._button(label, fn, a - 0.86 + k * 0.28, 0.40, 0.26, scale=0.034)
-            self._button("PAUSE / MENU (P)", self.field_action, a - 0.86, 0.28, 0.82, scale=0.034, extra=[Action.PAUSE])
+            # Phase 1 upgrade: one MENU button in the corner opens the in-game menu (map, journal, sound, settings,
+            # camera, controls, pause); it replaces the four small buttons that were here
+            self._button("MENU  (Tab)", self.toggle_game_menu, a - 0.42, 0.40, 0.38, scale=0.040)
             # Phase 4: the pause and caught screens get real buttons (resume, restart, leave)
             # Delivery A: a centred pause menu over a dimmed screen (RESUME, SETTINGS, BACK TO MAIN MENU ...)
             if stopped == "PAUSED":

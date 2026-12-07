@@ -10,6 +10,9 @@ from ui.autoplay import grid_path
 from world.enemy import EnemyState
 from world.simulation import FieldSimulation, Level, NoiseEvent, SimState
 
+# Phase 1 upgrade: these tests check the perception mechanics with the earlier (pre sound-first) ranges
+pytestmark = pytest.mark.usefixtures("classic_senses")
+
 # two rooms joined by a corridor:  room a (x 1-6) | corridor (x 7-11, y 3) | room b (x 12-17)
 ROWS = ["#" * 20]
 for _y in range(1, 6):

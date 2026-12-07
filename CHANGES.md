@@ -96,3 +96,10 @@ Decisions that differ from earlier instructions are listed in `docs/story_contin
 - Campaign: Chapter Select (unlocked / replayable levels per character, stored in the profile; replay never writes the save);
   developer Level Select unchanged and separate.
 - Tests: `tests/test_final_round.py`, more in `tests/test_gui_campaign.py`; acceptance driver `scripts/tour_gui.py`.
+
+# Phase 1 upgrade: modes, menus, Field Guide, briefings, survival
+The game opens in Player Mode; Developer Mode is switched in the top-right corner. Settings are one page with five
+groups; the in-game MENU (Tab) replaces the four field buttons. New Field Guide tutorial (`ui/field_guide.py`), new
+mission briefing with rendered art (`scripts/make_briefing_art.py`), NEXT goal pointer and room banner. The infected
+now find the player mainly by sound; lockers in every room except the start; a treatment for each solved puzzle. The
+third-person camera also checks the room models' own walls. Details: `docs/PHASE1_UPGRADE_REPORT.md`.
