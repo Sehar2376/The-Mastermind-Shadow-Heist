@@ -220,8 +220,10 @@ class MastermindApp(MenuScreens, ShowBase):
         self.accept("m", self._toggle_map)
         self.accept("tab", self.toggle_game_menu)
         self.accept("j", self.toggle_journal)
-        self.accept("page_down", lambda: self._notebook.next_page() if self._notebook is not None else None)
-        self.accept("page_up", lambda: self._notebook.prev_page() if self._notebook is not None else None)
+        # one handler per page key (a second accept() on the same key replaces the first): the open Field Guide or
+        # notebook turns its page, otherwise the key zooms, as before (8 Dec 2026)
+        self.accept("page_down", self._page_key, [1])
+        self.accept("page_up", self._page_key, [-1])
         self.accept("k", self.show_controls_help)  # Phase 1 upgrade: the controls and survival guide, any time
         self.accept("window-event", self._window_event)
         self.taskMgr.add(self._frame, "mastermind-frame")
@@ -324,7 +326,7 @@ class MastermindApp(MenuScreens, ShowBase):
                      self.hud_status, self.alert, self.prompt, self.controls, self.toast, self.entry_label):
             node.setBin("fixed", 10)
         self.doc_frame.setBin("fixed", 30)
-        for node in (self.alert, self.prompt, self.controls, self.toast):  # Phase 2: a dark box behind every HUD line
+        for node in (self.alert, self.prompt, self.controls, self.toast, self.brand):  # Phase 2: a box behind every HUD line
             self.text_box(node)
         self.doc_title.setBin("fixed", 31)
         self.doc_text.setBin("fixed", 31)
@@ -408,26 +410,11 @@ class MastermindApp(MenuScreens, ShowBase):
         self.submit(command)
 
     def _level_select_buttons(self, state, x: float, y: float, width: float) -> None:  # noqa: ANN001
-        """Developer / test mode: pick a mission or a level (highlighted), then START launches exactly that level."""
+        """Developer / test mode: the levels are drawn as tiles on the left (ui/dev_screens.py, click one); this
+        column shows the chosen level and the START / PLAY AS / MODE / BACK buttons."""
+        from ui.dev_screens import level_select_card
         chosen = state.entries[state.cursor]
-        on = ((0.62, 0.05, 0.06, 1), (0.80, 0.10, 0.10, 1), (0.70, 0.08, 0.08, 1), (0.3, 0.1, 0.1, 0.6))
-        missions = sorted({e.mission_number for e in state.entries})
-        w = (width - 0.04 * (len(missions) - 1)) / max(1, len(missions))
-        for k, number in enumerate(missions):
-            b = self._button(f"MISSION {number}", self._select_mission, x + k * (w + 0.04), y, w, scale=0.040,
-                             extra=[number])
-            if number == chosen.mission_number:
-                b["frameColor"] = on
-        for k, entry in enumerate(state.entries):
-            col = missions.index(entry.mission_number)
-            row = sum(1 for e in state.entries[:k] if e.mission_number == entry.mission_number)
-            b = self._button(f"LEVEL {entry.code}", self._select_level, x + col * (w + 0.04), y - 0.13 - row * 0.11, w,
-                             scale=0.036, extra=[k])
-            if k == state.cursor:
-                b["frameColor"] = on
-                b["text"] = f"> LEVEL {entry.code}"
-        rows = max(sum(1 for e in state.entries if e.mission_number == m) for m in missions)
-        y2 = y - 0.13 - rows * 0.11 - 0.06
+        y2 = level_select_card(self, state, x, y, width)
         self._button(f"START LEVEL {chosen.code}  (M{chosen.mission_number})", self._send, x, y2, width, scale=0.042,
                      extra=["ok"])
         self._button(f"PLAY AS: {state.lead_name.upper()}  (switch)", self._send, x, y2 - 0.12, width, scale=0.038,
@@ -436,12 +423,24 @@ class MastermindApp(MenuScreens, ShowBase):
                      self._toggle_level_mode, x, y2 - 0.24, width, scale=0.036)
         self._button("BACK", self._send, x, y2 - 0.36, width, scale=0.042, extra=["back"])
 
+    def chart_tab(self, key: str) -> None:
+        """LOGIC AND TECHNOLOGY CHART: show tab `key` (CONNECTIONS or a category)."""
+        self._chart_tab = key
+        self.audio.sfx("ui_click", 0.6)
+        self._screen_key = None
+        self.refresh()
+
+    def _chart_step(self, step: int) -> None:
+        from ui.dev_screens import TABS
+        keys = [k for k, _ in TABS]
+        now = getattr(self, "_chart_tab", "connections")
+        self.chart_tab(keys[(keys.index(now) + step) % len(keys)] if now in keys else keys[0])
+
     def _select_mission(self, number: int) -> None:
         state = self.manager.current
         index = state.first_level_of_mission(number) if hasattr(state, "first_level_of_mission") else None
         if index is not None:
             state.move_cursor_to(index)
-            self.show_toast(f"Mission {number} selected: level {state.entries[index].code}. Press START to launch it.")
             self.audio.sfx("ui_click", 0.7)
             self._screen_key = None
             self.refresh()
@@ -449,7 +448,6 @@ class MastermindApp(MenuScreens, ShowBase):
     def _select_level(self, index: int) -> None:
         state = self.manager.current
         if hasattr(state, "move_cursor_to") and state.move_cursor_to(index):
-            self.show_toast(f"Level {state.entries[index].code} selected. Press START to launch it.")
             self.audio.sfx("ui_click", 0.7)
             self._screen_key = None
             self.refresh()
@@ -464,11 +462,32 @@ class MastermindApp(MenuScreens, ShowBase):
     # ----- input ----------------------------------------------------------------------------------------------
     def press(self, key: str) -> None:
         self.held.add(key)
+        current = type(self.manager.current).__name__
+        if current == "TechChartState" and key in ("arrow_left", "arrow_right"):  # the chart: change tab
+            self._chart_step(1 if key == "arrow_right" else -1)
+            return
+        if current == "LevelSelectState" and key in ("arrow_left", "arrow_right", "arrow_up", "arrow_down"):
+            state = self.manager.current
+            step = {"arrow_up": -1, "arrow_down": 1, "arrow_left": -3, "arrow_right": 3}[key]
+            self._select_level((state.cursor + step) % len(state.entries))
+            return
+        if self._guide_open() and key in ("arrow_left", "arrow_right"):  # the Field Guide: turn its pages
+            self._guide.next() if key == "arrow_right" else self._guide.prev()
+            return
         if self._mode == "collection" and key in ("arrow_left", "arrow_right", "a", "d"):  # Delivery A: browse tiles
             state = self.manager.current
             if hasattr(state, "select"):
                 state.select(state.selected + (1 if key in ("arrow_right", "d") else -1))
                 self.refresh()
+
+    def _page_key(self, step: int) -> None:
+        """Page Down / Page Up: the next or previous page of the Field Guide or notebook; otherwise zoom."""
+        if self._guide_open():
+            self._guide.next() if step > 0 else self._guide.prev()
+        elif getattr(self, "_notebook", None) is not None:
+            self._notebook.next_page() if step > 0 else self._notebook.prev_page()
+        else:
+            self._zoom(1.18 if step > 0 else 0.85)
 
     def release(self, key: str) -> None:
         self.held.discard(key)
@@ -513,6 +532,7 @@ class MastermindApp(MenuScreens, ShowBase):
                 and state.sim.state.name == "RUNNING" and not self._doc_open and not self._settings_open
                 and not getattr(self, "_journal_open", False) and not getattr(self.map, "full", False)
                 and not getattr(self, "_popup_nodes", []) and getattr(state, "open_puzzle", None) is None
+                and not self._guide_open() and getattr(self, "_ach_screen", None) is None
                 and self._mode == "field" and "lalt" not in self.held and "ralt" not in self.held)
 
     def _update_mouse_look(self, state) -> None:  # noqa: ANN001
@@ -1077,7 +1097,7 @@ class MastermindApp(MenuScreens, ShowBase):
             if type(state_now).__name__ == "CutsceneState" and not self.audio.voice_playing():
                 from ui import story_pages
                 lines_now = list(state_now.lines)
-                line = lines_now[self._dlg_index] if lines_now else None
+                line = lines_now[self._dlg_index] if 0 <= self._dlg_index < len(lines_now) else None
                 wait = 0.6 if self._voice_started else 1.5 + len(getattr(line, "text", "")) / 16.0
                 pages = story_pages.paginate(lines_now) if lines_now else [[[0]]]
                 k = story_pages.page_of(pages, self._dlg_index)
@@ -1369,6 +1389,8 @@ class MastermindApp(MenuScreens, ShowBase):
         a red rule sweeps out under it and the words below fade in (ui/transitions.py). Nothing shows through."""
         from ui.transitions import TitleTransition
         self._enter_mode("card")
+        self._dlg_index = 0  # a card is one line: no index from the scene before survives it (8 Dec 2026 crash fix)
+        self._dlg_key = None
         a = self.aspect
         scene = state.scene
         label = getattr(scene, "label", "") or "MISSION"
@@ -1439,6 +1461,10 @@ class MastermindApp(MenuScreens, ShowBase):
         else:
             self._fit_text(lines, right - (-a + 0.05) - 0.12, 1.50, scale, 0.030 if tabular else 0.036)
         self.console.setPos(-a + 0.12, 0.64)
+        if name in ("TechChartState", "LevelSelectState"):
+            self.console.hide()  # 8 Dec 2026: these two screens are drawn (ui/dev_screens.py)
+        elif self.console.isHidden() and "console" in self._SHOWN.get(self._mode, ()):
+            self.console.show()  # back from one of them: the text screens show their text again
         self._howto_screen(state, lines, -a + 0.05, right)
         # Phase 4: every "type ..." instruction on these screens has a working box (Enter sends it)
         self.entry.setPos(right + 0.10, 0, -0.66)
@@ -1446,7 +1472,7 @@ class MastermindApp(MenuScreens, ShowBase):
         self.entry["frameSize"] = (-0.3, self.entry["width"] + 0.3, -0.45, 1.0)
         self.entry_label.setText("TYPE A COMMAND, THEN PRESS ENTER")
         self.entry_label.setPos(right + 0.10, -0.55)
-        title = getattr(state, "title", "") or name.replace("State", "")
+        title = getattr(state, "title", "") or {"LevelSelectState": "Level Select"}.get(name, name.replace("State", ""))
         self.heading.setText(str(title).upper())
         self.heading.setScale(min(0.075, (right + a - 0.1) / max(1, len(str(title)) * 0.42)))
         self.heading.setPos(-a + 0.06, 0.79)
@@ -1457,14 +1483,21 @@ class MastermindApp(MenuScreens, ShowBase):
         else:
             self._set_backdrop("bg_main.png")
         key = ("text", id(state), len(getattr(state, "options", ()) or ()), getattr(state, "selected_index", None),
-               getattr(state, "cursor", None), getattr(state, "lead_id", None), getattr(state, "field_mode", None), self.dev_mode)
+               getattr(state, "cursor", None), getattr(state, "lead_id", None), getattr(state, "field_mode", None), self.dev_mode,
+               getattr(self, "_chart_tab", "connections") if name == "TechChartState" else None, round(a, 2))
         if key != self._screen_key:
             self._screen_key = key
             self._clear_buttons()
             if name == "LevelSelectState":
+                from ui.dev_screens import LevelSelectView
+                LevelSelectView(self, state, -a + 0.05, right, 0.74, -0.86)  # 8 Dec 2026: drawn, not console text
                 self._level_select_buttons(state, right + 0.08, 0.62, a - right - 0.14)
             else:
                 self._menu_buttons(state, right + 0.08, 0.62, a - right - 0.14)
+            if name == "TechChartState":
+                from ui.dev_screens import ChartView
+                self.chart_view = ChartView(self, state, -a + 0.05, right, 0.74, -0.86,
+                                            getattr(self, "_chart_tab", "connections"))
             if syndrome is not None:
                 self._buttons += self._syndrome_cards(syndrome, -a + 0.10, right - 0.05, 0.40, -0.82)
             if name == "HeadquartersState" and self.dev_mode and self.autoplay is None and \
@@ -1705,7 +1738,7 @@ class MastermindApp(MenuScreens, ShowBase):
         session = getattr(self.manager, "session", None)
         mission = getattr(getattr(session, "mission", None), "number", None)
         if self.video_bg is not None:
-            self.video_bg.show(clip_for(mission, flashback=scene.is_flashback))
+            self.video_bg.show(clip_for(mission, flashback=scene.is_flashback, title=getattr(scene, "title", "")))
         if recording:
             heading = "AUDIO LOG  //  " + state.title.upper()
             self._journal_add("DOCUMENTS", "Audio log", state.title)
@@ -1993,6 +2026,12 @@ class MastermindApp(MenuScreens, ShowBase):
         from persistence.profile import PlayerProfile
         from ui.tutorial import TutorialOverlay, TutorialPlay
         original = (self.manager, self.ui)
+        first = self.manager.current
+        if type(first).__name__ == "TutorialState" and not getattr(first, "replay", False):
+            # 8 Dec 2026: the automatic tutorial plays once per profile. It is remembered as soon as it starts, so
+            # closing the window, an error or a skip never makes it start again on the next launch. The main menu
+            # keeps WATCH TUTORIAL for a replay at any time.
+            self.manager.profile.mark_intro_seen()
         sandbox = new_state_manager(profile=PlayerProfile(), campaign=self.manager.campaign, puzzles_required=True,
                                     campaign_save=CampaignSave(), puzzle_assist=self.manager.puzzle_assist)
         sandbox.tutorial_sandbox = True

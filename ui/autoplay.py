@@ -233,7 +233,11 @@ class AutoPlay:
             t += self._dt
             if t > 60:
                 break
-        line = state.lines[app._dlg_index] if state.lines else None
+        # The story may have moved on while the voice played (a click on NEXT, Enter or SKIP STORYLINE): the index then
+        # belongs to the scene that was shown before. Read the line safely (8 Dec 2026 crash fix).
+        lines = tuple(getattr(state, "lines", ()) or ())
+        index = getattr(app, "_dlg_index", 0)
+        line = lines[index] if 0 <= index < len(lines) else None
         text = getattr(line, "text", "")
         yield from self._wait(0.6 if app._voice_started else 1.2 + len(text) / 18.0)
 

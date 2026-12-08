@@ -47,10 +47,13 @@ class TitleTransition:
         self.rule_half = min(1.1, size * len(title) * 0.30 + 0.15)
         self.lines = []
         self._line_cols = []
+        y = -0.06
+        width = min(2 * a - 0.5, 2.6)  # long lines wrap inside the screen (8 Dec 2026: a card ran off the edge)
         for i, text in enumerate(lines):
-            t = OnscreenText(text=text, pos=(0, -0.06 - i * 0.085), scale=0.050 if i else 0.056,
-                             fg=AMBER if i == 0 else TEXT, font=app.fonts.text, align=TextNode.ACenter,
-                             parent=self.root, mayChange=True)
+            scale = 0.050 if i else 0.056
+            t = OnscreenText(text=text, pos=(0, y), scale=scale, fg=AMBER if i == 0 else TEXT, font=app.fonts.text,
+                             align=TextNode.ACenter, parent=self.root, mayChange=True, wordwrap=width / scale)
+            y -= scale * 1.25 * max(1, t.textNode.getNumRows()) + 0.03
             self.lines.append(t)
             self._line_cols.append(AMBER if i == 0 else TEXT)
         self._glow_col = (accent[0] * 0.35, accent[1] * 0.2, accent[2] * 0.2)

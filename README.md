@@ -262,6 +262,16 @@ pipeline (Mesa llvmpipe; see [Known limitations](#known-limitations)) by `script
 | ![Clue notebook](docs/screenshots/58_clue_notebook.jpg) The clue notebook, with pages | ![Puzzle](docs/screenshots/59_puzzle_screen.jpg) Puzzle screen: cards instead of terminal text |
 | ![Solved](docs/screenshots/60_puzzle_solved_stamp.jpg) ACCESS GRANTED | ![Level cleared](docs/screenshots/61_level_cleared.jpg) LEVEL CLEARED transition |
 | ![Achievements](docs/screenshots/62_achievements.jpg) Achievements | ![Level 1.2](docs/screenshots/63_level_1_2_fixed.jpg) Level 1.2 room: the speckle is gone |
+
+### Phase 2 fixes (8 Dec 2026): drawn developer screens, watermark boxes, the wrapped flashback card
+
+| | |
+|---|---|
+| ![Chart](docs/screenshots/64_logic_chart_connections.jpg) Logic chart: CONNECTIONS | ![Cards](docs/screenshots/65_logic_chart_cards.jpg) Logic chart: category cards |
+| ![Level Select](docs/screenshots/66_level_select.jpg) Level Select: mission columns | ![Card](docs/screenshots/67_card_a_little_earlier.jpg) FLASHBACK card, wrapped |
+| ![Intro](docs/screenshots/68_intro_watermark_box.jpg) Intro: title box over the watermark | ![Story page](docs/screenshots/69_story_page_box.jpg) Story page |
+
+Report: `docs/PHASE2_FIXES_REPORT.md`. Story comparison with V4: `docs/STORY_COMPARISON_V4_vs_PHASE2.md`.
 | ![Intro](docs/screenshots/48_tutorial_intro.jpg) Story introduction (1 minute) | ![Tutorial](docs/screenshots/49_tutorial_move.jpg) Tutorial: keys light up as they are used |
 | ![Tutorial card](docs/screenshots/50_tutorial_wound.jpg) Tutorial: a real infected, a real wound | ![Ready](docs/screenshots/51_tutorial_ready.jpg) The last card: REPLAY TUTORIAL or CONTINUE |
 

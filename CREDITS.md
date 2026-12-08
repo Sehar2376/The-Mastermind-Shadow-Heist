@@ -99,3 +99,14 @@ keycard, sci_fi_keycard_holder, animated_elevator, metal_door_scan, old_map). No
 - `assets/ui/exterior_erebos.jpg`: made for this project in code by `scripts/make_exterior_art.py` (no outside assets).
 - Story introduction and tutorial narration (`intro_*.ogg`, `tut2_*.ogg`): Piper, en-us-libritts-high, speaker 846
   (LibriTTS, CC BY 4.0), made by tools/gen_tutorial_voice.py.
+
+## Flashback clips (supplied by Sehar, 8 Dec 2026)
+`assets/video/flashback_*.mp4`, shortened to 20 seconds, no sound, re-encoded:
+* `flashback_home.mp4` (from `265444.mp4`) and `flashback_hospital.mp4` (from `327117.mp4`). Source and licence are not
+  known to me.
+* `flashback_lab.mp4`, `flashback_office.mp4` and `flashback_street.mp4`, from iStock preview files
+  (`istockphoto-1293151910`, `-1317564728`, `-473318553`). They carry the "iStock by Getty Images" watermark: these are
+  unlicensed previews and must be replaced with licensed files before any public release. In the game, a dark box
+  covers the watermark.
+
+None of these clips is cleared for commercial use.

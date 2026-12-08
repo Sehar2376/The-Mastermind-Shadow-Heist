@@ -68,12 +68,17 @@ class IntroSlide:
                 self.picture = self.root.attachNewNode(cm.generate())
                 self.picture.setTexture(tex)
                 self.picture.setColorScale(0.55, 0.55, 0.55, 1)
-            box = DirectFrame(frameColor=(0, 0, 0, 0.78), frameSize=(-1.05, 1.05, 0.10, 0.52), parent=self.root)
-            DirectFrame(frameColor=RED, frameSize=(-1.05, 1.05, 0.514, 0.52), parent=box)
-            OnscreenText(text=slide["kicker"], pos=(0, 0.42), scale=0.048, fg=AMBER, font=f.title,
+            from ui.video_backdrop import WATERMARKS
+            # 8 Dec 2026: on a clip with a watermark the title box sits over the mark (centre of the picture) and is
+            # almost opaque, so the mark does not show through; elsewhere it stays near the top, as before.
+            covers = kind == "video" and asset in WATERMARKS
+            low, high, alpha = (-0.27, 0.27, 0.95) if covers else (0.10, 0.52, 0.78)
+            box = DirectFrame(frameColor=(0, 0, 0, alpha), frameSize=(-1.05, 1.05, low, high), parent=self.root)
+            DirectFrame(frameColor=RED, frameSize=(-1.05, 1.05, high - 0.006, high), parent=box)
+            OnscreenText(text=slide["kicker"], pos=(0, high - 0.10), scale=0.048, fg=AMBER, font=f.title,
                          align=TextNode.ACenter, parent=self.root)
             size = min(0.13, 1.9 / max(1, len(slide["title"]) * 0.50))
-            OnscreenText(text=slide["title"], pos=(0, 0.21), scale=size, fg=WHITE, font=f.title,
+            OnscreenText(text=slide["title"], pos=(0, high - 0.31), scale=size, fg=WHITE, font=f.title,
                          align=TextNode.ACenter, parent=self.root, shadow=(0.4, 0, 0, 1))
         elif kind == "portrait":
             tex = theme.load_texture(app.loader, asset)

@@ -121,3 +121,24 @@ pages, kept per lead); 18 achievements (saved, menu screen, unlock banner); the 
 the camera so W is always up; full tactical map with legend, objectives, numbered checkpoints, route and zoom);
 level 1.2's speckled room fixed; emergency beacons; a code-built airstrip exterior for the Erebos slide; a one-minute
 story introduction before a 1:30 tutorial. Details: `docs/PHASE2_UPGRADE_REPORT.md`.
+
+# Phase 2: required fixes (8 Dec 2026)
+No story text changed: the 22 story files are the Story V4 originals, and `tests/test_story_v4_protected.py` checks
+them (`docs/STORY_COMPARISON_V4_vs_PHASE2.md`).
+- Fixed: the Auto-Play crash `IndexError: tuple index out of range` (`ui/autoplay.py`). It happened when the story moved
+  on (a click on NEXT, Enter or SKIP STORYLINE) while a line was being spoken. Title cards now reset the line number.
+- Fixed: the FLASHBACK card "A LITTLE EARLIER" ran off the screen. Card lines now wrap (`ui/transitions.py`).
+- Watermarks: the title box of the story introduction sits over the clips' watermark, and story pages get a dark box
+  there (`ui/video_backdrop.py`, `ui/story_intro.py`). The videos are not cropped.
+- Logic and Technology Chart and Level Select are now drawn (`ui/dev_screens.py`): a CONNECTIONS diagram, category
+  cards, and mission columns of level tiles. The text game shows them as before.
+- Field Guide: the mouse works (mouse look is off while it is open). The arrow keys and Page Up / Page Down turn its
+  pages. Page Up / Page Down zoom again when nothing is open.
+- Tutorial: it starts by itself only on a new profile's first launch, and is remembered as soon as it starts. WATCH
+  TUTORIAL on the main menu replays it.
+- Smaller: a box behind the top-left title line on story pages; the heading "LEVEL SELECT".
+Report: `docs/PHASE2_FIXES_REPORT.md`.
+- Flashback clips: nine story scenes play their own background clip (`SCENE_CLIPS` in `ui/video_backdrop.py`, chosen by
+  the scene's V4 title; the story files are unchanged). The Message and The Kindest Voice: a hospital ward. The Wall
+  (Ryan recruited) and The Remembered: a dark street. LOG 311 (Dr. Rourke's recording): a laboratory. The Invoice and
+  The Month I Waited: a dark office. Load-Bearing and If We Get Out: a warm home. Other scenes keep their clips.
