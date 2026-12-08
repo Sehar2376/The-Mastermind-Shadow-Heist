@@ -220,6 +220,8 @@ class MastermindApp(MenuScreens, ShowBase):
         self.accept("m", self._toggle_map)
         self.accept("tab", self.toggle_game_menu)
         self.accept("j", self.toggle_journal)
+        self.accept("page_down", lambda: self._notebook.next_page() if self._notebook is not None else None)
+        self.accept("page_up", lambda: self._notebook.prev_page() if self._notebook is not None else None)
         self.accept("k", self.show_controls_help)  # Phase 1 upgrade: the controls and survival guide, any time
         self.accept("window-event", self._window_event)
         self.taskMgr.add(self._frame, "mastermind-frame")
@@ -264,6 +266,10 @@ class MastermindApp(MenuScreens, ShowBase):
             self.backdrop.setBin("background", 0)
             self.backdrop.setDepthWrite(False)
         # Phase 4: the mission's group (lead + companions) behind present-day dialogue pages; own-work renders
+        from ui.video_backdrop import VideoBackdrop
+        self.video_bg = VideoBackdrop(self)  # Phase 2: the story video clips behind the story pages
+        self._story_nodes: list = []
+        self._story_fade = 1.0
         self.group_art = OnscreenImage(image=theme.load_texture(self.loader, "glow_red.png"), parent=self.aspect2d)
         self.group_art.setBin("background", 1)
         self.group_art.setDepthWrite(False)
@@ -318,6 +324,8 @@ class MastermindApp(MenuScreens, ShowBase):
                      self.hud_status, self.alert, self.prompt, self.controls, self.toast, self.entry_label):
             node.setBin("fixed", 10)
         self.doc_frame.setBin("fixed", 30)
+        for node in (self.alert, self.prompt, self.controls, self.toast):  # Phase 2: a dark box behind every HUD line
+            self.text_box(node)
         self.doc_title.setBin("fixed", 31)
         self.doc_text.setBin("fixed", 31)
         self._click = self.audio._load("sfx", "ui_click")
@@ -331,7 +339,7 @@ class MastermindApp(MenuScreens, ShowBase):
                                       align=TextNode.ALeft, parent=self.disc_frame, mayChange=True, wordwrap=1.68 / 0.045)
         self.disc_frame.hide()
         self._disc_time = 0.0
-        self.journal: dict[str, list[tuple[str, str]]] = {"CLUES": [], "DOCUMENTS": [], "PHOTOGRAPHS": [], "NOTES": []}
+        self._notebook = None  # Phase 2: the clue notebook (ui/notebook.py) while it is open
         self._journal_nodes: list = []
         self._journal_tab = "CLUES"
         self._journal_open = False
@@ -591,7 +599,13 @@ class MastermindApp(MenuScreens, ShowBase):
         state = self.manager.current
         if not isinstance(state, FieldState) or self.entry["focus"] or self._doc_open:
             return
+        hiding_before = state.sim.in_hiding is not None
         done = state.hide() if what == "hide" else state.treat()
+        if done and self._achievements_count():
+            if what == "treat":
+                self.achievements.unlock("treat")
+            elif not hiding_before:
+                self.achievements.unlock("hide")
         self.audio.sfx("ui_click" if done else "ui_back", 0.6)
         self.show_toast(state.messages[-1].upper()[:90], 3.0)
         self.refresh()
@@ -601,7 +615,10 @@ class MastermindApp(MenuScreens, ShowBase):
         state = self.manager.current
         if not isinstance(state, FieldState) or self.entry["focus"] or self._doc_open:
             return
+        hunted = any(e.state.name in ("CHASE", "ATTACK") for e in state.sim.enemies)
         started = state.hold_breath()
+        if started and hunted and self._achievements_count():
+            self.achievements.unlock("breath")
         self.audio.sfx("ui_click" if started else "ui_back", 0.6)
         self.show_toast(("HOLDING YOUR BREATH" if started else state.messages[-1]).upper()[:80], 3.0)
         self.refresh()
@@ -629,6 +646,9 @@ class MastermindApp(MenuScreens, ShowBase):
             return "settings"
         if self.close_popup():
             return "popup"
+        if getattr(self, "_ach_screen", None) is not None:  # Phase 2: the achievements list
+            self._ach_screen.close()
+            return "achievements"
         if self._journal_open:
             self._close_journal()
             return "journal"
@@ -673,9 +693,11 @@ class MastermindApp(MenuScreens, ShowBase):
         if getattr(self.autoplay, "is_tutorial", False):
             if self.autoplay.finished:
                 self.skip_tutorial()  # the last card: Enter goes on to the main menu
+            elif self.autoplay.phase == "intro":
+                self.skip_story_intro()  # Enter during the story: on to the gameplay tutorial
             return  # the tutorial plays by itself; Enter does not press anything behind it
         if self._mode == "dialogue" and not self.entry["focus"]:
-            self.next_line()
+            self.next_page()
         elif self._mode == "intro" and not self._popup_nodes:
             self.submit("")
         elif self._mode == "briefing" and not self._popup_nodes and getattr(self, "_guide", None) is None:
@@ -686,14 +708,17 @@ class MastermindApp(MenuScreens, ShowBase):
             return
         if self._mode == "dialogue" and self.mouseWatcherNode.hasMouse():
             y = self.mouseWatcherNode.getMouse().getY()
-            if y > -0.2:  # clicks on the lower buttons are handled by the buttons themselves
-                self.next_line()
+            if y > -0.8:  # clicks on the lower buttons are handled by the buttons themselves
+                self.next_page()
 
     def _turn_camera(self, degrees: float) -> None:
         if isinstance(self.manager.current, FieldState):
             self.view.rotate_camera(degrees)
 
     def _zoom(self, factor: float) -> None:
+        if isinstance(self.manager.current, FieldState) and self.map.full:
+            self.map.zoom_by(1.0 / factor)  # Phase 2: the wheel zooms the open map, not the camera
+            return
         if isinstance(self.manager.current, FieldState):
             before = self.view.camera_mode
             self.view.zoom(factor)
@@ -955,8 +980,10 @@ class MastermindApp(MenuScreens, ShowBase):
         state_before = self.manager.current
         word = text.strip().lower()
         if self._mode == "dialogue" and word == "" and type(state_before).__name__ == "CutsceneState":
-            if self._dlg_index < self._dialogue_count(state_before) - 1:
-                self.next_line()
+            from ui import story_pages
+            pages = story_pages.paginate(list(state_before.lines)) if state_before.lines else [[[0]]]
+            if story_pages.page_of(pages, self._dlg_index) < len(pages) - 1:
+                self.next_page()
                 return
         self.audio.sfx("ui_back" if word in ("back", "b", "quit", "return") else "ui_click", 0.7)
         self.ui.handle_command(text)
@@ -970,6 +997,13 @@ class MastermindApp(MenuScreens, ShowBase):
         notice = getattr(state, "notice", "") or ""
         if puzzle.solved and self._last_solved == 0:
             self.audio.sfx("puzzle_success")
+            if self._achievements_count():
+                board, room = getattr(state, "board", None), getattr(state, "room", None)
+                hints = board.hint_level(room) if board is not None and room is not None else 0
+                self.achievements.puzzle_solved(puzzle.puzzle_id, hints)
+            if self.autoplay is None or getattr(self.autoplay, "is_tutorial", False):
+                from ui.transitions import SolvedStamp
+                self._stamp_fx = SolvedStamp(self, puzzle.title)
         elif notice.upper().startswith("WRONG"):
             self.audio.sfx("puzzle_error")
         elif word.startswith("hint"):
@@ -1007,6 +1041,7 @@ class MastermindApp(MenuScreens, ShowBase):
             self._autoplay_camera(state, dt)
             if not self._doc_open and getattr(self, "_guide", None) is None:  # the Field Guide holds the level still
                 state.tick(dt, self.move_vector(), self.move_mode())
+            self._watch_level_clear(state)
             self.refresh(light=True, dt=dt)
             self._update_horror_fx(state, dt)
         elif self._mouse_look:
@@ -1022,15 +1057,36 @@ class MastermindApp(MenuScreens, ShowBase):
         self._animate_intro(dt)
         self._animate_collection(dt)
         self._animate_character_card(dt)
-        if self._mode == "dialogue" and self.auto_advance and self._real_audio and not self._settings_open:
+        if getattr(self, "_story_fade", 1.0) < 1.0:  # Phase 2: a new story page fades in
+            self._story_fade = min(1.0, self._story_fade + dt * 3.0)
+            for n in getattr(self, "_story_nodes", []):
+                n.setAlphaScale(self._story_fade)
+        if self.video_bg is not None:
+            self.video_bg.update(dt)
+        if getattr(self, "_card_fx", None) is not None:
+            self._card_fx.update(dt)
+        if getattr(self, "_stamp_fx", None) is not None and not self._stamp_fx.update(dt):
+            self._stamp_fx = None
+        self._update_achievement_toasts(dt)
+        if getattr(self, "_clear_fx", None) is not None and not self._clear_fx.update(dt):
+            self._clear_fx = None
+            self._voice_ident = None  # the story voice waited for the transition: it starts now
+            self._screen_key = None
+        if self._mode == "dialogue" and self._real_audio and not self._settings_open and self.autoplay is None:
             state_now = self.manager.current
             if type(state_now).__name__ == "CutsceneState" and not self.audio.voice_playing():
-                line = state_now.lines[self._dlg_index] if state_now.lines else None
-                wait = 0.9 if self._voice_started else 1.5 + len(getattr(line, "text", "")) / 16.0
-                self._auto_wait += dt
-                if self._auto_wait >= wait:
-                    self._auto_wait = 0.0
-                    self.next_line()
+                from ui import story_pages
+                lines_now = list(state_now.lines)
+                line = lines_now[self._dlg_index] if lines_now else None
+                wait = 0.6 if self._voice_started else 1.5 + len(getattr(line, "text", "")) / 16.0
+                pages = story_pages.paginate(lines_now) if lines_now else [[[0]]]
+                k = story_pages.page_of(pages, self._dlg_index)
+                within = self._dlg_index < story_pages.last_line(pages, k)
+                if within or self.auto_advance:  # the page's lines are read one after another; then AUTO turns it
+                    self._auto_wait += dt
+                    if self._auto_wait >= (wait if within else wait + 0.8):
+                        self._auto_wait = 0.0
+                        self.next_line() if within else self.next_page()
         if self._disc_time > 0:
             self._disc_time -= dt
             if self._disc_time <= 0:
@@ -1137,7 +1193,14 @@ class MastermindApp(MenuScreens, ShowBase):
             self._goal_hud(state)
             self.map.documents = self.view.documents
             fx, fy = state.sim.player.facing if getattr(state.sim.player, "facing", None) else (0.0, -1.0)
+            self.map.cam_yaw = self.view.cam_yaw if self.view.camera_mode != OVERHEAD else 0.0
             self.map.update(state, math.degrees(math.atan2(-fx, -fy)), self.aspect)
+            if self.map.full:  # Phase 2: nothing of the HUD shows through the open map
+                for n in ("goal_text", "goal_arrow", "blood_back", "blood_fill", "blood_text", "threat_text",
+                          "threat_arrow", "room_banner", "assist_text", "controls"):
+                    node = getattr(self, n, None)
+                    if node is not None:
+                        node.hide()
             self._collect_discoveries(state)
             self.console.setText("")
         else:
@@ -1173,11 +1236,18 @@ class MastermindApp(MenuScreens, ShowBase):
     def _enter_mode(self, mode: str) -> None:
         if mode == self._mode:
             return
+        if self._mode == "card" and getattr(self, "_card_fx", None) is not None:
+            self._card_fx.destroy()
+            self._card_fx = None
         if self._mode == "dialogue":
             self.audio.stop_voice()
             self._voice_ident = None
             self.group_art.hide()
             self.group_art_name = ""
+            self._clear_story()
+            self._story_key = None
+            if self.video_bg is not None:
+                self.video_bg.hide()
         if self._mode == "paper" or mode == "paper":
             for node in (self.doc_frame, self.doc_title, self.doc_text):
                 node.hide()
@@ -1220,8 +1290,8 @@ class MastermindApp(MenuScreens, ShowBase):
         self.toast.setPos(a - 0.06, 0.92)
         self.controls.setPos(-a + 0.06, -0.965)
         self.brand.show() if mode not in ("field", "briefing") and mode not in MENU_MODES else self.brand.hide()
-        self.controls.hide() if mode in MENU_MODES or mode == "briefing" or getattr(self.autoplay, "is_tutorial", False) \
-            else self.controls.show()
+        self.controls.show() if mode == "field" and not getattr(self.autoplay, "is_tutorial", False) \
+            else self.controls.hide()  # Phase 2: the key line belongs to the 3D level only
         if mode != "field":
             self.alert.setText("")
             self.prompt.setText("")
@@ -1295,33 +1365,33 @@ class MastermindApp(MenuScreens, ShowBase):
             self._button("SOUND", self.toggle_settings, a - 0.40, 0.88, 0.34, scale=0.04)
 
     def _card_screen(self, state) -> None:  # noqa: ANN001
-        """A title card (mission start, mission result, FLASHBACK): big centred words."""
+        """A title card (mission start, mission result, FLASHBACK): Phase 2: a full black screen, the title grows in,
+        a red rule sweeps out under it and the words below fade in (ui/transitions.py). Nothing shows through."""
+        from ui.transitions import TitleTransition
         self._enter_mode("card")
         a = self.aspect
         scene = state.scene
-        self._set_backdrop("bg_flashback.png" if (getattr(scene, "label", "") == "FLASHBACK") else "bg_story.png")
         label = getattr(scene, "label", "") or "MISSION"
-        self.heading.setText(label)
-        self.heading.setScale(0.07)
-        self.heading.setPos(-a + 0.06, 0.79)
-        self.console["font"] = self.fonts.title
-        self.console["align"] = TextNode.ACenter
         title = state.title.upper()
-        rest = "\n".join(line.text for line in state.lines)
-        self.console.setScale(0.11)
-        self.console["wordwrap"] = (2 * a - 0.6) / 0.11
-        self.console.setText(title)
-        self.console.setPos(0, 0.12)
-        self.portrait_name["align"] = TextNode.ACenter
-        self.portrait_name["font"] = self.fonts.text
-        self.portrait_name["fg"] = theme.TEXT
-        self.portrait_name.setText(rest)
-        self.portrait_name.setPos(0, -0.12)
+        rest = [line.text for line in state.lines if line.text]
+        self.heading.setText("")
+        self.console.setText(title)  # for tests and screen readers (the card below is what is drawn)
+        self.console.hide()
+        self.portrait_name.setText("\n".join(rest))
+        self.portrait_name.hide()
         key = ("card", id(state), getattr(state, "_index", 0), round(a, 2))
         if key != self._screen_key:
             self._screen_key = key
             self._clear_buttons()
+            if getattr(self, "_card_fx", None) is not None:
+                self._card_fx.destroy()
+            done = "COMPLETED" in title
+            kicker = "MISSION COMPLETE" if done else label
+            self._card_fx = TitleTransition(self, kicker, title, rest, seconds=None,
+                                            accent=theme.AMBER if done else theme.RED, sort=40)
             self._button("CONTINUE  >>", self._send, a - 0.62, -0.88, 0.55, scale=0.05, extra=["ok"])
+            for b in self._buttons:
+                b.setBin("gui-popup", 45)
 
     def _howto_screen(self, state, lines: list[str], left: float, right: float) -> None:  # noqa: ANN001
         """HOW TO PLAY: the same lines, drawn as a styled guide (title with depth, step cards, tips) instead of plain
@@ -1557,6 +1627,8 @@ class MastermindApp(MenuScreens, ShowBase):
         return max(1, len(getattr(state, "lines", ()) or ()))
 
     def next_line(self) -> None:
+        """One line on (Auto-Play and tests): the next line on the page is highlighted and spoken; past the last line
+        of the scene the story goes on."""
         state = self.manager.current
         if type(state).__name__ != "CutsceneState":
             return
@@ -1567,10 +1639,50 @@ class MastermindApp(MenuScreens, ShowBase):
         else:
             self.submit("ok")
 
+    def next_page(self) -> None:
+        """NEXT (Enter / Space / click): the next page of the scene, or on past the scene's last page."""
+        state = self.manager.current
+        if type(state).__name__ != "CutsceneState":
+            return
+        from ui import story_pages
+        self.audio.stop_voice()
+        pages = story_pages.paginate(list(state.lines))
+        k = story_pages.page_of(pages, self._dlg_index)
+        if k + 1 < len(pages):
+            self._dlg_index = story_pages.first_line(pages, k + 1)
+            self._dialogue_screen(state)
+        else:
+            self.submit("ok")
+
+    def skip_storyline(self) -> None:
+        """SKIP STORYLINE: every story scene in a row is passed at once, up to the next screen that is not story (a
+        briefing, a level, a puzzle, the menu). Nothing is lost: the journal keeps what the scenes added."""
+        self.audio.stop_voice()
+        for _ in range(400):
+            state = self.manager.current
+            if type(state).__name__ != "CutsceneState":
+                break
+            before = getattr(state, "_index", None)
+            self._dlg_index = max(0, self._dialogue_count(state) - 1)
+            self.submit("ok")
+            self.manager.apply_pending()
+            if self.manager.current is state and getattr(state, "_index", None) == before:
+                break  # nothing moved on (never expected): stop rather than loop
+        self._screen_key = None
+        self.refresh()
+
+    def _clear_story(self) -> None:
+        for node in getattr(self, "_story_nodes", []):
+            node.destroy() if hasattr(node, "destroy") else node.removeNode()
+        self._story_nodes = []
+
     def _dialogue_screen(self, state) -> None:  # noqa: ANN001
-        """Story scenes: narration in a centred scene panel; dialogue in the lower panel with the speaker's portrait,
-        name and line. A recorded document (LOG 311) plays the same way as an AUDIO LOG. One line at a time, with its
-        voice (narrator / character); a new line stops the previous voice, so voices never overlap."""
+        """Phase 2: story scenes as cinematic pages. Behind: one of the story video clips, darkened. In front: a black
+        panel with about two paragraphs (narration in italics, a speaker's lines under their name and portrait),
+        bold white text. The line being spoken is bright; the rest of the page is dimmed until its turn. The lines are
+        spoken one after another; NEXT goes to the next page; SKIP STORYLINE passes the whole story part."""
+        from ui import story_pages
+        from ui.video_backdrop import clip_for
         self._enter_mode("dialogue")
         a = self.aspect
         scene = state.scene
@@ -1590,6 +1702,10 @@ class MastermindApp(MenuScreens, ShowBase):
         text = getattr(line, "text", "") if line is not None else ""
         recording = scene.kind == "document"
         self._set_backdrop("bg_flashback.png" if scene.is_flashback else ("bg_puzzle.png" if recording else "bg_story.png"))
+        session = getattr(self.manager, "session", None)
+        mission = getattr(getattr(session, "mission", None), "number", None)
+        if self.video_bg is not None:
+            self.video_bg.show(clip_for(mission, flashback=scene.is_flashback))
         if recording:
             heading = "AUDIO LOG  //  " + state.title.upper()
             self._journal_add("DOCUMENTS", "Audio log", state.title)
@@ -1599,74 +1715,122 @@ class MastermindApp(MenuScreens, ShowBase):
             heading = state.title.upper()
         self.heading.setText(heading)
         self.heading.setScale(min(0.075, (2 * a - 0.2) / max(1, len(heading) * 0.42)))
-        self.heading.setPos(-a + 0.06, 0.79)
+        self.heading.setPos(-a + 0.06, 0.82)
+        self.text_box(self.heading, 0.80, 0.30)
+        # the line on screen, for tests and screen readers (the page below is what is drawn)
         card = theme.speaker_card(who, self.professor_revealed) if who and who.lower() != "narrator" else None
-        narration = card is None and voice_map.is_narration(who)
-        if narration:
-            # a centred scene panel: what the place looks like, what is happening, the way into a memory
-            self.dialogue_box["frameSize"] = (-a + 0.35, a - 0.35, -0.30, 0.34)
-            self.dialogue_rule["frameSize"] = (-a + 0.35, a - 0.35, 0.337, 0.343)
+        name = (card[1] if card else who.split("(")[0].strip().upper()) if who and who.lower() != "narrator" else ""
+        self.console.setText(text)
+        self.console.hide()
+        self.portrait_name.setText(name if card is not None or not voice_map.is_narration(who) else
+                                   ("MEMORY" if scene.is_flashback else ""))
+        self.portrait_name.hide()
+        self.dialogue_box.hide()
+        self.dialogue_rule.hide()
+        self.group_art.hide()
+        pages = story_pages.paginate(lines) if lines else [[[0]]]
+        k = story_pages.page_of(pages, self._dlg_index)
+        page = pages[k]
+        # the portrait column: the person speaking now, or the page's first pictured speaker
+        cards = {}
+        for para in page:
+            w0 = getattr(lines[para[0]], "who", "") if lines else ""
+            c = theme.speaker_card(w0, self.professor_revealed) if w0 and w0.lower() != "narrator" else None
+            if c is not None and c[0] is not None:
+                cards[para[0]] = (w0, c)
+        show_card = card if (card is not None and card[0] is not None) else (next(iter(cards.values()))[1] if cards else None)
+        if show_card is not None:
+            if self._dlg_speaker != show_card[1]:
+                self.portrait.setImage(self.loader.loadTexture(Filename.fromOsSpecific(str(show_card[0]))))
+                self.portrait.setTransparency(TransparencyAttrib.MAlpha)
+            px = -a + 0.42
+            self.portrait.setScale(0.32, 1, 0.32)
+            self.portrait.setPos(px, 0, 0.02)
+            self.portrait_frame["frameSize"] = (px - 0.33, px + 0.33, -0.31, 0.35)
+            self.portrait.show()
+            self.portrait_frame.show()
+            left, right = -a + 0.86, a - 0.12
+            self._dlg_speaker = show_card[1]
+        else:
             self.portrait.hide()
             self.portrait_frame.hide()
-            self.portrait_name["align"] = TextNode.ACenter
-            self.portrait_name.setText("MEMORY" if scene.is_flashback else "")
-            self.portrait_name.setPos(0, 0.25)
-            self.console["font"] = self.fonts.italic
-            self.console["align"] = TextNode.ACenter
-            self.console["fg"] = (1.0, 0.97, 0.92, 1)
-            self.console.setScale(0.068)
-            self.console["wordwrap"] = (2 * a - 1.0) / 0.068
-            self.console.setText(text)
-            rows = self.console.textNode.getNumRows()
-            self.console.setPos(0, 0.02 + (rows - 1) * 0.068 * 0.6)
-        else:
-            # the lower dialogue panel: portrait on the left, name, then the line
-            top, bottom = -0.40, -0.95
-            self.dialogue_box["frameSize"] = (-a + 0.05, a - 0.05, bottom, top)
-            self.dialogue_rule["frameSize"] = (-a + 0.05, a - 0.05, top - 0.003, top + 0.003)
-            px = -a + 0.40
-            if card is not None and card[0] is not None:
-                if self._dlg_speaker != who:
-                    self.portrait.setImage(self.loader.loadTexture(Filename.fromOsSpecific(str(card[0]))))
-                    self.portrait.setTransparency(TransparencyAttrib.MAlpha)
-                self.portrait.setScale(0.30, 1, 0.30)
-                self.portrait.setPos(px, 0, -0.22)
-                self.portrait_frame["frameSize"] = (px - 0.31, px + 0.31, -0.53, 0.09)
-                self.portrait.show()
-                self.portrait_frame.show()
-            else:  # a speaker with no picture (Noah; anyone not pictured)
-                self.portrait.hide()
-                self.portrait_frame.hide()
-            name = card[1] if card else who.split("(")[0].strip().upper()
-            self.portrait_name["align"] = TextNode.ALeft
-            self.portrait_name.setText(name)
-            tx = -a + 0.80
-            self.portrait_name.setPos(tx, -0.50)
-            self.console["font"] = self.fonts.text
-            self.console["align"] = TextNode.ALeft
-            self.console["fg"] = theme.TEXT
-            self.console.setScale(0.058)
-            self.console["wordwrap"] = (a - 0.12 - tx) / 0.056
-            self.console.setText(text)
-            self.console.setPos(tx, -0.59)
-        self._group_background(scene, narration or recording or scene.is_flashback)
-        if self._dlg_speaker != who:
-            self._dlg_alpha = 0.0
-            self.portrait.setAlphaScale(0.0)
-            self.console.setAlphaScale(0.0)
-        self._dlg_speaker = who
+            left, right = -min(1.30, a - 0.2), min(1.30, a - 0.2)
+            self._dlg_speaker = None
+        layout_key = ("story", page_key, k, round(a, 2), self._dlg_index)
+        if layout_key != getattr(self, "_story_key", None):
+            new_page = (getattr(self, "_story_key", None) or (None,) * 4)[:4] != layout_key[:4]
+            self._story_key = layout_key
+            self._build_story_page(lines, page, left, right, scene, new_page)
+            if show_card is not None:
+                nm = OnscreenText(text=show_card[1], pos=(-a + 0.42, -0.40), scale=0.058, fg=theme.AMBER,
+                                  font=self.fonts.title, align=TextNode.ACenter, parent=self.aspect2d, mayChange=True)
+                self.text_box(nm, 0.85, 0.3)
+                self._story_nodes.append(nm)
         self._start_voice(page_key, line)
-        key = ("dialogue", page_key, self._dlg_index, round(a, 2), narration)
+        key = ("dialogue", page_key, k, round(a, 2), self.auto_advance)
         if key != self._screen_key:
             self._screen_key = key
             self._clear_buttons()
-            count = len(lines)
-            label = "NEXT  >" if self._dlg_index < count - 1 else "CONTINUE  >>"
-            self._button(label, self.next_line, a - 0.62, -0.88, 0.55, scale=0.05)
-            self._button(f"{self._dlg_index + 1} / {count}   SKIP PAGE", self._skip_page, a - 1.30, -0.88, 0.62, scale=0.04)
-            self._button(("AUTO: ON" if self.auto_advance else "AUTO: OFF"), self._toggle_auto, a - 1.75, -0.88, 0.40,
+            label = "NEXT  >" if k < len(pages) - 1 else "CONTINUE  >>"
+            self._button(label, self.next_page, a - 0.62, -0.90, 0.55, scale=0.05)
+            self._button(f"PAGE {k + 1} / {len(pages)}", None, a - 1.18, -0.90, 0.50, scale=0.04)
+            self._button(("AUTO: ON" if self.auto_advance else "AUTO: OFF"), self._toggle_auto, a - 1.64, -0.90, 0.40,
                          scale=0.04)
+            self._button("SKIP STORYLINE", self.skip_storyline, -a + 0.08, -0.90, 0.56, scale=0.042)
             self._button("SOUND", self.toggle_settings, a - 0.40, 0.88, 0.34, scale=0.04)
+
+    def _build_story_page(self, lines, page, left, right, scene, new_page: bool) -> None:  # noqa: ANN001
+        """The black story panel and its paragraphs (rebuilt when the page or the line being spoken changes)."""
+        self._clear_story()
+        width = right - left
+        scale = 0.060
+        y = 0.62
+        nodes: list = []
+        blocks = []
+        for para in page:
+            first = lines[para[0]]
+            w0 = getattr(first, "who", "") or ""
+            narr = not w0 or w0.lower() == "narrator" or voice_map.is_narration(w0)
+            c = theme.speaker_card(w0, self.professor_revealed) if not narr else None
+            label = "" if narr else (c[1] if c else w0.split("(")[0].strip().upper())
+            body = " ".join(getattr(lines[i], "text", "") for i in para)
+            blocks.append((label, body, narr, self._dlg_index in para))
+        # measure first so the panel fits its text
+        measured = []
+        total = 0.0
+        for label, body, narr, cur in blocks:
+            t = OnscreenText(text=body, pos=(left + 0.08, 0), scale=scale, fg=theme.WHITE,
+                             font=self.fonts.italic if narr else self.fonts.text, align=TextNode.ALeft,
+                             wordwrap=(width - 0.16) / scale, parent=self.aspect2d, mayChange=True)
+            rows = max(1, t.textNode.getNumRows())
+            h = rows * scale * t.textNode.getLineHeight() + (0.075 if label else 0.0)
+            measured.append((t, h))
+            total += h + 0.07
+        top = min(0.62, 0.05 + (total + 0.10) / 2)
+        bottom = top - total - 0.10
+        panel = DirectFrame(frameColor=(0.0, 0.0, 0.0, 0.86), frameSize=(left, right, bottom, top), parent=self.aspect2d)
+        DirectFrame(frameColor=(0.62, 0.05, 0.06, 1), frameSize=(left, right, top - 0.006, top), parent=panel)
+        panel.setBin("fixed", 3)
+        nodes.append(panel)
+        y = top - 0.09
+        for (label, body, narr, cur), (t, h) in zip(blocks, measured):
+            if label:
+                lab = OnscreenText(text=label, pos=(left + 0.08, y), scale=0.046, fg=theme.AMBER if cur else
+                                   (0.75, 0.55, 0.20, 1), font=self.fonts.title, align=TextNode.ALeft,
+                                   parent=self.aspect2d, mayChange=True)
+                lab.setBin("fixed", 12)
+                nodes.append(lab)
+                y -= 0.075
+            t.setPos(left + 0.08, y)
+            t["fg"] = ((0.96, 0.92, 0.86, 1) if narr else theme.WHITE) if cur else (0.62, 0.58, 0.56, 1)
+            t.setBin("fixed", 12)
+            nodes.append(t)
+            y -= h - (0.075 if label else 0.0) + 0.07
+        self._story_nodes = nodes
+        if new_page:
+            for n in nodes:
+                n.setAlphaScale(0.0)
+            self._story_fade = 0.0
 
     def group_art_for(self) -> str:
         """The group picture for the current mission: the lead plus the mission team (M1 Emma + Ryan, M2 + Sophia,
@@ -1744,8 +1908,80 @@ class MastermindApp(MenuScreens, ShowBase):
         self._switch_manager(*ap.original)
         self.refresh()
 
+    def _watch_level_clear(self, state) -> None:  # noqa: ANN001
+        """Phase 2: when a 3D level is cleared, a short LEVEL CLEARED transition on a black screen (not in Auto-Play
+        or the tutorial, whose timing is their own)."""
+        if state.sim.state.name != "WON" or getattr(state, "_clear_fx_shown", False) or self.autoplay is not None:
+            return
+        from ui.transitions import TitleTransition
+        state._clear_fx_shown = True
+        if self._achievements_count():
+            lead = getattr(getattr(getattr(self.manager, "session", None), "lead", None), "id", "emma")
+            self.achievements.level_cleared(state.level_code, lead, state.sim.wounds > 0)
+        minutes, seconds = divmod(int(state.elapsed), 60)
+        lines = [f"LEVEL {state.level_code} CLEARED",
+                 f"{state.solved} of {state.total_puzzles} puzzles solved     time {minutes}:{seconds:02d}"]
+        self._clear_fx = TitleTransition(self, "WELL DONE", state.mission.title.upper(), lines, seconds=3.4,
+                                         accent=theme.AMBER, sort=99)
+        self.audio.sfx("puzzle_success", 0.8)
+
+    # ----- Phase 2: achievements -----------------------------------------------------------------------------------
+    @property
+    def achievements(self):  # noqa: ANN201
+        """The player's achievements (core/achievements.py), saved next to the profile; one book per state manager,
+        so Auto-Play and the tutorial's sandbox never earn anything for the player."""
+        from core.achievements import AchievementBook
+        m = self.manager
+        book = m.__dict__.get("_achievements")
+        if book is None:
+            book = m.__dict__["_achievements"] = AchievementBook.for_profile(m.profile)
+        return book
+
+    def _achievements_count(self) -> bool:
+        """True when what happens now may earn an achievement: the player's own game (not Auto-Play, not the tutorial's
+        sandbox, not a developer test level)."""
+        session = getattr(self.manager, "session", None)
+        return (self.autoplay is None and not getattr(self.manager, "tutorial_sandbox", False)
+                and not getattr(session, "test_mode", False))
+
+    def _update_achievement_toasts(self, dt: float) -> None:
+        toast = getattr(self, "_ach_toast", None)
+        if toast is not None and not toast.update(dt):
+            self._ach_toast = toast = None
+        book = self.manager.__dict__.get("_achievements")
+        if toast is None and book is not None and book.new:
+            from ui.achievements_view import AchievementToast
+            self._ach_toast = AchievementToast(self, book.new.pop(0))
+            self.audio.sfx("puzzle_success", 0.6)
+
+    def show_achievements(self) -> None:
+        """Main menu -> ACHIEVEMENTS: the list with categories and progress."""
+        from ui.achievements_view import AchievementsScreen
+        if getattr(self, "_ach_screen", None) is not None:
+            return
+        self._ach_screen = AchievementsScreen(self, self.achievements, on_close=self._achievements_closed)
+
+    def _achievements_closed(self) -> None:
+        self._ach_screen = None
+
+    @staticmethod
+    def text_box(node, alpha: float = 0.78, margin: float = 0.35) -> None:  # noqa: ANN001
+        """Phase 2: draw a dark box behind an OnscreenText so it reads over any picture (no box when it is empty)."""
+        tn = getattr(node, "textNode", None)
+        if tn is None:
+            return
+        tn.setCardColor(0.0, 0.0, 0.0, alpha)
+        tn.setCardAsMargin(margin, margin, margin * 0.55, margin * 0.45)
+        tn.setCardDecal(True)
+
     # ----- Phase 2: the animated first-time tutorial -----------------------------------------------------------------
     _tutorial_overlay = None
+
+    def skip_story_intro(self) -> None:
+        """SKIP STORY (or Enter) during the story introduction: on to the gameplay tutorial."""
+        tp = self.autoplay
+        if getattr(tp, "is_tutorial", False) and tp.phase == "intro":
+            tp.skip_intro = True
 
     def start_tutorial(self, pace: float = 1.0) -> None:
         """Play the animated tutorial (ui/tutorial.py) on its own throw-away state manager, like Auto-Play: the real
@@ -1791,7 +2027,6 @@ class MastermindApp(MenuScreens, ShowBase):
             self._tutorial_overlay.destroy()
             self._tutorial_overlay = None
         self.audio.stop_voice()
-        self.controls.show()
         self._switch_manager(*tp.original)
         return tp
 
@@ -1801,9 +2036,12 @@ class MastermindApp(MenuScreens, ShowBase):
     def skip_tutorial(self) -> None:
         """SKIP TUTORIAL / Escape / CONTINUE TO MAIN MENU: the tutorial ends and the player goes to the main menu
         (Player Mode, with the Developer Mode switch in the corner). The old first-time question is never shown."""
-        if self._end_tutorial_run() is None:
+        tp = self._end_tutorial_run()
+        if tp is None:
             return
         state = self.manager.current
+        if getattr(tp, "ended", False):
+            self.achievements.unlock("tutorial")  # watched to the end (the real game's book: the sandbox is gone)
         if type(state).__name__ == "TutorialState":
             state.finish()
         self.manager.apply_pending()
@@ -1977,6 +2215,8 @@ class MastermindApp(MenuScreens, ShowBase):
 
     def _start_voice(self, page_key, line) -> None:  # noqa: ANN001
         """Play the voice of the line on screen once (never two at a time)."""
+        if getattr(self, "_clear_fx", None) is not None:
+            return  # a LEVEL CLEARED transition is on screen: the voice starts after it
         ident = (page_key, self._dlg_index)
         if ident == self._voice_ident or line is None:
             return
@@ -2007,15 +2247,24 @@ class MastermindApp(MenuScreens, ShowBase):
                 lines = news + [""] + lines
         right = a - 0.95
         self._layout_panel(-a + 0.05, right, 0.74, -0.86)
+        self.panel.hide()
+        self.panel_rule.hide()
         self.console["font"] = self.fonts.text
         view = getattr(state, "view", None)
         model = self._puzzle_interface(state, view)
         self._fit_text(lines, right + a - 0.2, 0.62 if model is not None else 1.50, 0.046, 0.030)
         self.console.setPos(-a + 0.12, 0.64)
+        self.console.hide()  # Phase 2: the text stays for tests and screen readers; the cards below are drawn
         title = f"PUZZLE: {view.title}" if view is not None else "PUZZLE"
         self.heading.setText(title.upper())
         self.heading.setScale(min(0.075, (right + a - 0.1) / max(1, len(title) * 0.42)))
-        self.heading.setPos(-a + 0.06, 0.79)
+        self.heading.setPos(-a + 0.06, 0.82)
+        from ui.text_ui import _messages
+        news = [ln.strip(" |") for ln in theme.clean_screen("\n".join(_messages(state)) + (self.ui.last_message or ""))
+                if ln.strip(" |-=")]
+        notice = (getattr(state, "notice", "") or "").strip()
+        if notice and notice not in news:
+            news.append(notice)
         self.entry.setPos(right + 0.10, 0, 0.42)
         width = max(8.0, (a - right - 0.22) / 0.055)
         self.entry["width"] = width
@@ -2023,10 +2272,11 @@ class MastermindApp(MenuScreens, ShowBase):
         self.entry_label.setText("YOUR ANSWER  (Enter submits)")
         self.entry_label.setPos(right + 0.10, 0.53)
         key = ("puzzle", id(state), getattr(view, "solved", None), getattr(view, "locked_out", None), round(a, 2),
-               None if model is None else model.version)
+               None if model is None else model.version, tuple(news), getattr(view, "attempts_left", None))
         if key != self._screen_key:
             self._screen_key = key
             self._clear_buttons()
+            self._puzzle_cards(view, news, -a + 0.05, right - 0.04, 0.72, 0.02 if model is not None else -0.84)
             w = a - right - 0.18
             x = right + 0.10
             buttons = []
@@ -2047,6 +2297,67 @@ class MastermindApp(MenuScreens, ShowBase):
                                                          self._interface_changed)
         self.entry.setFocus() if self.entry["focus"] else None
 
+    def _puzzle_cards(self, view, news: list[str], left: float, right: float, top: float, bottom: float) -> None:  # noqa: ANN001
+        """Phase 2: the puzzle as designed cards instead of terminal text: where you are (room and terminal), THE SCENE,
+        WHAT TO DO (with the panel's facts), YOUR CLUES, the latest message (a wrong answer in red, a hint in amber,
+        anything else in white) and the attempts left. Bold text on black boxes, nothing cut off."""
+        if view is None:
+            return
+        frames: list = []
+        width = right - left
+
+        def card(y: float, label: str, body: str, colour, scale: float = 0.048, accent=None, h_min: float = 0.0):  # noqa: ANN001, ANN202
+            t = OnscreenText(text=body, pos=(left + 0.05, 0), scale=scale, fg=colour, font=self.fonts.text,
+                             align=TextNode.ALeft, wordwrap=(width - 0.10) / scale, parent=self.aspect2d, mayChange=True)
+            rows = max(1, t.textNode.getNumRows())
+            h = max(h_min, 0.085 + rows * scale * t.textNode.getLineHeight() + 0.03)
+            box = DirectFrame(frameColor=(0.0, 0.0, 0.0, 0.84), frameSize=(left, right, y - h, y), parent=self.aspect2d)
+            DirectFrame(frameColor=accent or (0.62, 0.05, 0.06, 1), frameSize=(left, left + 0.008, y - h, y), parent=box)
+            lab = OnscreenText(text=label, pos=(left + 0.05, y - 0.055), scale=0.040, fg=accent or theme.RED_TEXT,
+                               font=self.fonts.title, align=TextNode.ALeft, parent=self.aspect2d)
+            t.setPos(left + 0.05, y - 0.105)
+            box.setBin("fixed", 3)
+            for n in (lab, t):
+                n.setBin("fixed", 12)
+            frames.extend([box, lab, t])
+            return y - h - 0.025
+
+        y = top
+        kicker = OnscreenText(text=f"TERMINAL  //  {view.room_name.upper()}", pos=(left + 0.01, 0.745), scale=0.036,
+                              fg=theme.RED_TEXT, font=self.fonts.title, align=TextNode.ALeft, parent=self.aspect2d)
+        frames.append(kicker)
+        y -= 0.04
+        if view.solved:
+            y = card(y, "SOLVED", f"{view.title}: done. The way on is open.", (0.55, 1.0, 0.60, 1), 0.056,
+                     (0.25, 0.75, 0.30, 1))
+        what = view.instructions.strip()
+        facts = [f for f in view.facts if f.strip()]
+        if facts:
+            what += "\n" + "\n".join(f"-  {f}" for f in facts[:6])
+        y = card(y, "THE SCENE", view.description.strip(), theme.WHITE)
+        y = card(y, "WHAT TO DO", what, theme.WHITE, 0.050, theme.AMBER)
+        if view.locked_by_clues:
+            clues = f"{view.missing_clues} clue(s) still missing: explore the level, then come back."
+        elif view.relevant_clues:
+            clues = "\n".join(f"-  {c}" for c in view.relevant_clues[:4])
+        else:
+            clues = f"You have found {view.clue_count} clue(s). Press CLUES FOUND (or J) to read them."
+        if y - 0.2 > bottom:
+            y = card(y, "YOUR CLUES", clues, (1.0, 0.86, 0.55, 1), 0.044, theme.AMBER)
+        if news and y - 0.16 > bottom:
+            text = " ".join(news[-3:])
+            wrong = "WRONG" in text.upper() or "LOCK" in text.upper()
+            colour = (1.0, 0.55, 0.50, 1) if wrong else ((1.0, 0.80, 0.35, 1) if "HINT" in text.upper() else theme.WHITE)
+            card(y, "MESSAGE", text[:360], colour, 0.044, (0.85, 0.15, 0.12, 1) if wrong else theme.AMBER)
+        if view.max_attempts and not view.solved:
+            pips = OnscreenText(text="ATTEMPTS LEFT  " + "  ".join("■" if i < view.attempts_left else "□"
+                                                                   for i in range(view.max_attempts)),
+                                pos=(right, 0.745), scale=0.036, fg=theme.WHITE, font=self.fonts.text,
+                                align=TextNode.ARight, parent=self.aspect2d)
+            self.text_box(pips, 0.8, 0.25)
+            frames.append(pips)
+        self._frames = getattr(self, "_frames", []) + frames
+
     def _puzzle_interface(self, state, view):  # noqa: ANN001, ANN202
         """The graphical control panel of the puzzle on screen (Phase 4), or None (solved, locked, no panel)."""
         puzzle = getattr(state, "puzzle", None)
@@ -2065,7 +2376,7 @@ class MastermindApp(MenuScreens, ShowBase):
             current.press("type", self.entry.get())  # the terminal mirrors what is typed in the answer box
         return current
 
-    SOLVED_CLOSE_SECONDS = 1.6
+    SOLVED_CLOSE_SECONDS = 2.6  # Phase 2: long enough to see the ACCESS GRANTED stamp
 
     def _auto_close_solved_puzzle(self, state, dt: float) -> None:  # noqa: ANN001
         """Phase 4: a SOLVED puzzle closes by itself after a moment and the game says so. An unfinished puzzle never
@@ -2110,9 +2421,16 @@ class MastermindApp(MenuScreens, ShowBase):
             self.map.toggle_full()
             self.audio.sfx("ui_click", 0.5)
             hud = (self.hud_frame, self.hud_rule, self.hud_title, self.hud, self.hud_status, self.alert, self.prompt,
-                   *self._buttons)
+                   self.controls, *self._buttons,
+                   *(getattr(self, n) for n in ("goal_text", "goal_arrow", "blood_back", "blood_fill", "blood_text",
+                                                "threat_text", "threat_arrow", "room_banner", "assist_text", "toast")
+                     if getattr(self, n, None) is not None))
             for node in hud:
                 node.hide() if self.map.full else node.show()
+            if not self.map.full:
+                for n in ("threat_arrow", "goal_arrow"):  # shown again by the HUD only when it has something to say
+                    if getattr(self, n, None) is not None:
+                        getattr(self, n).hide()
             if self.map.full:
                 self.disc_frame.hide()
 
@@ -2131,15 +2449,50 @@ class MastermindApp(MenuScreens, ShowBase):
             clues = [line for line in lines if line not in arrival]
             for line in arrival:
                 tab = "PHOTOGRAPHS" if "photo" in line.lower() else "NOTES"
-                self.journal[tab].append((f"{state.level_code}  {name}", line))
+                self._journal_add(tab, f"{state.level_code}  {name}", line)
             for line in clues:
-                self.journal["CLUES"].append((f"{state.level_code}  {name}", line))
+                self._journal_add("CLUES", f"{state.level_code}  {name}", self._clue_entry(state, line))
             if clues:
                 self.show_discovery("DISCOVERY  -  " + name.upper(), "\n".join(clues))
 
+    @staticmethod
+    def _clue_entry(state, line: str) -> str:
+        """Phase 2: the notebook keeps the whole clue, not the text game's "#1 Title. Type clues to read it." line."""
+        import re
+        found = re.match(r"#(\d+) .*Type clues to read it\.$", line)
+        board = getattr(state, "board", None)
+        if not found or board is None:
+            return _window_words(line)
+        held = board.clues_held
+        number = int(found.group(1))
+        if not 0 < number <= len(held):
+            return _window_words(line)
+        return f"#{number} {board.clue_text(held[number - 1])}"
+
+    @property
+    def journal(self) -> dict:
+        """Phase 2: the notebook of the lead being played, kept across levels (persistence/journal_store.py). Each
+        state manager has its own, so Auto-Play and the tutorial never write into the player's notebook."""
+        from persistence import journal_store
+        m = self.manager
+        session = getattr(m, "session", None)
+        lead = getattr(getattr(session, "lead", None), "id", None) or "none"
+        books = m.__dict__.setdefault("_journals", {})
+        if lead not in books:
+            books[lead] = journal_store.load(m.profile, lead) if lead != "none" else journal_store.empty()
+        return books[lead]
+
     def _journal_add(self, tab: str, where: str, text: str) -> None:
-        if (where, text) not in self.journal[tab]:
-            self.journal[tab].append((where, text))
+        book = self.journal
+        if (where, text) not in book[tab]:
+            book[tab].append((where, text))
+            from persistence import journal_store
+            session = getattr(self.manager, "session", None)
+            lead = getattr(getattr(session, "lead", None), "id", None)
+            if lead and not getattr(session, "test_mode", False):
+                journal_store.save(self.manager.profile, lead, book)
+                if self._achievements_count():
+                    self.achievements.notebook_size(sum(len(v) for v in book.values()))
 
     def show_discovery(self, title: str, text: str, seconds: float = 6.0) -> None:
         self.disc_title.setText(title)
@@ -2152,43 +2505,25 @@ class MastermindApp(MenuScreens, ShowBase):
         self.audio.sfx("ui_notify", 0.8)
 
     def toggle_journal(self, tab: str | None = None) -> None:
-        """Everything found so far, in four tabs: clues, documents, photographs and room notes."""
-        for n in self._journal_nodes:
-            n.destroy() if hasattr(n, "destroy") else n.removeNode()
-        self._journal_nodes = []
-        if self._journal_open and tab is None:
+        """J: the clue notebook (Phase 2: an open book, NEXT / PREVIOUS PAGE, four bookmarks). J again closes it."""
+        from ui.notebook import ClueNotebook
+        if self._notebook is not None and tab is None:
+            self._notebook.destroy()
+            self._notebook = None
             self._journal_open = False
             return
-        if self.entry["focus"] and tab is None:
+        if self.entry["focus"] and tab is None and not type(self.manager.current).__name__.startswith("Puzzle"):
+            return
+        self._journal_tab = tab or self._journal_tab
+        if self._notebook is not None:
+            self._notebook.show_tab(self._journal_tab)
             return
         self._journal_open = True
-        self._journal_tab = tab or self._journal_tab
-        f = self.fonts
-        a = self.aspect
-        frame = DirectFrame(frameColor=(0.06, 0.03, 0.02, 0.97), frameSize=(-a + 0.15, a - 0.15, -0.88, 0.86),
-                            parent=self.aspect2d)
-        frame.setBin("gui-popup", 40)
-        self._journal_nodes.append(frame)
-        OnscreenText(text="JOURNAL", pos=(-a + 0.25, 0.72), scale=0.08, fg=theme.WHITE, font=f.title, align=TextNode.ALeft,
-                     parent=frame)
-        for k, name in enumerate(("CLUES", "DOCUMENTS", "PHOTOGRAPHS", "NOTES")):
-            b = DirectButton(text=f"{name} ({len(self.journal[name])})", text_font=f.text, text_scale=0.042,
-                             text_fg=theme.WHITE, text_align=TextNode.ALeft, text_pos=(0.03, -0.015),
-                             frameSize=(0, 0.52, -0.045, 0.06), relief=DGG.FLAT, pos=(-a + 0.25 + k * 0.56, 0, 0.58),
-                             frameColor=((0.62, 0.05, 0.06, 1),) * 4 if name == self._journal_tab else _BTN_COLOURS,
-                             command=self.toggle_journal, extraArgs=[name], parent=frame, clickSound=self._click)
-            self._journal_nodes.append(b)
-        items = self.journal[self._journal_tab][-14:]
-        body = "\n\n".join(f"{where}:  {text}" for where, text in items) or "Nothing found yet."
-        t = OnscreenText(text=body, pos=(-a + 0.25, 0.44), scale=0.042, fg=theme.TEXT, font=f.text, align=TextNode.ALeft,
-                         parent=frame, wordwrap=(2 * a - 0.5) / 0.042)
-        rows = t.textNode.getNumRows()
-        if rows * 0.042 * 1.2 > 1.2:
-            t.setScale(max(0.03, 1.2 / (rows * 1.2)))
-        b = DirectButton(text="CLOSE (J)", text_font=f.text, text_scale=0.045, text_fg=theme.WHITE, text_align=TextNode.ALeft,
-                         text_pos=(0.03, -0.015), frameSize=(0, 0.36, -0.045, 0.06), frameColor=_BTN_COLOURS, relief=DGG.FLAT,
-                         pos=(a - 0.56, 0, -0.80), command=self._close_journal, parent=frame, clickSound=self._click)
-        self._journal_nodes.append(b)
+        self._notebook = ClueNotebook(self, self.journal, self._journal_tab, on_close=self._notebook_closed)
+
+    def _notebook_closed(self) -> None:
+        self._notebook = None
+        self._journal_open = False
 
     def _close_journal(self) -> None:
         if self._journal_open:
@@ -2269,7 +2604,7 @@ class MastermindApp(MenuScreens, ShowBase):
             self._clear_buttons()
             # Phase 1 upgrade: one MENU button in the corner opens the in-game menu (map, journal, sound, settings,
             # camera, controls, pause); it replaces the four small buttons that were here
-            self._button("MENU  (Tab)", self.toggle_game_menu, a - 0.42, 0.40, 0.38, scale=0.040)
+            self._button("MENU  (Tab)", self.toggle_game_menu, a - 0.42, 0.33, 0.38, scale=0.040)
             # Phase 4: the pause and caught screens get real buttons (resume, restart, leave)
             # Delivery A: a centred pause menu over a dimmed screen (RESUME, SETTINGS, BACK TO MAIN MENU ...)
             if stopped == "PAUSED":

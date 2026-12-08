@@ -1,0 +1,95 @@
+{
+ "about": "Phase 2: the story introduction (about 1 minute) a new player sees first, before the gameplay tutorial. No spoilers: the Professor is only the voice on the radio. Every line is spoken by the narrator (assets/audio/voice/<key>.ogg, tools/gen_tutorial_voice.py) and shown as a subtitle. Each slide fades in from black, holds, and fades back to black. 'seconds' is filled in by the generator.",
+ "slides": [
+  {
+   "key": "intro_01",
+   "kind": "video",
+   "asset": "fire",
+   "kicker": "THE YEAR 2049",
+   "title": "THE HOLLOW SYNDROME",
+   "text": "The year is 2049. A disease called the Hollow Syndrome is spreading. It takes your memories first: a word, a face, your own name.",
+   "seconds": 8.6
+  },
+  {
+   "key": "intro_02",
+   "kind": "video",
+   "asset": "smoke",
+   "kicker": "41 MILLION INFECTED",
+   "title": "THE QUIET LINES",
+   "text": "Cities are fenced into Quiet Lines, and at night the infected walk the streets. They are fast, they are strong, and they follow sound.",
+   "seconds": 7.6
+  },
+  {
+   "key": "intro_03",
+   "kind": "image",
+   "asset": "exterior_erebos.jpg",
+   "kicker": "CALDER RIDGE",
+   "title": "EREBOS",
+   "text": "Every rumour leads to Erebos, a sealed research institute under Calder Ridge. Officially, it was lost in a mine collapse in 2045.",
+   "seconds": 8.7
+  },
+  {
+   "key": "intro_04",
+   "kind": "portrait",
+   "asset": "portraits/silhouette_radio.png",
+   "kicker": "THE VOICE ON THE RADIO",
+   "title": "THE PROFESSOR",
+   "text": "Then a voice on an old radio calls itself the Professor. He says the cure is inside, and he will guide anyone brave enough to go in.",
+   "seconds": 6.7
+  },
+  {
+   "key": "intro_05",
+   "kind": "portrait",
+   "asset": "portraits/emma.png",
+   "kicker": "THE RESEARCHER",
+   "title": "EMMA CARTER",
+   "text": "Emma Carter, a neuroscientist who notices what everyone else misses.",
+   "seconds": 4.2
+  },
+  {
+   "key": "intro_06",
+   "kind": "portrait",
+   "asset": "portraits/ryan.png",
+   "kicker": "THE ENGINEER",
+   "title": "RYAN MITCHELL",
+   "text": "Ryan Mitchell, an engineer who jokes the most when things are worst.",
+   "seconds": 3.53
+  },
+  {
+   "key": "intro_07",
+   "kind": "portrait",
+   "asset": "portraits/sophia.png",
+   "kicker": "THE SECURITY SPECIALIST",
+   "title": "SOPHIA REED",
+   "text": "Sophia Reed, a former rescue officer who keeps her reasons to herself.",
+   "seconds": 5.0
+  },
+  {
+   "key": "intro_08",
+   "kind": "portrait",
+   "asset": "portraits/daniel.png",
+   "kicker": "THE INVESTIGATOR",
+   "title": "DANIEL HAYES",
+   "text": "And Daniel Hayes, a journalist who has followed the Erebos money for four years.",
+   "seconds": 4.2
+  },
+  {
+   "key": "intro_09",
+   "kind": "video",
+   "asset": "ruins",
+   "kicker": "3 MISSIONS  -  9 LEVELS",
+   "title": "YOU PLAY AS EMMA OR RYAN",
+   "text": "Three missions. Nine levels. Solve the puzzles, find the clues, and stay quiet.",
+   "seconds": 4.5
+  },
+  {
+   "key": "intro_10",
+   "kind": "title",
+   "asset": "",
+   "kicker": "WHO REALLY WANTS TO SAVE HUMANITY?",
+   "title": "MASTERMIND: SHADOW HEIST",
+   "text": "Because inside Erebos, the real question is: who really wants to save humanity?",
+   "seconds": 5.0
+  }
+ ]
+}

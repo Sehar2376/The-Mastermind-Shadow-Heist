@@ -213,7 +213,7 @@ def test_puzzle_back_keeps_everything_and_a_solved_puzzle_closes_itself(app, cod
         app.entry.enterText(puzzle.solution())
     app._submit_answer()
     assert puzzle.solved
-    for _ in range(70):
+    for _ in range(95):  # Phase 2: it closes after 2.6 s, so the ACCESS GRANTED stamp can be seen
         app.update_frame(1 / 30)
     assert app.manager.current is state
     assert "PUZZLE COMPLETE" in app.toast.getText()

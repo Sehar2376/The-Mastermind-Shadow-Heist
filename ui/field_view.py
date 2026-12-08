@@ -21,7 +21,7 @@ from panda3d.core import (TextureAttrib, AmbientLight, CardMaker, DirectionalLig
 
 from ui.theme import load_texture
 
-from ui import architecture
+from ui import architecture, theme
 from ui.render_pipeline import Pipeline
 
 WALL_HEIGHT = architecture.CEILING  # Delivery B: real walls up to the ceiling (was 1.25 grid blocks)
@@ -121,7 +121,11 @@ def _yaw_towards(dx: float, dy_world: float) -> float:
 
 
 EVEN_SCALE = {"underground_entrance": 1.40 / 2.63, "fairy_hostel": 0.88 / 1.74}  # y factor that removes the stretch
-UNTEXTURED_ROOMS = ("server_room",)
+UNTEXTURED_ROOMS = ("server_room", "room_2")  # Phase 2: room_2's grey parts showed plain white
+# Phase 2: room_2 (Main Corridor, Keypad Hall ...) drew one layer as speckled noise: that layer is meant to be
+# alpha-blended (its material's alpha), so it is drawn as a transparent layer, slightly in front of the part under it.
+DEPTH_OFFSET_PARTS = {"room_2": ("Material2.001",)}
+ROOM_TINT = {"room_2": (0.62, 0.56, 0.54, 1.0)}  # Phase 2: room_2 read washed out, almost white: a darker, warmer tone
 
 
 def _room_path(world: Any, a: tuple[int, int], b: tuple[int, int], rect: tuple[int, int, int, int]) -> list:
@@ -350,6 +354,7 @@ class FieldView:
             self.scene.setLight(self.exit_light)
         self._dress_rooms(state)
         self._place_hiding_spots(state)
+        self._emergency_beacons(state)
         # the player: approved Emma model (slot "player"), smiley placeholder only if the file is missing
         session = getattr(getattr(self.base, "manager", None), "session", None)
         lead = getattr(getattr(session, "lead", None), "id", "emma")
@@ -637,6 +642,8 @@ class FieldView:
         node.reparentTo(holder)
         holder.setPos(x, -y, 0.01)
         holder.setTwoSided(True)
+        if model_id in ROOM_TINT:
+            holder.setColorScale(*ROOM_TINT[model_id])
         fix = EVEN_SCALE.get(model_id)
         if fix is not None:  # source is much narrower than 7 x 5: undo the stretch along y and centre it
             node.setScale(1.0, fix, 1.0)
@@ -695,6 +702,11 @@ class FieldView:
                 self._texture_plain_parts(upper, "tex_wall.png")
             upper.setClipPlane(self._cutaway)
             self._uppers.append(upper)
+            for part in DEPTH_OFFSET_PARTS.get(self.room_skins.get(room), ()):  # after carving: the pieces are final
+                for gnp in list(node.findAllMatches("**/+GeomNode")) + list(upper.findAllMatches("**/+GeomNode")):
+                    if gnp.getName().startswith(part):
+                        gnp.setDepthOffset(2)
+                        gnp.setTransparency(TransparencyAttrib.MAlpha)
 
     def _place_hiding_spots(self, state: Any) -> None:
         """Delivery A: a tall locker at each hiding spot, its back to the wall. A spot the player has FOUND gets a faint
@@ -827,9 +839,45 @@ class FieldView:
         self.sun_np = sun_np
 
     # ----- per frame -----------------------------------------------------------------------------------------
+    def _emergency_beacons(self, state: Any) -> None:
+        """Phase 2: a red emergency beacon high on a wall of every room: a glowing lamp that pulses slowly (each room
+        a little out of step), so the rooms feel like a facility on emergency power. Picture only: no light is added,
+        nothing in the game changes."""
+        from panda3d.core import ColorBlendAttrib
+        self._beacons = []
+        tex = theme.load_texture(self.base.loader, "glow_red.png")
+        for k, (room, (x, y, w, h)) in enumerate(state.sim.level.rooms):
+            root = self.scene.attachNewNode(f"beacon-{room}")
+            root.setPos(x + w / 2, -y - 0.12, 2.05)
+            lamp = CardMaker("beacon-lamp")
+            lamp.setFrame(-0.09, 0.09, -0.05, 0.05)
+            body = root.attachNewNode(lamp.generate())
+            body.setColor(1.0, 0.15, 0.1, 1)
+            body.setLightOff(1)
+            glow = CardMaker("beacon-glow")
+            glow.setFrame(-0.9, 0.9, -0.6, 0.6)
+            g = root.attachNewNode(glow.generate())
+            if tex is not None:
+                g.setTexture(tex)
+            g.setY(0.02)
+            g.setTransparency(TransparencyAttrib.MAlpha)
+            g.setAttrib(ColorBlendAttrib.make(ColorBlendAttrib.MAdd, ColorBlendAttrib.OIncomingAlpha, ColorBlendAttrib.OOne))
+            g.setDepthWrite(False)
+            g.setLightOff(1)
+            g.setBin("fixed", 2)
+            root.setTwoSided(True)
+            self._beacons.append((g, body, k * 0.7))
+
+    def _pulse_beacons(self, t: float) -> None:
+        for glow, body, phase in getattr(self, "_beacons", []):
+            v = 0.5 + 0.5 * math.sin(t * 2.4 + phase)
+            glow.setColorScale(1.0, 0.25, 0.2, 0.25 + 0.55 * v)
+            body.setColorScale(0.6 + 0.4 * v, 0.6 + 0.4 * v, 0.6 + 0.4 * v, 1)
+
     def update(self, state: Any, dt: float, moving: bool, mode: str) -> dict[str, Any]:
         """Move and animate everything. Returns events for sound: footsteps, enemy state changes."""
         sim = state.sim
+        self._pulse_beacons(sim.time)
         events: dict[str, Any] = {"enemy_states": {}}
         px, py = sim.player.x, sim.player.y
         p = self.player

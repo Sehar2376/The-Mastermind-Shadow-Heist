@@ -28,6 +28,7 @@ from ui.autoplay import AutoPlay
 
 SCRIPT_FILE = Path(__file__).resolve().parents[1] / "data" / "tutorial_script.json"
 LEVEL = "1.1"
+TITLE_CARD = 1.1  # seconds: a chapter's title on a full black screen (fades in, holds, fades out)
 WHITE = (0.97, 0.95, 0.93, 1)
 TEXT = (0.88, 0.85, 0.82, 1)
 GREY = (0.60, 0.56, 0.54, 1)
@@ -102,15 +103,21 @@ class TutorialPlay(AutoPlay):
 
     is_tutorial = True
 
-    def __init__(self, app: Any, pace: float = 1.0, original: tuple | None = None) -> None:
+    def __init__(self, app: Any, pace: float = 1.0, original: tuple | None = None, with_intro: bool = True) -> None:
         super().__init__(app, "emma", pace=pace, original=original, level=LEVEL)
+        from ui.story_intro import load_slides
         self.script = load_script()
         self.chapters = self.script["chapters"]
+        self.slides = load_slides()
         self.lines = {ln["key"]: ln for ch in self.chapters for ln in ch["lines"]}
+        self.lines.update({sl["key"]: sl for sl in self.slides})
+        self.with_intro = with_intro
+        self.skip_intro = False
+        self.slide_index = -1
+        self.phase = "intro" if with_intro else "tutorial"
         self.chapter_index = -1
         self.chapter: dict | None = None
         self.title_card = 0.0          # seconds the big chapter title is still shown
-        self.intro_card = 0.0          # seconds the HOW TO PLAY card is still shown
         self.line_key: str | None = None
         self.line_time = 0.0
         self.flashes: dict[str, float] = {}  # key-panel name -> seconds it stays lit
@@ -128,7 +135,6 @@ class TutorialPlay(AutoPlay):
     def step(self, dt: float) -> None:
         self.time += dt
         self.title_card = max(0.0, self.title_card - dt)
-        self.intro_card = max(0.0, self.intro_card - dt)
         for k in list(self.flashes):
             self.flashes[k] -= dt
             if self.flashes[k] <= 0:
@@ -173,10 +179,14 @@ class TutorialPlay(AutoPlay):
         index = next(i for i, ch in enumerate(self.chapters) if ch["id"] == cid)
         self.chapter_index, self.chapter = index, self.chapters[index]
         self.chapters_shown.append(cid)
-        self.title_card = 1.6
+        self.title_card = TITLE_CARD
         self.highlight = None
         self.log.append(f"CHAPTER {cid}")
-        yield from self._wait(0.9)
+        t = 0.0
+        while t < TITLE_CARD * max(self.pace, 0.25):  # the title on a black screen, then the game again
+            yield
+            t += self._dt
+        self.title_card = 0.0
 
     def _say(self, key: str, after: float = 0.35):
         """Speak one line (voice + subtitle) and wait until it is over."""
@@ -285,21 +295,21 @@ class TutorialPlay(AutoPlay):
         app.refresh()
         yield
 
-        # 1. WELCOME (over the real briefing of level 1.1)
-        self.intro_card = 99.0
+        # 0. THE STORY (about one minute, on black, before any game picture)
+        if self.with_intro:
+            yield from self._story_intro()
+        self.phase = "tutorial"
+
+        # 1. HOW TO PLAY (then the real briefing of level 1.1 shows)
         yield from self._chapter("welcome")
-        yield from self._say("tut_01")
-        self._flash("Esc", 2.5)
-        yield from self._say("tut_02")
-        self.intro_card = 0.0
+        self._flash("Esc", 3.0)
+        yield from self._say("tut2_01")
 
         # 2. THE BRIEFING
         yield from self._chapter("briefing")
         self.highlight = "route"
-        yield from self._say("tut_03")
+        yield from self._both(self._say("tut2_02"), self._then(self._wait(4.2), self._flash_now("Enter")))
         self.highlight = None
-        yield from self._both(self._say("tut_04"), self._then(self._wait(1.6)))
-        self._flash("Enter", 1.5)
         app.audio.sfx("ui_click", 0.6)
         app._explore()
         manager.apply_pending()
@@ -314,103 +324,79 @@ class TutorialPlay(AutoPlay):
         zombie = sim.enemies[0]
         home = (zombie.x, zombie.y)
         self._park(zombie, 41.5, 12.5)        # in the far room until the infected chapter
-        yield from self._wait(0.8)
 
-        # 3. MOVE
+        # 3. MOVE: walk, run, sneak
         yield from self._chapter("move")
-        yield from self._both(self._say("tut_05"), self._then(
-            self._wait(2.6), self._hold(["w"], 0.9), self._hold(["s"], 0.9), self._hold(["a"], 0.7),
-            self._hold(["d"], 0.7)))
-        self.shown.append("walk")
-        yield from self._both(self._say("tut_06"), self._then(
-            self._wait(0.6), self._hold(["d", "lshift"], 0.45), self._hold(["a", "lshift"], 0.45)))
-        self.shown.append("run")
-        yield from self._both(self._say("tut_07"), self._then(
-            self._wait(1.2), self._hold(["w", "lcontrol"], 1.1), self._hold(["s", "lcontrol"], 1.1)))
-        self.shown.append("sneak")
+        yield from self._both(self._say("tut2_03"), self._then(
+            self._wait(1.0), self._hold(["w"], 0.5), self._hold(["a"], 0.4), self._hold(["s"], 0.5),
+            self._hold(["d"], 0.4), self._wait(0.3), self._hold(["d", "lshift"], 0.35), self._hold(["a", "lshift"], 0.35),
+            self._wait(0.3), self._hold(["w", "lcontrol"], 0.8), self._hold(["s", "lcontrol"], 0.8)))
+        self.shown += ["walk", "run", "sneak"]
         yield from self._centre(state)
 
         # 4. LOOK AND CAMERA
         yield from self._chapter("look")
         self.camera_free = True
-        yield from self._both(self._say("tut_08"), self._then(
-            self._flash_during("Mouse", self._orbit(2.2, 70.0)), self._orbit(0.5, 0.0),
-            self._press("Q", lambda: app._turn_camera(-45)), self._wait(0.9),
-            self._press("Z", lambda: app._turn_camera(45))))
-        self.shown.append("look")
-        yield from self._both(self._say("tut_09"), self._then(
-            self._wait(1.3),
-            self._press("V", app._camera_mode_key), self._wait(1.6),
-            self._press("V", app._camera_mode_key), self._wait(1.6),
-            self._press("V", app._camera_mode_key), self._wait(0.6),
-            self._press("Wheel", lambda: app._zoom(0.88)), self._wait(0.25),
-            self._press("Wheel", lambda: app._zoom(0.88)), self._wait(0.5),
-            self._press("Wheel", lambda: app._zoom(1.14)), self._wait(0.25),
+        yield from self._both(self._say("tut2_04"), self._then(
+            self._flash_during("Mouse", self._orbit(1.3, 50.0)),
+            self._press("Q", lambda: app._turn_camera(-45)), self._wait(0.5),
+            self._press("Z", lambda: app._turn_camera(45)), self._wait(0.6),
+            self._press("V", app._camera_mode_key), self._wait(0.9),
+            self._press("V", app._camera_mode_key), self._wait(0.9),
+            self._press("V", app._camera_mode_key), self._wait(0.2),
+            self._press("Wheel", lambda: app._zoom(0.88)), self._wait(0.2),
             self._press("Wheel", lambda: app._zoom(1.14))))
         if app.view.camera_mode != "third":
             app.view.set_camera_mode("third")
         self.camera_free = False
-        self.shown.append("camera")
+        self.shown += ["look", "camera"]
 
-        # 5. FOLLOW THE ROUTE
+        # 5. ROUTE AND MAP
         yield from self._chapter("route")
         self.highlight = "next"
-        yield from self._both(self._then(self._say("tut_10"), self._say("tut_11")),
-                              self._walk(state, (16, 3), escape=False, limit=30.0))
+        yield from self._both(self._say("tut2_05"), self._walk(state, (16, 3), escape=False, limit=30.0))
         self.highlight = None
         self.shown.append("route")
-
-        # 6. THE MAP
-        yield from self._chapter("map")
-        yield from self._both(self._say("tut_12"), self._then(
-            self._wait(0.8), self._press("M", app._toggle_map), self._wait(3.2),
+        yield from self._both(self._say("tut2_06"), self._then(
+            self._wait(0.5), self._press("M", app._toggle_map), self._wait(3.3),
             self._press("M", lambda: app._toggle_map() if app.map.full else None)))
         if app.map.full:
             app._toggle_map()
         self.shown.append("map")
-        self.highlight = "minimap"
-        yield from self._say("tut_13")
-        self.highlight = None
 
-        # 7. TERMINALS AND PUZZLES
+        # 6. TERMINALS AND PUZZLES
         yield from self._chapter("terminal")
         tile, _room = sim.level.terminals[0]
         yield from self._walk(state, tile, escape=False, limit=20.0)
-        yield from self._say("tut_14", after=0.1)
         self._flash("E")
         app._use_key()
         manager.apply_pending()
         app.refresh()
         yield
         if type(self._state).__name__.startswith("Puzzle"):
-            yield from self._both(self._say("tut_15"), self._solve(state))
+            yield from self._both(self._say("tut2_07"), self._solve(state))
             self.shown.append("puzzle")
         manager.apply_pending()
         app.refresh()
         yield
-        yield from self._both(self._say("tut_16"), self._then(
-            self._wait(1.8), self._press("J", app.toggle_journal), self._wait(3.4),
+        yield from self._both(self._say("tut2_08"), self._then(
+            self._wait(1.2), self._press("J", app.toggle_journal), self._wait(2.8),
             self._press("J", lambda: app.toggle_journal() if app._journal_open else None)))
         if app._journal_open:
             app.toggle_journal()
         self.shown.append("journal")
 
-        # 8. THE INFECTED HEAR YOU
+        # 7. THE INFECTED: a run is heard, it comes, it wounds
         yield from self._chapter("infected")
-        self._release_enemy(zombie, 25.5, 3.5)
+        self._release_enemy(zombie, 22.5, 3.5)  # in the corridor just past the Guard Post door
         yield from self._walk(state, (16, 3), escape=False, limit=10.0)
-        yield from self._both(self._say("tut_17"), self._then(
-            self._wait(2.4), self._hold(["d", "lshift"], 0.35), self._hold(["a", "lshift"], 0.35),
-            self._hold(["d", "lshift"], 0.35), self._hold(["a", "lshift"], 0.35)))
-        if zombie.state is EnemyState.PATROL:  # it must have heard the running; if not, the same noise again
-            zombie.hear(sim, sim.player.tile, 20.0)
-        self.shown.append("noise")
-        yield from self._say("tut_18")
-
-        # 9. WOUNDS (it reaches the player: stand still)
-        yield from self._chapter("wound")
         before = sim.wounds
-        yield from self._until(lambda: sim.wounds > before, 14.0)
+        yield from self._both(self._say("tut2_09"), self._then(
+            self._wait(0.6), self._hold(["d", "lshift"], 0.35), self._hold(["a", "lshift"], 0.35),
+            self._hold(["d", "lshift"], 0.35), self._hold(["a", "lshift"], 0.35),
+            self._hear_check(zombie, sim)))
+        self.shown.append("noise")
+        yield from self._until(lambda: sim.wounds > before, 12.0)
         if sim.wounds == before:  # never expected: the infected could not reach the player in time
             zombie.x, zombie.y = sim.player.x + 1.0, sim.player.y
             zombie.last_known = sim.player.tile
@@ -423,14 +409,16 @@ class TutorialPlay(AutoPlay):
         self._stagger(zombie, 30.0)  # it staggers after the bite, until the player is in the locker (the head start)
         self.highlight = "blood"
         locker = min(sim.hiding_spots, key=lambda s: abs(s[0] + 0.5 - sim.player.x) + abs(s[1] + 0.5 - sim.player.y))
-        yield from self._both(self._say("tut_19"), self._walk(state, locker, run=True, escape=False, limit=8.0))
+        yield from self._both(self._say("tut2_10"), self._walk(state, locker, run=True, escape=False, limit=8.0))
         self.highlight = None
 
-        # 10. HIDE (and treat the wound inside)
+        # 8. HIDE AND TREAT
         yield from self._chapter("hide")
         yield from self._walk(state, locker, run=True, escape=False, limit=6.0)
-        yield from self._both(self._say("tut_20"), self._then(
-            self._centre(state), self._wait(1.2), self._press("H", lambda: app._field_survival_key("hide"))))
+        yield from self._centre(state)
+        yield from self._both(self._say("tut2_11"), self._then(
+            self._wait(1.6), self._press("H", lambda: app._field_survival_key("hide")),
+            self._wait(1.0), self._press("T", lambda: app._field_survival_key("treat"))))
         if sim.in_hiding is None:  # never expected: not on the locker; stand on it and try once more
             self._place(sim, locker)
             app._field_survival_key("hide")
@@ -440,57 +428,81 @@ class TutorialPlay(AutoPlay):
             for e in sim.enemies:
                 if e.state in (EnemyState.CHASE, EnemyState.ATTACK):
                     e.lose_player_hiding(sim)
-        self.highlight = "blood"
-        yield from self._both(self._say("tut_21"), self._then(
-            self._wait(1.8), self._press("T", lambda: app._field_survival_key("treat"))))
+        if sim.bleeding:
+            app._field_survival_key("treat")
         if not sim.bleeding:
             self.shown.append("treat")
-        self.highlight = None
-        yield from self._say("tut_22")
-        yield from self._until(lambda: self._all_calm(sim), 10.0)
+        yield from self._until(lambda: self._all_calm(sim), 2.0)
         if not self._all_calm(sim):
             for e in sim.enemies:
                 e.lose_player(sim)
         self._flash("H")
         app._field_survival_key("hide") if sim.in_hiding is not None else None
-        yield from self._wait(0.8)
+        yield from self._wait(0.4)
 
-        # 11. HOLD YOUR BREATH
+        # 9. HOLD YOUR BREATH
         yield from self._chapter("breath")
         zombie.last_known = sim.player.tile
         zombie.x, zombie.y = self._near_tile(sim, 4)
         zombie._go(EnemyState.CHASE, sim, "tutorial: heard the locker door")
-        yield from self._both(self._say("tut_23"), self._then(
-            self._until(lambda: math.hypot(zombie.x - sim.player.x, zombie.y - sim.player.y) < 2.6, 2.6),
+        yield from self._both(self._say("tut2_12"), self._then(
+            self._until(lambda: math.hypot(zombie.x - sim.player.x, zombie.y - sim.player.y) < 2.6, 2.0),
             self._press("C", app._hold_breath_key)))
         if sim.stealth_active:
             self.shown.append("breath")
-        yield from self._say("tut_24")
         self._park(zombie, *home)              # back to its own room, out of the way
-        yield from self._wait(0.5)
 
-        # 12. MENU AND HELP
+        # 10. MENU AND HELP, then the goal of every level
         yield from self._chapter("menu")
-        yield from self._both(self._say("tut_25"), self._then(
-            self._wait(0.6), self._press("Tab", app.toggle_game_menu), self._wait(3.0),
-            self._press("Tab", app.close_popup), self._wait(1.5),
-            self._press("K", app.show_controls_help), self._wait(2.6),
+        yield from self._both(self._say("tut2_13"), self._then(
+            self._wait(0.3), self._press("Tab", app.toggle_game_menu), self._wait(1.5),
+            self._press("Tab", app.close_popup), self._wait(0.4),
+            self._press("K", app.show_controls_help), self._wait(1.3),
             self._press("K", lambda: app._guide.close() if getattr(app, "_guide", None) is not None else None),
-            self._wait(0.3), self._flash_now("P")))
+            self._flash_now("P")))
         if getattr(app, "_guide", None) is not None:
             app._guide.close()
         app.close_popup()
         self.shown.append("menu")
-
-        # 13. YOU ARE READY
-        yield from self._chapter("ready")
         self.camera_free = True
         self.highlight = "next"
-        yield from self._both(self._say("tut_26", after=0.8), self._orbit(self._length("tut_26") * self.pace, 50.0))
+        yield from self._both(self._say("tut2_14", after=0.6), self._orbit(self._length("tut2_14") * self.pace, 40.0))
         self.highlight = None
         self.camera_free = False
         self.ended = True
         self.log.append("TUTORIAL FINISHED")
+
+    def _story_intro(self):
+        """The story introduction: slide by slide, each faded in from black and back to black."""
+        from ui.story_intro import FADE_IN, FADE_OUT, IntroSlide
+        overlay = getattr(self.app, "_tutorial_overlay", None)
+        for k, slide in enumerate(self.slides):
+            if self.skip_intro:
+                break
+            self.slide_index = k
+            node = IntroSlide(self.app, slide, overlay.slide_parent) if overlay is not None else None
+            self.line_key, self.line_time = slide["key"], 0.0
+            self.spoken.append(slide["key"])
+            self.app.audio.play_voice(slide["key"], "narration")
+            hold = (self._length(slide["key"]) + 0.15) * self.pace
+            total = hold + FADE_OUT * max(self.pace, 0.25)
+            t = 0.0
+            while t < total and not self.skip_intro:
+                alpha = min(1.0, t / (FADE_IN * max(self.pace, 0.25)))
+                if t > hold:
+                    alpha = max(0.0, 1.0 - (t - hold) / (FADE_OUT * max(self.pace, 0.25)))
+                if node is not None:
+                    node.update(self._dt, alpha)
+                yield
+                t += self._dt
+            if node is not None:
+                node.destroy()
+            self.line_key = None
+        if self.skip_intro:
+            self.app.audio.stop_voice()
+            self.line_key = None
+        self.slide_index = -1
+        self.log.append("STORY INTRO DONE" if not self.skip_intro else "STORY INTRO SKIPPED")
 
     # ----- small helpers for the script -----------------------------------------------------------------------
     def _press(self, name: str, fn):  # noqa: ANN001
@@ -498,6 +510,13 @@ class TutorialPlay(AutoPlay):
         self._flash(name)
         fn()
         self.app.refresh()
+        yield
+
+    def _hear_check(self, zombie: Any, sim: Any):
+        """The infected must have heard the running; if not, the same noise again (one frame)."""
+        from world.enemy import EnemyState
+        if zombie.state is EnemyState.PATROL:
+            zombie.hear(sim, sim.player.tile, 20.0)
         yield
 
     def _flash_now(self, name: str):
@@ -539,9 +558,29 @@ class TutorialOverlay:
         self.root.setDepthWrite(False)
         self.root.setDepthTest(False)
         font, title = app.fonts.text, app.fonts.title
-        # cinematic frame: thin red rules at the top and bottom edge, a dark band behind the subtitles
-        DirectFrame(frameColor=DARK_RED, frameSize=(-a, a, 0.994, 1.0), parent=self.root)
-        DirectFrame(frameColor=DARK_RED, frameSize=(-a, a, -1.0, -0.994), parent=self.root)
+        # during the story introduction a solid black screen stays behind the slides, so nothing of the game shows
+        # through while a slide fades in or out
+        from panda3d.core import CardMaker
+        cm = CardMaker("intro-black")
+        cm.setFrame(-a - 0.1, a + 0.1, -1.1, 1.1)
+        self.intro_black = self.root.attachNewNode(cm.generate())
+        self.intro_black.setColor(0, 0, 0, 1)
+        self.intro_black.setBin("gui-popup", 91)
+        # the story intro's slides (below everything else of the overlay), then the chapter title cards
+        self.slide_parent = self.root.attachNewNode("slides")
+        self.slide_parent.setBin("gui-popup", 92)
+
+        # a chapter's title on a FULL BLACK screen: nothing of the game shows through
+        self.card_root = self.root.attachNewNode("title-card")
+        self.card_root.setBin("gui-popup", 96)
+        DirectFrame(frameColor=(0, 0, 0, 1), frameSize=(-a - 0.1, a + 0.1, -1.1, 1.1), parent=self.card_root)
+        self.card_step = OnscreenText(text="", pos=(0, 0.30), scale=0.046, fg=AMBER, font=title,
+                                      align=TextNode.ACenter, parent=self.card_root, mayChange=True)
+        self.card = OnscreenText(text="", pos=(0, 0.10), scale=0.13, fg=WHITE, shadow=(0.5, 0.02, 0.02, 1), font=title,
+                                 align=TextNode.ACenter, parent=self.card_root, mayChange=True)
+        self.card_rule = DirectFrame(frameColor=RED, frameSize=(-0.5, 0.5, 0.045, 0.053), parent=self.card_root)
+        self.card_root.setTransparency(True)
+        self.card_root.hide()
         # subtitles sit low, between the blood bar (left) and SKIP / REPLAY (right), clear of the puzzle panels
         self.sub_band = DirectFrame(frameColor=(0.02, 0.0, 0.0, 0.86), frameSize=(-0.88, 0.88, -0.985, -0.80),
                                     parent=self.root)
@@ -556,19 +595,6 @@ class TutorialOverlay:
             x = 0.86 - (n - i) * 0.05
             self.pips.append(DirectFrame(frameColor=(0.25, 0.05, 0.05, 1), frameSize=(0, 0.04, -0.846, -0.834),
                                          pos=(x, 0, 0), parent=self.root))
-        # big chapter title, shown for a moment when a chapter starts
-        self.card = OnscreenText(text="", pos=(0, 0.12), scale=0.13, fg=WHITE, shadow=(0.5, 0.02, 0.02, 1), font=title,
-                                 align=TextNode.ACenter, parent=self.root, mayChange=True)
-        self.card_rule = DirectFrame(frameColor=RED, frameSize=(-0.5, 0.5, 0.075, 0.083), parent=self.root)
-        # the HOW TO PLAY intro card (over the briefing at the start)
-        self.intro = DirectFrame(frameColor=(0.01, 0.0, 0.0, 0.80), frameSize=(-a, a, -0.58, 1.0), parent=self.root)
-        OnscreenText(text="HOW TO PLAY", pos=(0, 0.30), scale=0.16, fg=WHITE, font=title, align=TextNode.ACenter,
-                     shadow=(0.5, 0.02, 0.02, 1), parent=self.intro)
-        DirectFrame(frameColor=RED, frameSize=(-0.62, 0.62, 0.235, 0.245), parent=self.intro)
-        OnscreenText(text="MASTERMIND: SHADOW HEIST", pos=(0, 0.14), scale=0.06, fg=(0.9, 0.2, 0.2, 1), font=title,
-                     align=TextNode.ACenter, parent=self.intro)
-        OnscreenText(text="An animated guide, played on the real game. Nothing here is saved.", pos=(0, 0.04),
-                     scale=0.040, fg=TEXT, font=font, align=TextNode.ACenter, parent=self.intro)
         # the key panel (right side)
         self.key_panel = self.root.attachNewNode("keys")
         self._key_nodes: list[tuple[str, Any, Any]] = []
@@ -580,6 +606,10 @@ class TutorialOverlay:
         # SKIP and REPLAY (bottom right), always there
         colours = ((0.22, 0.02, 0.03, 0.95), (0.62, 0.05, 0.06, 1), (0.40, 0.03, 0.04, 1), (0.1, 0.1, 0.1, 0.6))
         self.buttons = []
+        self.skip_story = DirectButton(text="SKIP STORY  >", text_font=title, text_scale=0.034, text_fg=WHITE,
+                                       frameColor=colours, frameSize=(0, 0.36, -0.035, 0.055), text_pos=(0.18, -0.004),
+                                       relief=DGG.FLAT, pos=(-a + 0.04, 0, -0.93), command=app.skip_story_intro,
+                                       parent=self.root, clickSound=app._click, rolloverSound=app._hover)
         for k, (label, fn, w) in enumerate((("SKIP TUTORIAL  (Esc)", app.skip_tutorial, 0.46),
                                             ("REPLAY", app.replay_tutorial, 0.24))):
             x = a - 0.04 - w if k == 0 else a - 0.04 - 0.46 - 0.03 - w
@@ -605,21 +635,25 @@ class TutorialOverlay:
             on = i <= play.chapter_index
             cur = i == play.chapter_index
             pip["frameColor"] = (0.95, 0.15, 0.12, 1) if cur else ((0.62, 0.05, 0.06, 1) if on else (0.22, 0.05, 0.05, 1))
-        # chapter title card: fades in and out
+        # chapter title card on black: fades in, holds, fades out (the game shows again after it)
         if play.title_card > 0 and ch is not None:
-            k = min(1.0, play.title_card / 0.4, (1.6 - play.title_card) / 0.25 + 0.0)
-            k = max(0.0, min(1.0, k))
+            elapsed = TITLE_CARD - play.title_card
+            k = max(0.0, min(1.0, elapsed / 0.25, play.title_card / 0.35))
             self.card.setText(ch["title"])
-            self.card.setFg((WHITE[0], WHITE[1], WHITE[2], k))
-            self.card_rule.show()
-            self.card_rule.setColorScale(1, 1, 1, k)
+            self.card_step.setText(f"STEP {play.chapter_index + 1} OF {len(play.chapters)}")
+            self.card_root.setAlphaScale(k)
+            self.card_root.show()
         else:
-            self.card.setText("")
-            self.card_rule.hide()
-        self.intro.show() if play.intro_card > 0 else self.intro.hide()
+            self.card_root.hide()
+        intro = play.phase == "intro"
+        self.intro_black.show() if intro else self.intro_black.hide()
+        self.skip_story.show() if intro else self.skip_story.hide()
+        for node in [self.step_text] + self.pips:
+            node.hide() if intro or play.title_card > 0 else node.show()
         self._update_keys(t)
         # the key panel stands beside the game; on a puzzle screen the puzzle's own buttons are there instead
-        self.key_panel.show() if self.app._mode in ("field", "briefing") else self.key_panel.hide()
+        self.key_panel.show() if self.app._mode in ("field", "briefing") and play.phase != "intro" \
+            and play.title_card <= 0 else self.key_panel.hide()
         self._update_box(t)
         if play.finished and not self._end_shown:
             self.show_end()
@@ -642,7 +676,7 @@ class TutorialOverlay:
             self._key_back = []
             keys = ch["keys"] if ch else []
             a = self.app.aspect
-            x0, y0, step = a - 0.60, 0.20, 0.115
+            x0, y0, step = a - 0.60, 0.12, 0.115  # below the MENU (Tab) button
             if keys:
                 bottom = y0 - (len(keys) - 1) * step - 0.075
                 back = DirectFrame(frameColor=(0.02, 0.0, 0.0, 0.78), frameSize=(x0 - 0.13, a - 0.03, bottom, y0 + 0.13),
@@ -700,7 +734,8 @@ class TutorialOverlay:
         return min(lo[0], hi[0]) - pad, max(lo[0], hi[0]) + pad, min(lo[2], hi[2]) - pad, max(lo[2], hi[2]) + pad
 
     def _update_box(self, t: float) -> None:
-        bounds = self.target_bounds(self.play.highlight) if self.play.highlight else None
+        hidden = self.play.title_card > 0 or self.play.phase == "intro"
+        bounds = self.target_bounds(self.play.highlight) if self.play.highlight and not hidden else None
         if bounds is None:
             for edge in self.box:
                 edge.hide()
@@ -726,9 +761,9 @@ class TutorialOverlay:
         self._end_shown = True
         app = self.app
         a = app.aspect
-        for b in self.buttons:
+        for b in self.buttons + [self.skip_story]:
             b.hide()
-        veil = DirectFrame(frameColor=(0.01, 0.0, 0.0, 0.86), frameSize=(-a, a, -1, 1), parent=self.root,
+        veil = DirectFrame(frameColor=(0.01, 0.0, 0.0, 1.0), frameSize=(-a, a, -1, 1), parent=self.root,
                            state=DGG.NORMAL)
         self.end_nodes.append(veil)
         OnscreenText(text="YOU ARE READY", pos=(0, 0.30), scale=0.15, fg=WHITE, font=app.fonts.title,

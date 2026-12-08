@@ -5,6 +5,9 @@ sees it (the subtitles, key panel and highlights are the game's own overlay). Th
 the game's own files at the exact frames the game played them: the narrator's lines, the sound effects, and the music
 (lowered while the narrator speaks, as in the game).
 
+It writes two files: OUT_intro.mp4 (the story introduction, about one minute) and OUT_tutorial.mp4 (the gameplay
+tutorial, about 1:30, ending on the YOU ARE READY card).
+
 Usage (Linux, OpenGL picture with lights and shadows):
     MASTERMIND_RENDERER=gl python scripts/record_tutorial.py OUT.mp4 [--size 1280x720]
 Needs: Panda3D, Pillow, numpy and the ffmpeg program. Nothing in the game is changed by recording.
@@ -80,7 +83,10 @@ def main() -> int:
     app.watch_tutorial()
     tp = app.autoplay
     tail = 0
+    split_frame = None
     while app.autoplay is tp and tail < END_SECONDS * FPS:
+        if split_frame is None and tp.phase == "tutorial":
+            split_frame = frame_no[0]
         app.taskMgr.step()  # one real frame (the game's own frame task on the fixed 1/30 s clock) plus rendering
         tex = app.win.getScreenshot()
         img = Image.frombytes("RGB", (tex.getXSize(), tex.getYSize()), bytes(tex.getRamImageAs("RGB")))
@@ -138,12 +144,21 @@ def main() -> int:
         f.setsampwidth(2)
         f.setframerate(RATE)
         f.writeframes((mix * 32767).astype(np.int16).tobytes())
+    whole = Path(a.out).with_suffix(".whole.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-i", str(wav), "-c:v", "copy", "-c:a", "aac",
-                    "-b:a", "128k", "-shortest", "-movflags", "+faststart", a.out], check=True)
+                    "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(whole)], check=True)
     video.unlink()
     wav.unlink()
+    cut = (split_frame or 0) / FPS
+    stem = Path(a.out).with_suffix("")
+    for name, args in (("intro", ["-t", f"{cut:.3f}"]), ("tutorial", ["-ss", f"{cut:.3f}"])):
+        target = f"{stem}_{name}.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(whole), *args, "-c:v", "libx264", "-preset", "veryfast",
+                        "-crf", "23", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
+                        target], check=True)
+        print("written", target)
+    whole.unlink()
     app.destroy()
-    print("written", a.out)
     return 0
 
 

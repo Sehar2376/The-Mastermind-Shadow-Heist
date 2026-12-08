@@ -111,3 +111,13 @@ highlighted HUD parts; Esc skips it, REPLAY restarts it, and the main menu has W
 player sees the HOW TO PLAY guide, then the main menu. New: `ui/tutorial.py`, `data/tutorial_script.json`,
 `assets/audio/voice/tut_*.ogg`, `tools/gen_tutorial_voice.py`, `scripts/record_tutorial.py`,
 `tests/test_phase2_tutorial.py`. Details: `docs/PHASE2_TUTORIAL_REPORT.md`.
+
+# Phase 2 (complete): what the player sees
+Fixes from the review: the stray full-width red line (a briefing rule never removed), bold text everywhere (the font's
+default weight was extra light), dark boxes behind HUD text, and the tutorial now built from full black screens. New:
+story pages of about two paragraphs with SKIP STORYLINE and the owner's video clips behind them; mission cards and a
+LEVEL CLEARED transition on black; graphical puzzle cards with an ACCESS GRANTED stamp; the clue notebook (book
+pages, kept per lead); 18 achievements (saved, menu screen, unlock banner); the redesigned map (minimap turns with
+the camera so W is always up; full tactical map with legend, objectives, numbered checkpoints, route and zoom);
+level 1.2's speckled room fixed; emergency beacons; a code-built airstrip exterior for the Erebos slide; a one-minute
+story introduction before a 1:30 tutorial. Details: `docs/PHASE2_UPGRADE_REPORT.md`.

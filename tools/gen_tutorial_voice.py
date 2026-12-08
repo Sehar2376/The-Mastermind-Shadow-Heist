@@ -1,7 +1,7 @@
 """Dev tool (offline, NOT shipped with the game): speak the tutorial narration with Piper.
 
 Same model, speaker and settings as the story's narrator (tools/gen_voice.py: en-us-libritts-high, LibriTTS speaker
-846, dataset licence CC BY 4.0). Reads data/tutorial_script.json, writes assets/audio/voice/<key>.ogg for every line
+846, dataset licence CC BY 4.0). Reads data/tutorial_script.json and data/story_intro.json, writes assets/audio/voice/<key>.ogg for every line
 and stores each file's length in seconds back in the JSON (the tutorial times its subtitles with it).
 
 Usage:  python tools/gen_tutorial_voice.py MODEL.onnx [--force]
@@ -18,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "data" / "tutorial_script.json"
+INTRO = ROOT / "data" / "story_intro.json"
 OUT = ROOT / "assets" / "audio" / "voice"
 SPEAKER, PACE = 846, 1.06  # the narrator (see tools/gen_voice.py)
 CLEAN = "loudnorm=I=-18:TP=-2"
@@ -34,9 +35,15 @@ def main() -> None:
     from piper.config import SynthesisConfig
     force = "--force" in sys.argv
     voice = PiperVoice.load(sys.argv[1])
-    data = json.loads(SCRIPT.read_text(encoding="utf-8"))
-    for chapter in data["chapters"]:
-        for line in chapter["lines"]:
+    for script in (SCRIPT, INTRO):
+        _speak(voice, script, force, SynthesisConfig)
+
+
+def _speak(voice, script: Path, force: bool, SynthesisConfig) -> None:  # noqa: ANN001, N803
+    data = json.loads(script.read_text(encoding="utf-8"))
+    lines = [ln for ch in data["chapters"] for ln in ch["lines"]] if "chapters" in data else data["slides"]
+    if True:
+        for line in lines:
             target = OUT / f"{line['key']}.ogg"
             if force or not target.exists():
                 buf = io.BytesIO()
@@ -50,7 +57,7 @@ def main() -> None:
                 tmp.unlink()
             line["seconds"] = seconds(target)
             print(line["key"], line["seconds"])
-    SCRIPT.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    script.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

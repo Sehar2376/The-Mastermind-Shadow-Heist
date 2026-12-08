@@ -108,9 +108,12 @@ class Fonts:
 
     def __init__(self, loader: Any) -> None:
         self.title = self._load(loader, "Anton-Regular.ttf")
-        self.text = self._load(loader, "SourceSans3.ttf")
-        self.italic = self._load(loader, "SourceSans3-Italic.ttf") or self.text
-        self.body = self._load(loader, "AnonymousPro-Regular.ttf")  # monospace: tables and maps keep their columns
+        # Phase 2: bold everywhere. SourceSans3.ttf is a variable font whose default weight is 200 (extra light), which
+        # is what Panda3D drew; the static weight-700 files (made from it with fontTools) read clearly on dark screens
+        self.text = self._load(loader, "SourceSans3-Bold.ttf") or self._load(loader, "SourceSans3.ttf")
+        self.italic = self._load(loader, "SourceSans3-BoldItalic.ttf") or self._load(loader, "SourceSans3-Italic.ttf") \
+            or self.text
+        self.body = self._load(loader, "AnonymousPro-Bold.ttf") or self._load(loader, "AnonymousPro-Regular.ttf")  # monospace: tables and maps keep their columns
         self.bold = self._load(loader, "AnonymousPro-Bold.ttf") or self.body
         if self.text is None:
             self.text = self.body

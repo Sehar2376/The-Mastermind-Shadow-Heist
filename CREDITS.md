@@ -39,7 +39,7 @@ file is added. See `assets/manifest.json`.
   LibriTTS speakers used: Emma 372, Ryan 204, Sophia 0, Daniel 540, Dr. Nadia Rourke 864, Professor 498
   (radio filter before the Level 3.3 reveal, clean after), Narrator 846.
 - The generator (piper-tts, GPL-3.0) was used only on the developer machine; it is not part of the game.
-- The tutorial narration (Phase 2, 7 Dec 2026, assets/audio/voice/tut_*.ogg) uses the same model and the same Narrator
+- The tutorial and story-introduction narration (Phase 2, 7 Dec 2026, assets/audio/voice/tut2_*.ogg and intro_*.ogg) use the same model and the same Narrator
   speaker (846), made with tools/gen_tutorial_voice.py.
 - Leah, Hale, Ines and Noah have no voice yet (subtitles only) until voices are approved.
 
@@ -89,3 +89,13 @@ keycard, sci_fi_keycard_holder, animated_elevator, metal_door_scan, old_map). No
 * `assets/ui/portraits/noah.png` is a still render of the uploaded model `joyful_steps.glb` (unassigned until now).
   Source and licence not recorded: **not cleared for commercial use**.
 * Only the two 512 x 512 pictures are in the game, not the models. They were made with `scripts/make_story_portraits.py`.
+
+## Phase 2 (7 Dec 2026)
+- Bold text: `assets/fonts/SourceSans3-Bold.ttf` and `SourceSans3-BoldItalic.ttf` are weight-700 instances of the
+  bundled Source Sans 3 variable fonts, made with fontTools; same SIL Open Font License 1.1.
+- Story video clips `assets/video/story_city_fire.mp4`, `story_city_smoke.mp4`, `story_ruins.mp4`: supplied by the
+  project owner. Two carry an "iStock by Getty Images" watermark (unlicensed preview copies); the source of the third
+  is not recorded. NOT cleared for release: replace them with licensed files before any public use.
+- `assets/ui/exterior_erebos.jpg`: made for this project in code by `scripts/make_exterior_art.py` (no outside assets).
+- Story introduction and tutorial narration (`intro_*.ogg`, `tut2_*.ogg`): Piper, en-us-libritts-high, speaker 846
+  (LibriTTS, CC BY 4.0), made by tools/gen_tutorial_voice.py.

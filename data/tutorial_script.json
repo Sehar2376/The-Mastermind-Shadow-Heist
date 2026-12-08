@@ -1,22 +1,17 @@
 {
- "about": "The first-time animated tutorial (Phase 2). Each chapter is shown on the real 3D level 1.1 (a throw-away sandbox, nothing is saved). Every line is spoken by the narrator (assets/audio/voice/<key>.ogg, made by tools/gen_tutorial_voice.py) and shown as a subtitle. 'seconds' is the length of the spoken file, filled in by the generator; the tutorial uses it to time the subtitles.",
+ "about": "The first-time animated tutorial (Phase 2, about 1:30). Each chapter is shown on the real 3D level 1.1 (a throw-away sandbox, nothing is saved), after a short title on a black screen. Every line is spoken by the narrator (assets/audio/voice/<key>.ogg, made by tools/gen_tutorial_voice.py) and shown as a subtitle. 'seconds' is the length of the spoken file, filled in by the generator.",
  "chapters": [
   {
    "id": "welcome",
-   "title": "WELCOME",
+   "title": "HOW TO PLAY",
    "keys": [
     "Esc"
    ],
    "lines": [
     {
-     "key": "tut_01",
-     "text": "Welcome to Mastermind: Shadow Heist. In the next few minutes you will learn everything you need to survive. Everything you see here is the real game.",
-     "seconds": 8.7
-    },
-    {
-     "key": "tut_02",
-     "text": "You can skip this tutorial at any time with Escape. You can watch it again later from the main menu.",
-     "seconds": 4.7
+     "key": "tut2_01",
+     "text": "This is how to play. Everything you see is the real game. Press Escape at any time to skip.",
+     "seconds": 6.3
     }
    ]
   },
@@ -28,14 +23,9 @@
    ],
    "lines": [
     {
-     "key": "tut_03",
-     "text": "Every level starts with a briefing. It tells you what happened, who is with you, and your route: the start, each checkpoint in order, and the goal.",
-     "seconds": 8.0
-    },
-    {
-     "key": "tut_04",
-     "text": "When you are ready, press Enter to go into the level.",
-     "seconds": 2.51
+     "key": "tut2_02",
+     "text": "Each level begins with a briefing: your route, checkpoint by checkpoint. Press Enter to go in.",
+     "seconds": 5.3
     }
    ]
   },
@@ -52,19 +42,9 @@
    ],
    "lines": [
     {
-     "key": "tut_05",
-     "text": "Move with W, A, S and D, or with the arrow keys. W walks forward, S walks back, and A and D step to the sides.",
-     "seconds": 8.1
-    },
-    {
-     "key": "tut_06",
-     "text": "Hold Shift to run. Running is fast, but it is loud.",
-     "seconds": 3.32
-    },
-    {
-     "key": "tut_07",
-     "text": "Hold Control to sneak. Sneaking is slow, but it makes no sound at all.",
-     "seconds": 4.2
+     "key": "tut2_03",
+     "text": "Move with W, A, S and D. Hold Shift to run, but running is loud. Hold Control to sneak in silence.",
+     "seconds": 6.5
     }
    ]
   },
@@ -80,55 +60,29 @@
    ],
    "lines": [
     {
-     "key": "tut_08",
-     "text": "Move the mouse to look around. The Q and Z keys turn the camera in steps.",
-     "seconds": 3.55
-    },
-    {
-     "key": "tut_09",
-     "text": "Press V to change the view: behind your character, through their eyes, or the overhead Eagle Eye view. The mouse wheel zooms in and out.",
-     "seconds": 6.6
+     "key": "tut2_04",
+     "text": "Move the mouse to look around, or turn with Q and Z. Press V to change the camera, and use the wheel to zoom.",
+     "seconds": 6.1
     }
    ]
   },
   {
    "id": "route",
-   "title": "FOLLOW THE ROUTE",
+   "title": "ROUTE AND MAP",
    "keys": [
     "W",
-    "A",
-    "S",
-    "D"
-   ],
-   "lines": [
-    {
-     "key": "tut_10",
-     "text": "The green NEXT arrow at the top of the screen always shows your next goal, and how far away it is.",
-     "seconds": 5.4
-    },
-    {
-     "key": "tut_11",
-     "text": "Doors open by themselves when you walk up to them. Visit the checkpoints in the order shown.",
-     "seconds": 4.7
-    }
-   ]
-  },
-  {
-   "id": "map",
-   "title": "THE MAP",
-   "keys": [
     "M"
    ],
    "lines": [
     {
-     "key": "tut_12",
-     "text": "Press M to open the full map. The legend explains every symbol. Press M again to close it.",
-     "seconds": 4.9
+     "key": "tut2_05",
+     "text": "Follow the green NEXT arrow to your next goal. Doors open as you walk up to them.",
+     "seconds": 4.0
     },
     {
-     "key": "tut_13",
-     "text": "The small map in the corner is always on. The arrow is you.",
-     "seconds": 3.07
+     "key": "tut2_06",
+     "text": "Press M for the map. It shows your route, the checkpoints in order, and the exit.",
+     "seconds": 4.4
     }
    ]
   },
@@ -141,76 +95,49 @@
    ],
    "lines": [
     {
-     "key": "tut_14",
-     "text": "This is a terminal. Walk up to it and press E to use it.",
-     "seconds": 3.19
+     "key": "tut2_07",
+     "text": "At a terminal, press E. Read the clue, use the panel, and submit your answer.",
+     "seconds": 4.2
     },
     {
-     "key": "tut_15",
-     "text": "Every terminal holds a puzzle. Read the clue, use the buttons on the panel, then submit your answer.",
-     "seconds": 6.0
-    },
-    {
-     "key": "tut_16",
-     "text": "Every clue you find is kept in your journal. Press J to read it again. Each solved puzzle also gives you a medical kit.",
-     "seconds": 6.9
+     "key": "tut2_08",
+     "text": "Every clue goes into your notebook. Press J to read it. Each solved puzzle also gives you a medical kit.",
+     "seconds": 5.8
     }
    ]
   },
   {
    "id": "infected",
-   "title": "THE INFECTED HEAR YOU",
+   "title": "THE INFECTED",
    "keys": [
     "Shift",
     "Ctrl"
    ],
    "lines": [
     {
-     "key": "tut_17",
-     "text": "The infected find you mainly by sound. Walking makes a little noise. Running can be heard from far away.",
-     "seconds": 5.7
+     "key": "tut2_09",
+     "text": "The infected hunt by sound. Running carries far. They only see you when you are close.",
+     "seconds": 5.1
     },
     {
-     "key": "tut_18",
-     "text": "They only see you when you are very close. Listen. Something heard that.",
-     "seconds": 3.42
-    }
-   ]
-  },
-  {
-   "id": "wound",
-   "title": "WOUNDS",
-   "keys": [],
-   "lines": [
-    {
-     "key": "tut_19",
-     "text": "If an infected reaches you, you are wounded and start to bleed. Watch the blood bar in the corner.",
-     "seconds": 4.7
+     "key": "tut2_10",
+     "text": "If one reaches you, you are wounded and you bleed. Watch the blood bar.",
+     "seconds": 4.3
     }
    ]
   },
   {
    "id": "hide",
-   "title": "HIDE",
+   "title": "HIDE AND TREAT",
    "keys": [
     "H",
     "T"
    ],
    "lines": [
     {
-     "key": "tut_20",
-     "text": "Lockers are hiding places. Run to one and press H to hide inside.",
-     "seconds": 4.2
-    },
-    {
-     "key": "tut_21",
-     "text": "You are safe in here. Press T to use a medical kit. The bleeding stops.",
-     "seconds": 4.3
-    },
-    {
-     "key": "tut_22",
-     "text": "Wait until the infected gives up. Then press H again to come out.",
-     "seconds": 3.74
+     "key": "tut2_11",
+     "text": "Run to a locker and press H to hide. Inside, press T to treat the wound. Press H again to come out.",
+     "seconds": 5.9
     }
    ]
   },
@@ -222,14 +149,9 @@
    ],
    "lines": [
     {
-     "key": "tut_23",
-     "text": "No locker nearby? Press C to hold your breath. Every infected that is hunting you loses you at once.",
-     "seconds": 5.9
-    },
-    {
-     "key": "tut_24",
-     "text": "Your breath lasts only a few seconds, and then it needs time to come back. Use it wisely.",
-     "seconds": 4.5
+     "key": "tut2_12",
+     "text": "No locker near? Press C to hold your breath, and every hunter loses you.",
+     "seconds": 3.73
     }
    ]
   },
@@ -243,21 +165,14 @@
    ],
    "lines": [
     {
-     "key": "tut_25",
-     "text": "Press Tab for the menu: the map, your journal, sound and settings, the camera, and the controls. Press K for the Field Guide at any time, and P to pause.",
-     "seconds": 8.2
-    }
-   ]
-  },
-  {
-   "id": "ready",
-   "title": "YOU ARE READY",
-   "keys": [],
-   "lines": [
+     "key": "tut2_13",
+     "text": "Tab opens the menu. K shows the Field Guide, and P pauses.",
+     "seconds": 4.0
+    },
     {
-     "key": "tut_26",
-     "text": "To clear a level, solve every puzzle, visit every checkpoint, and reach the exit. Move quietly, and stay alive. Good luck.",
-     "seconds": 7.6
+     "key": "tut2_14",
+     "text": "Solve every puzzle, visit every checkpoint, and reach the exit. Good luck.",
+     "seconds": 4.5
     }
    ]
   }

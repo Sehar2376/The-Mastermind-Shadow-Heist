@@ -226,7 +226,8 @@ def test_story_lines_start_their_own_voice_and_never_overlap(app):
     app._dialogue_screen(fake)
     first = app.voice_log[-1]
     assert first[:2] == ("", voice_map.line_key("", "Rain on the gate."))
-    assert app.portrait.isHidden()                       # narration: centred scene panel, no portrait
+    assert app.console.getText() == "Rain on the gate."  # Phase 2: the page holds the narration and Emma's reply
+    assert len(app._story_nodes) >= 3                    # (panel, two paragraphs and a name)
     app._dlg_index = 1
     app._dialogue_screen(fake)
     assert app.voice_log[-1][:2] == ("Emma", voice_map.line_key("Emma", "Somebody wrote this twice."))

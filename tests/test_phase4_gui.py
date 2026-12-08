@@ -54,7 +54,7 @@ def test_room_skins_are_carved_and_split_without_changing_the_grid(app):
 
 def test_server_room_parts_are_textured_and_the_two_rooms_scale_evenly():
     from ui import field_view
-    assert field_view.UNTEXTURED_ROOMS == ("server_room",)
+    assert field_view.UNTEXTURED_ROOMS == ("server_room", "room_2")  # Phase 2: room_2's grey parts too
     for room, fix in field_view.EVEN_SCALE.items():
         assert 0.3 < fix < 1.0, room
 
@@ -99,7 +99,10 @@ def test_followers_never_change_the_simulation(app):
     assert results[0] == results[1]
 
 
-def test_group_picture_shows_on_present_day_dialogue_only(app):
+def test_story_pages_play_the_mission_video_behind_them(app):
+    """Phase 2: the group picture behind the story was replaced by the story video clips (darkened), with the text
+    on a black panel: mission 2 plays the burning city, memories play the ruins."""
+    from ui.video_backdrop import clip_for
     manager = app.manager
     begin_field_level(manager, PATHS, "ryan", "2.1")
     manager.apply_pending()
@@ -111,14 +114,15 @@ def test_group_picture_shows_on_present_day_dialogue_only(app):
         state = manager.current
         scene = getattr(state, "scene", None)
         if app._mode == "dialogue" and scene is not None:
-            if not app.group_art.isHidden():
-                assert not scene.is_flashback and scene.kind != "document"
-                seen.add(app.group_art_name)
+            assert app.group_art.isHidden()
+            if app.video_bg.card is not None:
+                seen.add((app.video_bg.name, scene.is_flashback))
+                assert app.video_bg.name == clip_for(2, flashback=scene.is_flashback)
         app.next_line()
         manager.apply_pending()
         app.refresh()
-    assert seen == {"group_ryan2.png"}
-    assert app.group_art.isHidden()
+    assert ("fire", False) in seen
+    assert app.video_bg.card is None or app.video_bg._want == 0.0  # the level has no video behind it
 
 
 def test_hollow_syndrome_is_four_cards_with_the_exact_text(app):

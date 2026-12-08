@@ -212,13 +212,15 @@ class MenuScreens:
             items.append(("HOW TO PLAY", self._send, [index[settings.TEXT_MENU_INSTRUCTIONS]]))
         if getattr(self.manager, "campaign", None) is not None and self.autoplay is None:
             items.append(("WATCH TUTORIAL", self.watch_tutorial, []))  # Phase 2: the animated tutorial again
+        if getattr(self.manager, "campaign", None) is not None:
+            items.append(("ACHIEVEMENTS", self.show_achievements, []))  # Phase 2
         items.append(("SETTINGS", self.toggle_settings, []))
         items.append(("EXIT", self._send, [index[settings.TEXT_MENU_EXIT]]))
-        step = 0.105
+        step = min(0.105, (1.10 if dev else 1.25) / max(1, len(items)))  # Phase 2: more entries, still one column
         top = 0.37
         self._panel(-0.50, 0.50, top - step * len(items) - 0.03, top + 0.02)
         for k, (label, fn, extra) in enumerate(items):
-            self._mbutton(label, fn, 0, top - 0.055 - k * step, 0.92, 0.095, 0.050, extra=extra)
+            self._mbutton(label, fn, 0, top - 0.055 - k * step, 0.92, min(0.095, step - 0.012), 0.048, extra=extra)
         if not dev:  # Player Mode: only what a player needs; the tools are in Developer Mode (top-right corner)
             return
         tools = [(lab, index[key_]) for lab, key_ in (("LEVEL SELECT [TEST]", settings.TEXT_MENU_LEVEL_SELECT),
@@ -236,8 +238,6 @@ class MenuScreens:
         a = self.aspect
         w = min(1.30, a - 0.2)
         band = DirectFrame(frameColor=(0.02, 0.0, 0.0, 0.72), frameSize=(-w, w, y - 0.045, y + 0.06), parent=self.aspect2d)
-        DirectFrame(frameColor=(0.55, 0.04, 0.05, 0.9), frameSize=(-w, w, y + 0.056, y + 0.06), parent=band)
-        DirectFrame(frameColor=(0.55, 0.04, 0.05, 0.9), frameSize=(-w, w, y - 0.045, y - 0.041), parent=band)
         glow = DirectFrame(frameColor=(0.75, 0.06, 0.06, 0.09), frameSize=(-0.22, 0.22, y - 0.041, y + 0.056),
                            parent=band, pos=(-w + 0.22, 0, 0))
         glow.setTransparency(True)
@@ -370,8 +370,8 @@ class MenuScreens:
         # a dark band from the top and a dark panel at the bottom so the text reads over the picture
         shade = DirectFrame(frameColor=(0.0, 0.0, 0.0, 0.25), frameSize=(-a, a, -1, 1), parent=self.aspect2d)
         top_band = DirectFrame(frameColor=(0.02, 0.0, 0.0, 0.80), frameSize=(-a, a, 0.42, 1), parent=self.aspect2d)
-        DirectFrame(frameColor=(0.60, 0.04, 0.05, 1), frameSize=(-a, a, 0.415, 0.42), parent=self.aspect2d)
-        self._frames = getattr(self, "_frames", []) + [shade, top_band]
+        rule = DirectFrame(frameColor=(0.60, 0.04, 0.05, 1), frameSize=(-a, a, 0.415, 0.42), parent=self.aspect2d)
+        self._frames = getattr(self, "_frames", []) + [shade, top_band, rule]  # all removed with the screen
         self._label(f"MISSION {mission_def.number}  -  {mission_def.title.upper()}", 0, 0.86, 0.046, theme.RED_TEXT,
                     self.fonts.title)
         self._label(f"LEVEL {code}", 0, 0.70, 0.11, theme.WHITE, self.fonts.title)
@@ -1222,6 +1222,8 @@ class MenuScreens:
                                         font=self.fonts.title, align=TextNode.ACenter, parent=self.aspect2d,
                                         mayChange=True, shadow=(0, 0, 0, 0.95))
         self.room_banner.setTransparency(TransparencyAttrib.MAlpha)
+        for node in (self.assist_text, self.blood_text, self.threat_text, self.goal_text, self.room_banner):
+            self.text_box(node)  # Phase 2: readable over the 3D picture
         self.threat_now: list = []
         self._threat_heard: dict[str, float] = {}
         self._threat_sound_at = -99.0

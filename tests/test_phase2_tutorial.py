@@ -49,8 +49,9 @@ def run(app, frames: int = 30 * 400) -> None:
 
 # ----- the script ----------------------------------------------------------------------------------------------------
 def test_every_line_is_spoken_by_the_narrator_and_timed() -> None:
+    from ui.story_intro import load_slides
     script = load_script()
-    lines = [ln for ch in script["chapters"] for ln in ch["lines"]]
+    lines = [ln for ch in script["chapters"] for ln in ch["lines"]] + load_slides()
     assert len(lines) >= 20
     for ln in lines:
         assert (VOICE / f"{ln['key']}.ogg").is_file(), ln["key"]
@@ -68,6 +69,25 @@ def test_the_script_explains_every_important_control() -> None:
                   "checkpoint", "goal", "exit", "sound", "menu"):
         assert topic in words, topic
     assert SCRIPT_FILE.is_file()
+
+
+def test_the_story_intro_is_about_a_minute_and_gives_nothing_away() -> None:
+    from ui.story_intro import FADE_OUT, load_slides
+    slides = load_slides()
+    total = sum(sl["seconds"] + 0.15 + FADE_OUT for sl in slides)
+    assert 50 <= total <= 70                                       # about one minute
+    words = " ".join(sl["text"] + " " + sl["title"] for sl in slides).lower()
+    for spoiler in ("voss", "rourke", "vault zero", "alexander"):
+        assert spoiler not in words                                # the Professor stays a voice on the radio
+    for who in ("emma", "ryan", "sophia", "daniel", "professor"):
+        assert who in words                                        # every main character is introduced
+
+
+def test_the_gameplay_tutorial_is_about_ninety_seconds() -> None:
+    from ui.tutorial import TITLE_CARD
+    script = load_script()
+    speech = sum(ln["seconds"] + 0.35 for ch in script["chapters"] for ln in ch["lines"])
+    assert 75 <= speech + TITLE_CARD * len(script["chapters"]) <= 95
 
 
 def test_subtitles_are_cut_into_short_parts_that_follow_the_voice() -> None:
@@ -95,8 +115,12 @@ def test_a_new_player_goes_from_the_title_screen_to_the_tutorial_not_the_old_que
     assert app.manager is not m and getattr(app.manager, "tutorial_sandbox", False)  # a throw-away sandbox
     for _ in range(60):
         app.update_frame(1 / 30)
-    assert tp.chapter["id"] == "welcome" and tp.subtitle and tp.intro_card > 0
-    assert "tut_01" in app.audio.voices_played                    # the narrator speaks
+    assert tp.phase == "intro" and tp.slide_index == 0 and tp.subtitle   # the story comes first, on black
+    assert "intro_01" in app.audio.voices_played                  # the narrator speaks
+    app._advance_key()                                             # Enter (or SKIP STORY): on to the tutorial
+    for _ in range(10):
+        app.update_frame(1 / 30)
+    assert tp.phase == "tutorial" and "STORY INTRO SKIPPED" in tp.log
     assert app.escape() == "tutorial"                              # Escape: skip at any time
     assert app.autoplay is None and app.manager is m
     assert type(m.current).__name__ == "HeadquartersState" and m.profile.intro_seen
@@ -133,7 +157,8 @@ def test_the_whole_tutorial_really_plays_every_mechanic_then_ends_on_the_main_me
     assert tp.finished and tp.ended
     script = load_script()
     assert tp.chapters_shown == [ch["id"] for ch in script["chapters"]]
-    assert tp.spoken == [ln["key"] for ch in script["chapters"] for ln in ch["lines"]]
+    from ui.story_intro import load_slides
+    assert tp.spoken == [sl["key"] for sl in load_slides()] + [ln["key"] for ch in script["chapters"] for ln in ch["lines"]]
     assert subtitles == set(tp.spoken)                             # every spoken line had a subtitle
     for shown in ("walk", "run", "sneak", "look", "camera", "route", "map", "puzzle", "journal", "noise", "wound",
                   "hide", "treat", "breath", "menu"):
