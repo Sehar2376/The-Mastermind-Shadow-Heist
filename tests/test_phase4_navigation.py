@@ -236,17 +236,25 @@ def test_in_the_window_an_infected_patrols_sees_chases_and_catches_and_the_caugh
     for _ in range(60):
         app.update_frame(1 / 30)
     assert enemy.state.name == "PATROL" and (enemy.x, enemy.y) != start          # it walks its approved route
-    # stand right in front of it, in the open: it sees, chases and catches
+    # stand right in front of it, in the open: it sees, chases and bites (final update: a bite wounds, never kills
+    # at once); staying in its reach, the player bleeds out
     fx, fy = enemy.facing
     sim.player.x, sim.player.y = enemy.x + fx * 2.0, enemy.y + fy * 2.0
     seen = set()
     for _ in range(300):
         app.update_frame(1 / 30)
         seen.add(enemy.state.name)
-        if sim.state.name == "CAUGHT":
+        if sim.bites:
             break
     assert "CHASE" in seen or "ATTACK" in seen
-    assert sim.state.name == "CAUGHT"
+    assert sim.state.name == "RUNNING" and sim.bites == 1 and sim.bleeding
+    for _ in range(30 * 120):
+        sim.player.x, sim.player.y = enemy.x + 0.4, enemy.y
+        app.update_frame(1 / 30)
+        if sim.state.name == "CAUGHT":
+            break
+    assert sim.state.name == "CAUGHT" and sim.caught_by == "blood loss"
+    app.refresh()
     labels = _buttons(app)
     assert {"TRY AGAIN (R)", "LEAVE THE LEVEL (B)"} <= set(labels)
     labels["TRY AGAIN (R)"]["command"](*labels["TRY AGAIN (R)"]["extraArgs"])

@@ -98,13 +98,18 @@ def test_sneaking_halves_how_far_you_can_be_seen_and_close_range_ignores_the_con
 
 # ---- the state machine ---------------------------------------------------------------------------------------------------
 def test_seeing_the_player_starts_a_chase_and_contact_catches_them():
+    # final update (11 Dec 2026): contact bites (blood lost, bleeding) instead of killing at once; the infected staggers
+    # after each bite; the player only collapses when the blood runs out
     sim = sim_of(HALL, (10, 3), [((2, 3),)])
     enemy = sim.enemies[0]
     face(enemy, 1, 0)
     put_player(sim, (7, 3))
     run(sim, 8)
     assert states(enemy)[:2] == ["CHASE", "ATTACK"]
-    assert sim.state is SimState.CAUGHT and sim.caught_by == "infected-1"
+    assert sim.state is SimState.RUNNING and sim.bites >= 1 and sim.bleeding
+    assert sim.blood < settings.BLOOD_MAX
+    run(sim, 120)                                                       # stays in reach: bites + bleeding wear it down
+    assert sim.state is SimState.CAUGHT and sim.caught_by == "blood loss" and sim.blood == 0.0
     here = sim.player.x
     assert sim.advance(1.0, (1, 0)) == 0 and sim.player.x == here        # the world stops once you are caught
 
@@ -242,3 +247,20 @@ def test_the_decision_log_records_time_states_and_the_reason():
     run(sim, 1)
     when, old, new, why = sim.enemies[0].transitions[0]
     assert old == "PATROL" and new == "CHASE" and why == "saw the player" and when > 0
+
+
+def test_a_bite_is_never_instant_death_and_the_player_can_get_away():
+    """Final update: one bite costs BITE_DAMAGE blood, the infected staggers BITE_RECOVER_SECONDS, the player escapes."""
+    sim = sim_of(HALL, (10, 3), [((2, 3),)])
+    enemy = sim.enemies[0]
+    face(enemy, 1, 0)
+    put_player(sim, (3, 3))
+    for _ in range(400):
+        sim.step(0.05, (0.0, 0.0))
+        if sim.bites:
+            break
+    assert sim.bites == 1 and sim.state is SimState.RUNNING and sim.bleeding
+    assert abs(sim.blood - (settings.BLOOD_MAX - settings.BITE_DAMAGE)) < 1.0
+    assert enemy.recover > 0                                            # staggering: the escape window
+    assert sim.speed_factor() < 1.0                                     # bleeding slows the player a little
+    assert 0 < sim.bleed_seconds_left() < 120

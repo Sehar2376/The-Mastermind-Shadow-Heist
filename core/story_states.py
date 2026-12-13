@@ -40,6 +40,8 @@ class LeadSelectionState(OptionsState):
         assert self.manager.campaign is not None
         session = CampaignSession(self.manager.campaign, character_id)
         self.manager.session = session
+        from core.hint_points import HintPoints
+        self.manager.hint_points = HintPoints()  # a new story starts with full hint points
         self.manager.story_finished = False
         play_scenes(self.manager, session.opening_scenes(), lambda: begin_level(self.manager, self._paths))
 
@@ -214,6 +216,8 @@ def continue_story(manager: StateManager, paths: DataPaths, points: int, rating:
     """A level is finished: show what comes next, then the next level or (at THE END) the main menu."""
     session = manager.session
     assert session is not None
+    from core.hint_points import wallet_of
+    wallet_of(manager).refill()  # final update: hint points come back only when a level is completed
     if getattr(session, "replay", False):
         # CHAPTER SELECT replay of a level already finished: the story after it, then back to Chapter Select.
         # Nothing is advanced and the campaign save is left exactly as it was.

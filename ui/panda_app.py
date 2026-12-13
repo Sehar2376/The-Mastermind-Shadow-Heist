@@ -88,7 +88,11 @@ def make_app(manager: StateManager, headless: bool = False, size: tuple[int, int
     if getattr(manager, "campaign", None) is not None:
         manager.cinematic_tutorial = True  # Phase 2: a new player sees the animated tutorial (ui/tutorial.py)
     if app.cinematics_enabled and os.environ.get("MASTERMIND_SKIP_OPENING") != "1":
-        app.play_cinematic("opening")
+        # final update (11 Dec 2026): every launch = the game's opening image, the opening flight, then the
+        # How-to-Play tutorial (SKIP goes to the main menu; a skip is never remembered), then the main menu
+        app.launch_sequence = True
+        manager.play_tutorial_every_launch = True
+        app.show_startup_image(lambda: app.play_cinematic("opening"))
     return app
 
 
@@ -189,6 +193,11 @@ class MastermindApp(MenuScreens, ShowBase):
         self.accept("e", self._use_key)
         self.accept(settings.STEALTH_KEY, self._hold_breath_key)
         self.accept(settings.HIDE_KEY, self._field_survival_key, ["hide"])
+        # 11 Dec 2026 fix: Panda3D sends "control-c" / "shift-h" (not "c" / "h") while Ctrl or Shift is held, and C and H
+        # are pressed while sneaking (Ctrl) or running (Shift), so they did nothing then. Same action for those events.
+        for mod in ("shift-", "control-", "alt-", "shift-control-"):
+            self.accept(mod + settings.STEALTH_KEY, self._hold_breath_key)
+            self.accept(mod + settings.HIDE_KEY, self._field_survival_key, ["hide"])
         self.accept(settings.TREAT_KEY, self._field_survival_key, ["treat"])
         self.accept("f11", self._autoplay_pause_key)
         self.accept("f12", self.stop_autoplay)
@@ -708,6 +717,8 @@ class MastermindApp(MenuScreens, ShowBase):
 
     def _advance_key(self) -> None:
         """Enter/Space: next dialogue line (story scenes)."""
+        if self.continue_startup():
+            return
         if self.skip_cinematic():
             return
         if getattr(self.autoplay, "is_tutorial", False):
@@ -724,6 +735,8 @@ class MastermindApp(MenuScreens, ShowBase):
             self._explore()  # Phase 1 upgrade: Enter on the briefing goes straight into the level
 
     def _advance_click(self) -> None:
+        if self.continue_startup():
+            return
         if self.skip_cinematic():
             return
         if self._mode == "dialogue" and self.mouseWatcherNode.hasMouse():
@@ -1039,6 +1052,8 @@ class MastermindApp(MenuScreens, ShowBase):
 
     def update_frame(self, dt: float) -> None:
         """One frame: in field mode drive the simulation from the held keys, then redraw; run fades and sounds."""
+        if self._update_startup(dt):
+            return  # final update: the startup image is on screen
         if self.autoplay is None and type(self.manager.current).__name__ == "TutorialState" and self.cinematic is None:
             self.start_tutorial()  # Phase 2: a new player (or WATCH TUTORIAL): the animated tutorial starts
         if getattr(self.autoplay, "is_tutorial", False):
@@ -1168,6 +1183,64 @@ class MastermindApp(MenuScreens, ShowBase):
         self._mode = ""
         self._screen_key = None
         self.refresh()
+        if getattr(self, "launch_sequence", False):  # final update: the launch goes on to the How-to-Play tutorial
+            self.launch_sequence = False
+            if type(self.manager.current).__name__ == "WelcomeState" and self.manager.campaign is not None:
+                self.submit("")
+
+    STARTUP_IMAGE = "startup_image.jpg"
+    STARTUP_SECONDS = 5.0       # shown this long by itself
+    STARTUP_MIN_SECONDS = 2.0   # Enter / Space / a click continue only after this (the image is never skipped)
+
+    def show_startup_image(self, then) -> None:  # noqa: ANN001
+        """Final update (11 Dec 2026): the game's own opening image, full screen, on every launch, before anything
+        else. It fades in, stays, and fades out; then `then()` runs (the opening and the tutorial follow)."""
+        tex = theme.load_texture(self.loader, self.STARTUP_IMAGE)
+        if tex is None:
+            then()
+            return
+        a = self.aspect
+        iw, ih = tex.getOrigFileXSize() or 16, tex.getOrigFileYSize() or 9
+        half_w = max(a, iw / ih)  # cover the screen, keep the proportions
+        black = DirectFrame(frameColor=(0, 0, 0, 1), frameSize=(-3, 3, -1.2, 1.2), parent=self.aspect2d)
+        img = OnscreenImage(image=tex, scale=(half_w, 1, half_w * ih / iw), parent=self.aspect2d)
+        img.setTransparency(TransparencyAttrib.MAlpha)
+        for n in (black, img):
+            n.setBin("gui-popup", 300)
+        img.setBin("gui-popup", 301)
+        img.setAlphaScale(0.0)
+        self._startup = {"nodes": [black, img], "img": img, "t": 0.0, "then": then, "leaving": False}
+        self.audio.sfx("transition_riser", 0.7)
+
+    def _update_startup(self, dt: float) -> bool:
+        """Advance the startup image. True while it is showing (the rest of the frame waits)."""
+        st = getattr(self, "_startup", None)
+        if st is None:
+            return False
+        st["t"] += dt
+        t = st["t"]
+        if st["leaving"]:
+            st["fade"] = st.get("fade", 1.0) - dt / 0.6
+            st["img"].setAlphaScale(max(0.0, st["fade"]))
+            if st["fade"] <= 0.0:
+                for n in st["nodes"]:
+                    n.destroy() if hasattr(n, "destroy") else n.removeNode()
+                self._startup = None
+                st["then"]()
+            return True
+        st["img"].setAlphaScale(min(1.0, t / 0.8))
+        if t >= self.STARTUP_SECONDS:
+            st["leaving"] = True
+        return True
+
+    def continue_startup(self) -> bool:
+        """Enter / Space / a click on the startup image: go on (only after STARTUP_MIN_SECONDS)."""
+        st = getattr(self, "_startup", None)
+        if st is None:
+            return False
+        if st["t"] >= self.STARTUP_MIN_SECONDS:
+            st["leaving"] = True
+        return True
 
     def skip_cinematic(self) -> bool:
         if self.cinematic is None:
@@ -2299,7 +2372,11 @@ class MastermindApp(MenuScreens, ShowBase):
         self.heading.setScale(min(0.075, (right + a - 0.1) / max(1, len(title) * 0.42)))
         self.heading.setPos(-a + 0.06, 0.82)
         from ui.text_ui import _messages
-        news = [ln.strip(" |") for ln in theme.clean_screen("\n".join(_messages(state)) + (self.ui.last_message or ""))
+        last = self.ui.last_message or ""
+        # final update: CLUES FOUND opens its own window (before, its text went to the MESSAGE card, which had no room
+        # under the control panel, so the button seemed to do nothing)
+        clues_text = last.strip() if last.strip().upper().startswith(("CLUES YOU HAVE FOUND", "NO CLUES", "CLUES")) else ""
+        news = [ln.strip(" |") for ln in theme.clean_screen("\n".join(_messages(state)) + ("" if clues_text else last))
                 if ln.strip(" |-=")]
         notice = (getattr(state, "notice", "") or "").strip()
         if notice and notice not in news:
@@ -2310,12 +2387,15 @@ class MastermindApp(MenuScreens, ShowBase):
         self.entry["frameSize"] = (-0.3, width + 0.3, -0.45, 1.0)
         self.entry_label.setText("YOUR ANSWER  (Enter submits)")
         self.entry_label.setPos(right + 0.10, 0.53)
+        from core.hint_points import wallet_of
+        wallet = wallet_of(self.manager)
         key = ("puzzle", id(state), getattr(view, "solved", None), getattr(view, "locked_out", None), round(a, 2),
-               None if model is None else model.version, tuple(news), getattr(view, "attempts_left", None))
+               None if model is None else model.version, tuple(news), getattr(view, "attempts_left", None),
+               getattr(state, "hint_pending", False), getattr(state, "hint_reveal", None), wallet.points, clues_text)
         if key != self._screen_key:
             self._screen_key = key
             self._clear_buttons()
-            self._puzzle_cards(view, news, -a + 0.05, right - 0.04, 0.72, 0.02 if model is not None else -0.84)
+            shown = self._puzzle_cards(view, news, -a + 0.05, right - 0.04, 0.72, 0.02 if model is not None else -0.84)
             w = a - right - 0.18
             x = right + 0.10
             buttons = []
@@ -2331,10 +2411,118 @@ class MastermindApp(MenuScreens, ShowBase):
                             ["return" if not getattr(view, "solved", False) else "ok"]))
             for k, (label, fn, extra) in enumerate(buttons):
                 self._button(label, fn, x, 0.24 - k * 0.12, w, scale=0.046, extra=extra)
+            if view is None or (view.can_answer and view.hints_available):  # final update: the hint points
+                pts = OnscreenText(text=f"HINT POINTS  {wallet.points}\nnext hint costs {wallet.next_cost}",
+                                   pos=(x + 0.02, 0.24 - len(buttons) * 0.12 - 0.02), scale=0.040, fg=theme.AMBER,
+                                   font=self.fonts.text, align=TextNode.ALeft, parent=self.aspect2d)
+                self.text_box(pts, 0.8, 0.3)
+                self._frames.append(pts)
+            if news and not shown and not getattr(state, "hint_pending", False):
+                # final update: no room for the MESSAGE card on the left: show the latest message (wrong answer,
+                # correct, clue won ...) in the right-hand column instead, so it is never lost
+                self._side_message(news, x, 0.24 - len(buttons) * 0.12 - 0.17, w)
             if model is not None:
                 self._buttons += puzzle_ui.build_widgets(self, model, -a + 0.05, right - 0.04, -0.06, -0.84,
                                                          self._interface_changed)
+            if getattr(state, "hint_pending", False) or getattr(state, "hint_reveal", None):
+                self._hint_dialog(state, wallet)
+            elif clues_text:
+                self._clues_dialog(clues_text)
         self.entry.setFocus() if self.entry["focus"] else None
+
+    def _side_message(self, news: list[str], x: float, top: float, width: float) -> None:
+        """The latest puzzle message in the right-hand column (final update)."""
+        parts: list[str] = []
+        for item in news[-3:]:  # the same message can come twice (status line + notice): show it once
+            core = item.lstrip("[!]* ").strip()
+            if core and not any(core in p or p in core for p in parts):
+                parts.append(core)
+        text = " ".join(parts)[:300]
+        wrong = "WRONG" in text.upper() or "LOCK" in text.upper()
+        colour = (1.0, 0.55, 0.50, 1) if wrong else ((0.55, 1.0, 0.60, 1) if "CORRECT" in text.upper() else theme.WHITE)
+        t = OnscreenText(text=text, pos=(x + 0.03, top - 0.09), scale=0.038, fg=colour, font=self.fonts.text,
+                         align=TextNode.ALeft, wordwrap=(width - 0.06) / 0.038, parent=self.aspect2d)
+        rows = max(1, t.textNode.getNumRows())
+        h = 0.10 + rows * 0.038 * t.textNode.getLineHeight()
+        box = DirectFrame(frameColor=(0, 0, 0, 0.86), frameSize=(x, x + width, top - h, top), parent=self.aspect2d)
+        DirectFrame(frameColor=(0.85, 0.15, 0.12, 1) if wrong else theme.AMBER, frameSize=(x, x + 0.008, top - h, top),
+                    parent=box)
+        lab = OnscreenText(text="MESSAGE", pos=(x + 0.03, top - 0.045), scale=0.034, fg=theme.AMBER,
+                           font=self.fonts.title, align=TextNode.ALeft, parent=self.aspect2d)
+        box.setBin("fixed", 3)
+        for n in (t, lab):
+            n.setBin("fixed", 12)
+        self._frames += [box, t, lab]
+
+    def _clues_dialog(self, text: str) -> None:
+        """Final update: CLUES FOUND as a window on top of the puzzle, with CLOSE."""
+        veil = DirectFrame(frameColor=(0, 0, 0, 0.72), frameSize=(-3, 3, -1.2, 1.2), state=DGG.NORMAL,
+                           parent=self.aspect2d, sortOrder=900)
+        box = DirectFrame(frameColor=(0.05, 0.02, 0.02, 0.97), frameSize=(-1.05, 1.05, -0.62, 0.62),
+                          parent=self.aspect2d, sortOrder=901)
+        DirectFrame(frameColor=theme.AMBER, frameSize=(-1.05, 1.05, 0.605, 0.62), parent=box)
+        veil.setBin("gui-popup", 200)
+        box.setBin("gui-popup", 205)
+        lines = [ln.strip() for ln in text.splitlines()]
+        title = lines[0] if lines else "CLUES"
+        body = " ".join(lines[1:]).replace(" 1. ", "\n1. ")
+        import re
+        body = re.sub(r"\s(\d{1,2})\.\s", lambda m: f"\n{m.group(1)}. ", " " + body).strip()
+        head = OnscreenText(text=title, pos=(-0.98, 0.51), scale=0.060, fg=theme.AMBER, font=self.fonts.title,
+                            align=TextNode.ALeft, parent=box)
+        txt = OnscreenText(text=body, pos=(-0.98, 0.40), scale=0.042, fg=theme.WHITE, font=self.fonts.text,
+                           align=TextNode.ALeft, wordwrap=1.96 / 0.042, parent=box)
+        if txt.textNode.getNumRows() > 22:
+            txt.setScale(0.042 * 22 / txt.textNode.getNumRows())
+        for n in (head, txt):
+            n.setBin("gui-popup", 210)
+        self._frames += [veil, box]
+        b = self._button("CLOSE", self._close_clues, -0.98, -0.53, 0.5, scale=0.042)
+        b.reparentTo(box)
+        b.setBin("gui-popup", 211)
+
+    def _close_clues(self) -> None:
+        self.ui.last_message = ""
+        self._screen_key = None
+        self.refresh()
+
+    def _hint_dialog(self, state, wallet) -> None:  # noqa: ANN001
+        """Final update (11 Dec 2026): the hint as a window on top of the puzzle. First the confirmation (what it costs
+        in hint points, OK / CANCEL); after OK the hint itself (GOT IT). Before, the hint text was only added to the
+        MESSAGE card, which had no room left under the control panel, so the hint never appeared."""
+        veil = DirectFrame(frameColor=(0, 0, 0, 0.72), frameSize=(-3, 3, -1.2, 1.2), state=DGG.NORMAL,
+                           parent=self.aspect2d, sortOrder=900)  # blocks clicks on the puzzle underneath
+        box = DirectFrame(frameColor=(0.05, 0.02, 0.02, 0.97), frameSize=(-0.95, 0.95, -0.42, 0.42),
+                          parent=self.aspect2d, sortOrder=901)
+        DirectFrame(frameColor=theme.AMBER, frameSize=(-0.95, 0.95, 0.405, 0.42), parent=box)
+        veil.setBin("gui-popup", 200)
+        box.setBin("gui-popup", 205)
+        if getattr(state, "hint_pending", False):
+            used = state.board.hint_level(state.room)
+            of = state.board.hint_count(state.room)
+            title = f"TAKE HINT {used + 1} OF {of}?"
+            strong = "\nThis last hint gives almost the whole solution." if used + 1 == of else ""
+            body = (f"This hint costs {wallet.next_cost} hint points. You have {wallet.points}.\n"
+                    f"Each hint costs more: the next one after this costs {wallet.cost_after_next}.{strong}\n"
+                    "Your points come back only when you complete this level.\n\n"
+                    "OK shows the hint. CANCEL closes this and lets you keep thinking.")
+            buttons = [("OK - SHOW THE HINT", "ok"), ("CANCEL", "cancel")]
+        else:
+            number, of, text, paid = state.hint_reveal
+            title = f"HINT {number} OF {of}"
+            body = text + (f"\n\n(-{paid} hint points.  {wallet.points} left.)" if paid else "\n\n(shown again, free)")
+            buttons = [("GOT IT", "dismiss")]
+        head = OnscreenText(text=title, pos=(-0.88, 0.31), scale=0.062, fg=theme.AMBER, font=self.fonts.title,
+                            align=TextNode.ALeft, parent=box)
+        txt = OnscreenText(text=body, pos=(-0.88, 0.20), scale=0.045, fg=theme.WHITE, font=self.fonts.text,
+                           align=TextNode.ALeft, wordwrap=1.76 / 0.045, parent=box)
+        for n in (head, txt):
+            n.setBin("gui-popup", 210)
+        self._frames += [veil, box]
+        for k, (label, word) in enumerate(buttons):
+            b = self._button(label, self._send, -0.88 + k * 0.62, -0.33, 0.56, scale=0.042, extra=[word])
+            b.reparentTo(box)
+            b.setBin("gui-popup", 211)
 
     def _puzzle_cards(self, view, news: list[str], left: float, right: float, top: float, bottom: float) -> None:  # noqa: ANN001
         """Phase 2: the puzzle as designed cards instead of terminal text: where you are (room and terminal), THE SCENE,
@@ -2383,11 +2571,13 @@ class MastermindApp(MenuScreens, ShowBase):
             clues = f"You have found {view.clue_count} clue(s). Press CLUES FOUND (or J) to read them."
         if y - 0.2 > bottom:
             y = card(y, "YOUR CLUES", clues, (1.0, 0.86, 0.55, 1), 0.044, theme.AMBER)
+        shown = False
         if news and y - 0.16 > bottom:
             text = " ".join(news[-3:])
             wrong = "WRONG" in text.upper() or "LOCK" in text.upper()
             colour = (1.0, 0.55, 0.50, 1) if wrong else ((1.0, 0.80, 0.35, 1) if "HINT" in text.upper() else theme.WHITE)
             card(y, "MESSAGE", text[:360], colour, 0.044, (0.85, 0.15, 0.12, 1) if wrong else theme.AMBER)
+            shown = True
         if view.max_attempts and not view.solved:
             pips = OnscreenText(text="ATTEMPTS LEFT  " + "  ".join("■" if i < view.attempts_left else "□"
                                                                    for i in range(view.max_attempts)),
@@ -2396,6 +2586,7 @@ class MastermindApp(MenuScreens, ShowBase):
             self.text_box(pips, 0.8, 0.25)
             frames.append(pips)
         self._frames = getattr(self, "_frames", []) + frames
+        return shown
 
     def _puzzle_interface(self, state, view):  # noqa: ANN001, ANN202
         """The graphical control panel of the puzzle on screen (Phase 4), or None (solved, locked, no panel)."""
@@ -2767,6 +2958,11 @@ class MastermindApp(MenuScreens, ShowBase):
             if self._last_messages:
                 self.audio.sfx("ui_notify", 0.35)
             self._last_messages = list(state.messages)
+        bites = getattr(state.sim, "bites", 0)
+        if bites > getattr(self, "_bites_heard", 0) and getattr(self, "_bites_sim", None) is state.sim:
+            self.audio.sfx("zombie_attack", 0.9)  # final update: a bite (wounded, not dead)
+            self.show_toast("BITTEN!  You are bleeding - run, hide (H) or treat (T)", 3.0)
+        self._bites_heard, self._bites_sim = bites, state.sim
         if state.sim.state.name == "CAUGHT" and getattr(self, "_caught_sounded", None) is not state.sim:
             self._caught_sounded = state.sim
             self.audio.sfx("transition_impact", 1.0)

@@ -119,7 +119,9 @@ def test_the_real_game_infected_still_catch_and_wound(app):
     sim.player.x, sim.player.y = enemy.x + 0.5, enemy.y
     enemy.state, enemy._attack_time = EnemyState.ATTACK, settings.ENEMY_ATTACK_TIME
     sim.step(settings.FIELD_STEP, (0.0, 0.0))
-    assert sim.state.name == "CAUGHT"
+    # final update (11 Dec 2026): a real attack bites (blood lost, bleeding), never instant death
+    assert sim.state.name == "RUNNING" and sim.bites == 1 and sim.bleeding
+    assert sim.blood <= settings.BLOOD_MAX - settings.BITE_DAMAGE
 
 
 def test_the_robot_escapes_real_hunts_in_a_level(app):

@@ -1080,7 +1080,8 @@ class MenuScreens:
             n.show()
         self.blood_back.setPos(-a + 0.08, 0, -0.80)
         self.blood_text.setPos(-a + 0.08, -0.765)
-        self.blood_text.setText(state.survival_status())
+        from core.hint_points import wallet_of
+        self.blood_text.setText(state.survival_status() + f"   HINT POINTS {wallet_of(self.manager).points}")
         if advice is None:
             self.assist_arrow.hide()
             self.assist_text.setText("")

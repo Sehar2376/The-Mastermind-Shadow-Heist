@@ -23,6 +23,7 @@ from typing import Protocol
 
 import settings
 from ai.assistant import Hint, HintKind, HintLog
+from core.hint_points import wallet_of
 from core.events import Action
 from core.state_manager import State, StateId, StateManager
 from puzzles.base import Puzzle, PuzzleStatus
@@ -51,7 +52,9 @@ class PuzzleState(State):
         self.room_name = room_name
         self._parent = parent
         self.hint_log = hints if hints is not None else HintLog()  # the level's hint log: puzzle hints count in the score
-        self._confirm_last_hint = False  # True after the warning before hint level 3
+        self._confirm_last_hint = False  # True while a hint confirmation is open (same as hint_pending)
+        self.hint_pending = False  # final update: a hint confirmation is open (OK / Cancel)
+        self.hint_reveal: tuple[int, int, str, int] | None = None  # (number, of, text, points paid): the window's card
         self.notice = ""  # a problem, a refused entry or a wrong answer
         self.announcement = ""  # good news
         self.clue_lines: list[str] = []  # clues won by the last answer
@@ -89,6 +92,7 @@ class PuzzleState(State):
     def submit_answer(self, text: str) -> None:
         """The player typed an answer. Sets the messages; never raises for a wrong or odd answer."""
         self._confirm_last_hint = False
+        self.hint_pending = False
         self._clear_messages()
         rig = self.puzzle.practice(text)
         if rig is not None:  # a test-rig command, not an answer: free, no attempt used, nothing submitted
@@ -122,12 +126,15 @@ class PuzzleState(State):
             self.notice += " " + feedback
 
     def cancel_hint_warning(self) -> None:
-        """Any command other than `hint` cancels a pending hint-3 warning (the player must ask again)."""
+        """Any command other than `hint` / `ok` cancels a pending hint confirmation (the player must ask again)."""
         self._confirm_last_hint = False
+        self.hint_pending = False
 
     def request_hint(self) -> None:
-        """Ask for the next hint. Level 1 and 2 are given at once; level 3 first shows a warning and needs a second request."""
-        previous_confirm, self._confirm_last_hint = self._confirm_last_hint, False
+        """Ask for the next hint. Nothing is shown or paid yet: first a confirmation explains what it costs in HINT
+        POINTS (final update, 11 Dec 2026). confirm_hint() (OK) reveals and pays; cancel_hint() (Cancel) costs nothing."""
+        self._confirm_last_hint = False
+        self.hint_pending = False
         self._clear_messages()
         board, room = self.board, self.room
         if self.puzzle.solved:
@@ -140,28 +147,74 @@ class PuzzleState(State):
             self.notice = "This puzzle is still locked. A hint cannot open it: find the missing clue first. (No hint was used.)"
             return
         used = board.hint_level(room)
-        if used >= board.hint_count(room):
+        if used >= board.hint_count(room):  # every hint already bought: show the last one again, free
+            self.hint_reveal = (used, board.hint_count(room), board.hint_text(room, used), 0)
             self.hint_lines = [f"You have used all {used} hints for this puzzle. Hint {used} again (free): "
                                f"{board.hint_text(room, used)}"]
             return
+        wallet = wallet_of(self.manager)
         level = used + 1
-        if level == board.hint_count(room) and not previous_confirm:
-            cost = settings.PUZZLE_HINT_COSTS[level - 1]
-            self._confirm_last_hint = True
-            self.hint_lines = [f"WARNING: hint {level} of {level} gives almost the whole solution and costs {cost} points. "
-                               "Type hint again to read it, or keep trying without it."]
+        if not wallet.can_afford():
+            self.notice = (f"Not enough hint points: the next hint costs {wallet.next_cost}, you have {wallet.points}. "
+                           "Your points come back when you complete this level.")
             return
-        revealed = board.reveal_next_hint(room)
-        assert revealed is not None
+        self.hint_pending = True
+        self._confirm_last_hint = True
+        strong = " It gives almost the whole solution." if level == board.hint_count(room) else ""
+        self.hint_lines = [f"TAKE HINT {level} OF {board.hint_count(room)}? It costs {wallet.next_cost} hint points "
+                           f"(you have {wallet.points}). The hint after it costs {wallet.cost_after_next}.{strong} "
+                           "Points come back only when you complete the level. Type ok to take it, or cancel to keep "
+                           "thinking."]
+
+    def confirm_hint(self) -> None:
+        """OK on the hint confirmation: pay the hint points and show the hint."""
+        if not getattr(self, "hint_pending", False):
+            return
+        self.hint_pending = False
+        self._confirm_last_hint = False
+        self._clear_messages()
+        wallet = wallet_of(self.manager)
+        if not wallet.can_afford():
+            self.notice = f"Not enough hint points (you have {wallet.points})."
+            return
+        revealed = self.board.reveal_next_hint(self.room)
+        if revealed is None:
+            return
         number, text = revealed
-        hint = self.hint_log.record(Hint(self.hint_log.next_number, HintKind.for_puzzle_level(number), text))
-        self.hint_lines = [f"HINT {number} OF {board.hint_count(room)} (-{hint.cost} points): {text}"]
+        paid = wallet.spend()
+        self.hint_log.record(Hint(self.hint_log.next_number, HintKind.for_puzzle_level(number), text))
+        self.hint_reveal = (number, self.board.hint_count(self.room), text, paid)
+        self.hint_lines = [f"HINT {number} OF {self.board.hint_count(self.room)} (-{paid} hint points, "
+                           f"{wallet.points} left): {text}"]
+
+    def cancel_hint(self) -> None:
+        """Cancel on the hint confirmation: nothing is shown and nothing is paid."""
+        was = getattr(self, "hint_pending", False)
+        self.hint_pending = False
+        self._confirm_last_hint = False
+        self._clear_messages()
+        if was:
+            self.announcement = "Hint cancelled. No points used. Take your time."
+
+    def dismiss_hint(self) -> None:
+        """The window's GOT IT button: close the hint card (the hint stays in the hint list)."""
+        self.hint_reveal = None
 
     def handle_action(self, action: Action) -> None:
         if action is Action.PUZZLE_HINT:
             self.request_hint()
             return
-        self._confirm_last_hint = False  # any other action cancels a pending hint-3 warning
+        if action is Action.CONFIRM and self.hint_pending:  # OK on the hint confirmation
+            self.confirm_hint()
+            return
+        if action is Action.BACK and self.hint_pending:  # Cancel / Esc closes the confirmation, not the puzzle
+            self.cancel_hint()
+            return
+        if action is Action.BACK and self.hint_reveal is not None:  # Esc on the hint card closes the card first
+            self.dismiss_hint()
+            return
+        self._confirm_last_hint = False  # any other action cancels a pending hint confirmation
+        self.hint_pending = False
         if action is Action.RESET_PUZZLE:
             self._reset()
         elif action is Action.BACK:
@@ -196,3 +249,4 @@ class PuzzleState(State):
         self.story_lines = []
         self.hint_lines = []
         self.practice_lines = []
+        self.hint_reveal = None

@@ -381,37 +381,60 @@ def test_the_hints_are_not_shown_on_entering_a_puzzle_and_not_in_the_room():
 
 
 def test_hints_come_one_level_at_a_time_and_cost_points():
+    """Final update (11 Dec 2026): every hint asks first (ok / cancel) and is paid from the HINT POINTS, each costing
+    more than the last; the level score keeps its own small hint penalty as before."""
+    from core.hint_points import wallet_of
     manager, ui = go_to_puzzle_room()
-    state = manager.current if False else None
     ui.handle_command("start")
     state = manager.current
     log = state.hint_log
+    wallet = wallet_of(manager)
+    start = wallet.points
     ui.handle_command("hint")
+    assert state.hint_pending and state.hint_lines[0].startswith("TAKE HINT 1 OF 3")
+    assert state.puzzle.hints[0] not in state.hint_lines[0] and log.count == 0 and wallet.points == start
+    ui.handle_command("ok")
     assert state.puzzle.hints[0] in state.hint_lines[0] and state.puzzle.hints[1] not in state.hint_lines[0]
     assert log.count == 1 and log.total_cost == settings.PUZZLE_HINT_COSTS[0]
+    assert wallet.points == start - settings.HINT_POINTS_STEP
     ui.handle_command("hint")
+    ui.handle_command("ok")
     assert state.puzzle.hints[1] in state.hint_lines[0] and log.count == 2
-    ui.handle_command("hint")                                                          # level 3 first warns
-    assert state.hint_lines[0].startswith("WARNING") and log.count == 2
-    assert state.puzzle.hints[2] not in state.hint_lines[0]
+    assert wallet.points == start - 3 * settings.HINT_POINTS_STEP          # 10, then 20: each hint costs more
     ui.handle_command("hint")
+    assert "almost the whole solution" in state.hint_lines[0] and log.count == 2
+    ui.handle_command("ok")
     assert state.puzzle.hints[2] in state.hint_lines[0] and log.count == 3
     assert log.total_cost == sum(settings.PUZZLE_HINT_COSTS)
+    assert wallet.points == start - 6 * settings.HINT_POINTS_STEP
     ui.handle_command("hint")                                                          # nothing more, nothing more charged
-    assert log.count == 3 and "all 3 hints" in state.hint_lines[0]
+    assert log.count == 3 and "all 3 hints" in state.hint_lines[0] and wallet.points == start - 60
     screen = render_state(state)
     assert "HINTS YOU ASKED FOR (3 of 3)" in screen
 
 
-def test_another_action_cancels_the_hint_three_warning():
+def test_cancel_closes_the_hint_question_and_costs_nothing():
+    from core.hint_points import wallet_of
     manager, ui = go_to_puzzle_room()
     ui.handle_command("start")
     state = manager.current
-    for _ in range(3):
-        ui.handle_command("hint")                                                      # hint 1, hint 2, the warning
-    ui.handle_command("clues")
+    points = wallet_of(manager).points
     ui.handle_command("hint")
-    assert state.hint_lines[0].startswith("WARNING") and state.hint_log.count == 2     # asked to confirm again
+    ui.handle_command("cancel")
+    assert not state.hint_pending and state.hint_log.count == 0 and wallet_of(manager).points == points
+    assert state.puzzle.attempts_left == state.puzzle.max_attempts                     # never sent as an answer
+    ui.handle_command("hint")
+    ui.handle_command("clues")                                                         # another command cancels too
+    assert not state.hint_pending and state.hint_log.count == 0
+
+
+def test_hint_points_come_back_only_when_a_level_is_completed():
+    from core.hint_points import HintPoints
+    wallet = HintPoints()
+    wallet.spend(); wallet.spend()
+    assert wallet.points == settings.HINT_POINTS_START - 30 and wallet.next_cost == 30
+    wallet.refill()
+    assert wallet.points == settings.HINT_POINTS_START and wallet.next_cost == settings.HINT_POINTS_STEP
 
 
 def test_a_locked_puzzle_gives_no_hint_and_charges_nothing():

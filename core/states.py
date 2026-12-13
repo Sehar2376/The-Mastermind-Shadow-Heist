@@ -141,7 +141,13 @@ class WelcomeState(State):
     def handle_action(self, action: Action) -> None:
         if action is not Action.CONFIRM:
             return
-        if self.manager.profile.intro_seen:
+        if getattr(self.manager, "cinematic_tutorial", False) and self.manager.campaign is not None \
+                and getattr(self.manager, "play_tutorial_every_launch", False) \
+                and not getattr(self.manager, "demo_mode", False):
+            # final update (11 Dec 2026): the 3D window plays the How-to-Play tutorial on EVERY launch (SKIP goes on
+            # to the main menu; a skip is not remembered)
+            self.manager.switch(TutorialState(self.manager, self._paths))
+        elif self.manager.profile.intro_seen:
             self.manager.switch(HeadquartersState(self.manager, self._paths))
         elif getattr(self.manager, "demo_mode", False):
             # the automatic text demos (--demo) must print exactly what they always printed: only they keep the old

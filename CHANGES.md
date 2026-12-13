@@ -142,3 +142,28 @@ Report: `docs/PHASE2_FIXES_REPORT.md`.
   the scene's V4 title; the story files are unchanged). The Message and The Kindest Voice: a hospital ward. The Wall
   (Ryan recruited) and The Remembered: a dark street. LOG 311 (Dr. Rourke's recording): a laboratory. The Invoice and
   The Month I Waited: a dark office. Load-Bearing and If We Get Out: a warm home. Other scenes keep their clips.
+
+## Final game updates (11 Dec 2026)
+- Startup: every launch in the 3D window shows the game's opening image (assets/ui/startup_image.jpg, about 5 s; Enter,
+  Space or a click go on after 2 s), then the opening flight, then the How-to-Play tutorial. SKIP TUTORIAL (Esc) goes
+  to the main menu. A skip is never remembered: the tutorial plays again on the next launch. (`ui/panda_app.py`,
+  `core/states.py`; headless tests and `MASTERMIND_SKIP_OPENING=1` keep the old start.)
+- Hints: every hint first asks (TAKE HINT n OF 3? with OK / CANCEL in the window, `ok` / `cancel` in the text game).
+  OK pays HINT POINTS and shows the hint in its own window (GOT IT); Cancel costs nothing. Points: 100 at the start,
+  hints cost 10, 20, 30 ... (each one more than the last), shown on the puzzle screen and in the level HUD, refilled only
+  when a level is completed (a restart does not refill). The level score keeps its old small hint penalty.
+  Bug fixed: the hint text went into the MESSAGE card, which had no room under the control panel, so it never showed.
+  (`core/hint_points.py` new, `core/puzzle_states.py`, `core/story_states.py`, `ui/text_ui.py`, `ui/panda_app.py`)
+- Clues: CLUES FOUND now opens a window listing every clue found (it showed nothing before, same cause as the hints).
+  Wrong-answer / correct messages that had no room on the left now show in the right-hand column.
+- Zombie attacks: never instant death. A bite costs 15 blood and starts the bleeding; the infected then staggers
+  2.5 s (the chance to run, hide or treat). Bleeding shows a countdown in the HUD, gets faster with more wounds and
+  running, and slowly slows the player (down to 70% speed). The player collapses only at 0 blood. AI, sight, hearing
+  and detection rules unchanged. (`world/enemy.py`, `world/simulation.py`, `core/field_states.py`, `ui/field_view.py`)
+- Rooms: furniture and room models no longer look washed out and white: colour textures stay sRGB under the shader
+  pipeline (they were converted to plain RGB, which only the software renderer needs). Mipmaps + anisotropic filtering
+  keep textures sharp. Every level is uploaded to the graphics card while it starts and ceiling lights fade in instead
+  of popping on, so rooms (Missions 2 and 3) no longer seem to appear piece by piece. (`ui/field_view.py`,
+  `ui/render_pipeline.py`)
+- Tests updated for the new rules: test_enemy_ai.py, test_field_state.py, test_restructure.py (+4 new tests).
+- Not changed: story, characters, missions, puzzles, scenes. New cinematic scenes wait for approval.

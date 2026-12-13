@@ -73,9 +73,21 @@ TP_BODY_GAP = 0.85         # third person: the camera keeps at least this far fr
 ACTIVE_LIGHTS = 5          # nearest ceiling lights switched on at a time (plus flashlight, fill and exit)
 
 
+# Final update (11 Dec 2026): True while the shader pipeline (simplepbr) runs. It decodes sRGB colour textures itself;
+# turning them into plain RGB there made every model look pale, washed out and almost white (furniture, rooms).
+SHADED_PIPELINE = False
+
+
 def _srgb_fix(node: NodePath) -> None:
-    """The software renderer cannot read sRGB textures; plain RGB looks the same there. Harmless on a GPU."""
+    """The software renderer cannot read sRGB textures; plain RGB looks the same there. With the shader pipeline
+    the textures stay sRGB (correct colours and contrast). Either way: mipmaps + anisotropic filtering, so furniture
+    and room textures stay sharp at a distance and at a slant (no blur, no shimmer)."""
     for tex in node.findAllTextures():
+        tex.setMinfilter(SamplerState.FT_linear_mipmap_linear)
+        tex.setMagfilter(SamplerState.FT_linear)
+        tex.setAnisotropicDegree(8)
+        if SHADED_PIPELINE:
+            continue
         fmt = tex.getFormat()
         if fmt == Texture.F_srgb:
             tex.setFormat(Texture.F_rgb)
@@ -414,6 +426,28 @@ class FieldView:
         except Exception:  # noqa: BLE001 - only a camera nicety: never stop a level for it
             self._model_blocked = False
         self._apply_camera_mode()
+        self.preload_scene()
+
+    def preload_scene(self) -> None:
+        """Final update (11 Dec 2026): upload every model, texture and shader of the level to the graphics card now,
+        while the level is starting, instead of the first time each room comes into view. Rooms (above all the big
+        Mission 2 and 3 levels) no longer appear piece by piece while the player explores. Visual only."""
+        win = getattr(self.base, "win", None)
+        gsg = win.getGsg() if win is not None else None
+        if gsg is None:
+            return
+        try:
+            self.scene.prepareScene(gsg)
+            self._light_level = {}
+            for node, _pos in self.light_pool:  # every ceiling light on for the warm-up frames: all shader variants
+                self.scene.setLight(node)
+            for _ in range(2):
+                self.base.graphicsEngine.renderFrame()
+            for node, _pos in self.light_pool:
+                if node not in self.active_lights:
+                    self.scene.clearLight(node)
+        except Exception:  # noqa: BLE001 - a warm-up only: never stop a level for it
+            pass
 
     @staticmethod
     def _fit_scale(node: NodePath, measure: str, size: float) -> float:
@@ -928,7 +962,9 @@ class FieldView:
                 body.face(_yaw_towards(px - enemy.x, -(py - enemy.y)), dt, 360)
             elif getattr(enemy, "stationary", False):  # the Screamer slowly looks around (its facing turns)
                 body.face(_yaw_towards(enemy.facing[0], -enemy.facing[1]), dt, 360)
-            if name == "ATTACK":
+            if getattr(enemy, "recover", 0.0) > 0.0:  # final update: staggering after a bite (the escape window)
+                self._enemy_play(eid, body, ("idle", "walk"), rate=0.6)
+            elif name == "ATTACK":
                 self._enemy_play(eid, body, ("attack",))
             elif name == "CHASE":
                 self._enemy_play(eid, body, ("run", "walk"))
@@ -1020,10 +1056,19 @@ class FieldView:
                 if node not in self.active_lights:
                     self.scene.setLight(node)
             self.active_lights = nodes
+        # final update: a light that is switched on fades in over about half a second (it never pops on, so the
+        # rooms ahead do not seem to appear one by one while the player walks)
+        fade = getattr(self, "_light_level", None)
+        if fade is None:
+            fade = self._light_level = {}
+        for node in list(fade):
+            if node not in nodes:
+                del fade[node]
         for node in nodes:
             seed = node.getPythonTag("flicker_seed") or 0.0
             base = node.getPythonTag("base_colour")
-            level = _flicker(t, seed)
+            fade[node] = min(1.0, fade.get(node, 0.15) + dt * 1.8)
+            level = _flicker(t, seed) * fade[node]
             node.node().setColor((base[0] * level, base[1] * level, base[2] * level, 1))
         for panel, seed, colour in self.fixtures:
             level = _flicker(t, seed)

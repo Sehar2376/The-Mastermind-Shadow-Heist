@@ -149,6 +149,14 @@ TREAT_KEY: Final[str] = "t"  # the 3D window; the text game uses `treat`
 BLOOD_MAX: Final[float] = 100.0
 BLEED_PER_SECOND: Final[float] = 1.6  # about a minute from full to collapse
 BLEED_RUN_FACTOR: Final[float] = 1.5  # running makes it worse
+# Final update (11 Dec 2026): a zombie attack is NEVER instant death. A bite takes a chunk of blood and starts (or
+# worsens) the bleeding; the infected then staggers back for a moment, which is the player's chance to run, hide or
+# treat the wound. The player collapses only when the blood reaches 0. Bleeding also slows the player down little by
+# little (the lower the blood, the slower). AI, sight, hearing and detection rules are unchanged.
+BITE_DAMAGE: Final[float] = 15.0  # blood lost at once per bite
+BITE_RECOVER_SECONDS: Final[float] = 2.5  # the infected staggers this long after a bite (it does not move or bite)
+BLEED_PER_EXTRA_WOUND: Final[float] = 0.25  # each wound after the first makes the bleeding 25% faster
+BLEED_SLOWEST_SPEED: Final[float] = 0.70  # with almost no blood left the player moves at 70% speed
 TREATMENTS_PER_LEVEL: Final[int] = 1  # treatments you start a level attempt with (a restart starts afresh)
 # Phase 1 upgrade: every puzzle you solve gives one more treatment (a medical kit in the terminal room), up to this many
 TREATMENTS_PER_PUZZLE: Final[int] = 1
@@ -161,6 +169,10 @@ ZOMBIE_TYPES_BY_COUNT: Final[dict[int, tuple[str, ...]]] = {
 # --- Puzzle hints (three levels, on request only) -------------------------------------------------------------
 PUZZLE_HINT_LEVELS: Final[int] = 3
 PUZZLE_HINT_COSTS: Final[tuple[int, int, int]] = (2, 5, 10)  # score points: gentle direction, stronger guidance, near-solution
+# Final update (11 Dec 2026): HINT POINTS (core/hint_points.py). Every hint asks for confirmation first (OK / Cancel) and
+# is paid from these points; each hint costs more than the last; the points come back only when a level is completed.
+HINT_POINTS_START: Final[int] = 100
+HINT_POINTS_STEP: Final[int] = 10  # 1st hint 10, 2nd 20, 3rd 30, 4th 40 ...
 
 # --- Text screen (the 4A demo UI, also the planned last-resort fallback) -----------------------------------
 TEXT_UI_WIDTH: Final[int] = 74

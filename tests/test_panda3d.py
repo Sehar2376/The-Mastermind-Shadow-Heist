@@ -135,8 +135,13 @@ def test_a_terminal_opens_the_puzzle_screen_hints_work_and_the_player_returns_to
     app.refresh()
     puzzle = app.manager.current
     assert isinstance(puzzle, PuzzleState) and app.scene.isHidden() and "PUZZLE INTERFACE" in app.console.getText()
-    app.submit("hint")
+    app.submit("hint")                                   # final update: OK / CANCEL first, nothing paid yet
+    assert puzzle.hint_pending and puzzle.hint_log.count == 0
+    app.submit("ok")
     assert puzzle.hint_log.count == 1 and puzzle.puzzle.hints[0].split()[0] in app.console.getText()
+    assert puzzle.hint_reveal is not None                # the hint window (GOT IT)
+    app.submit("dismiss")
+    assert puzzle.hint_reveal is None
     app.submit("submit " + puzzle.puzzle.solution())
     assert puzzle.puzzle.solved
     app.submit("")                                       # Return to Room

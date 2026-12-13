@@ -222,8 +222,9 @@ def _puzzle_controls(state: PuzzleState) -> list[tuple[str, str]]:
         rows.append(("<your answer>", "Type the answer and press Enter = Submit Answer"))
         rows += list(view.practice_commands)
         if view.hints_available:
-            rows.append(("hint", "Ask for a hint (3 levels, costs "
-                                 f"{'/'.join(str(c) for c in settings.PUZZLE_HINT_COSTS)} points)"))
+            from core.hint_points import wallet_of
+            wallet = wallet_of(state.manager)
+            rows.append(("hint", f"Ask for a hint (asks first; costs {wallet.next_cost} hint points)"))
     if view.locked_out:
         rows.append(("reset", "End the lockout and get your attempts back"))
     if view.solved:
@@ -976,7 +977,7 @@ def _indent(lines: list[str]) -> list[str]:
     return ["  " + line for line in lines]
 
 
-def _puzzle_panel(view: PuzzleView, asked: list[tuple[int, str]] | None = None) -> list[str]:
+def _puzzle_panel(view: PuzzleView, asked: list[tuple[int, str]] | None = None, hint_points: bool = True) -> list[str]:
     """The puzzle as lines, from a PuzzleView (a Panda3D screen draws the same fields). `asked` are the hints the
     player requested: nothing else about the hints is ever shown here."""
     W, role = settings.TEXT_UI_WIDTH, "puzzle"
@@ -1027,15 +1028,26 @@ def _puzzle_panel(view: PuzzleView, asked: list[tuple[int, str]] | None = None) 
         if view.hints_available:
             nxt = view.hints_used + 1
             if nxt <= view.hints_available:
-                lines += _wrap(f"Hints: {view.hints_used} of {view.hints_available} used. Type hint for level {nxt} "
-                               f"(-{settings.PUZZLE_HINT_COSTS[nxt - 1]} points). Only if you want one.", "   ", "     ")
+                if hint_points:  # final update: hints are paid from the hint points, after a confirmation
+                    lines += _wrap(f"Hints: {view.hints_used} of {view.hints_available} used. Type hint for level "
+                                   f"{nxt} (you are asked first: it costs hint points). Only if you want one.",
+                                   "   ", "     ")
+                else:  # the automatic text demos (--demo) print exactly what they always printed
+                    lines += _wrap(f"Hints: {view.hints_used} of {view.hints_available} used. Type hint for level {nxt} "
+                                   f"(-{settings.PUZZLE_HINT_COSTS[nxt - 1]} points). Only if you want one.", "   ", "     ")
             else:
                 lines.append(f"   Hints: all {view.hints_available} used.")
     return lines
 
 
 def _puzzle_screen(state: PuzzleState) -> list[str]:
-    return [*_puzzle_panel(state.view, state.hints_so_far()), *_test_banner(state)]
+    from core.hint_points import wallet_of
+    wallet = wallet_of(state.manager)
+    demo = bool(getattr(state.manager, "demo_mode", False))
+    points = _wrap(f"HINT POINTS: {wallet.points}  (next hint costs {wallet.next_cost}; points come back when the "
+                   "level is completed)", "   ", "     ") \
+        if state.view.can_answer and state.view.hints_available and not demo else []
+    return [*_puzzle_panel(state.view, state.hints_so_far(), hint_points=not demo), *points, *_test_banner(state)]
 
 
 def render_clues(board: PuzzleBoard) -> str:
@@ -1181,7 +1193,14 @@ class TextUI:
             self._manager.handle_action(Action.CONFIRM)
             return
         word = _canonical(words[0]) if len(words) == 1 else ""
-        if word in _QUIT_WORDS:
+        raw = words[0] if len(words) == 1 else ""
+        if getattr(state, "hint_pending", False) and (word == "ok" or raw in ("take", "okay")):
+            state.confirm_hint()  # final update: OK on the hint confirmation
+        elif raw in ("cancel", "no", "n", "nope") or (getattr(state, "hint_pending", False) and word == "back"):
+            state.cancel_hint()  # Cancel: no hint, no points (never sent as an answer)
+        elif raw == "dismiss":
+            state.dismiss_hint()
+        elif word in _QUIT_WORDS:
             self._manager.request_quit()
         elif word in _HELP_WORDS:
             self.last_message = self._help_text(state)

@@ -103,6 +103,7 @@ class FieldSimulation:
         self.bleeding = False
         self.treatments_left = settings.TREATMENTS_PER_LEVEL
         self.wounds = 0
+        self.bites = 0  # final update: bites taken this attempt (each costs BITE_DAMAGE blood)
         self._attacking: set[str] = set()
         self.apply_enemy_kinds(getattr(self, "_enemy_kinds", ()))
         self._discover_spots()
@@ -216,11 +217,49 @@ class FieldSimulation:
                         if self.treatments_left else "no treatment left: solve a puzzle to get one")
                 self.events.append(f"You are wounded and bleeding! ({left})")
 
+    def bite(self, enemy_id: str) -> None:
+        """Final update (11 Dec 2026): an infected bit the player. Never instant death: blood is lost at once and the
+        bleeding starts (or gets worse). The player collapses only when the blood reaches 0."""
+        if self.state is not SimState.RUNNING or self.player_hidden:
+            return
+        self.bites = getattr(self, "bites", 0) + 1
+        if not self.bleeding:  # a treated wound opens again
+            self.bleeding = True
+            self.wounds = max(self.wounds, 1)
+        self.blood = max(0.0, self.blood - settings.BITE_DAMAGE)
+        self.last_bite_by = enemy_id
+        left = self.bleed_seconds_left()
+        self.events.append(f"Bitten! You are bleeding - about {int(left)} s of blood left. Run, hide or treat (T).")
+        if self.blood <= 0.0:
+            self.catch_player("blood loss")
+
+    def bleed_rate(self) -> float:
+        """Blood lost per second now (0 when not bleeding). More wounds and running make it faster."""
+        if not self.bleeding:
+            return 0.0
+        rate = settings.BLEED_PER_SECOND * (1.0 + settings.BLEED_PER_EXTRA_WOUND * max(0, self.wounds - 1))
+        if self.player.mode == "run" and self.player.moving:
+            rate *= settings.BLEED_RUN_FACTOR
+        return rate
+
+    def bleed_seconds_left(self) -> float:
+        """The bleeding countdown: seconds until collapse at the current rate (walking pace if standing still)."""
+        if not self.bleeding:
+            return float("inf")
+        rate = settings.BLEED_PER_SECOND * (1.0 + settings.BLEED_PER_EXTRA_WOUND * max(0, self.wounds - 1))
+        return self.blood / rate if rate > 0 else float("inf")
+
+    def speed_factor(self) -> float:
+        """Bleeding slows the player down little by little: full speed at full blood, BLEED_SLOWEST_SPEED near 0."""
+        if not self.bleeding:
+            return 1.0
+        frac = max(0.0, min(1.0, self.blood / settings.BLOOD_MAX))
+        return settings.BLEED_SLOWEST_SPEED + (1.0 - settings.BLEED_SLOWEST_SPEED) * frac
+
     def _bleed(self, dt: float) -> None:
         if not self.bleeding or self.state is not SimState.RUNNING:
             return
-        rate = settings.BLEED_PER_SECOND * (settings.BLEED_RUN_FACTOR if self.player.mode == "run"
-                                            and self.player.moving else 1.0)
+        rate = self.bleed_rate()
         self.blood = max(0.0, self.blood - rate * dt)
         if self.blood <= 0.0:
             self.catch_player("blood loss")
@@ -378,7 +417,7 @@ class FieldSimulation:
             return
         dx, dy = move[0] / length, move[1] / length  # diagonal input is not faster than straight input
         player.facing = (dx, dy)
-        stride = settings.FIELD_SPEEDS[player.mode] * dt
+        stride = settings.FIELD_SPEEDS[player.mode] * dt * self.speed_factor()  # final update: bleeding slows you
         player.x, player.y, _, _ = collision.move(self.world, player.x, player.y, dx * stride, dy * stride,
                                                   settings.FIELD_PLAYER_RADIUS)
         loudness = 0.0 if self.player_hidden else settings.FIELD_NOISE[player.mode]  # holding breath: silent

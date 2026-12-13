@@ -64,6 +64,7 @@ class Enemy:
         self._state_time = 0.0
         self._unseen_time = 0.0
         self._attack_time = 0.0
+        self.recover = 0.0  # final update: seconds left of the stagger after a bite (no moving, no biting)
         self._replan_in = 0.0
         self._stuck_time = 0.0
         self._stuck_from = (x, y)
@@ -230,6 +231,9 @@ class Enemy:
 
     def update(self, dt: float, sim: FieldSimulation) -> None:
         self._state_time += dt
+        if self.recover > 0.0:  # final update: staggering after a bite; the player can get away
+            self.recover = max(0.0, self.recover - dt)
+            return
         if self.stationary:
             self._screamer_update(dt, sim)
             return
@@ -331,7 +335,10 @@ class Enemy:
     def _attack(self, sim: FieldSimulation, dt: float, distance: float) -> None:
         self._attack_time += dt
         if self._attack_time >= settings.ENEMY_ATTACK_TIME and distance <= settings.ENEMY_ATTACK_RANGE * 1.4:
-            sim.catch_player(self.enemy_id)
+            # final update: a bite wounds (blood lost, bleeding), it does not kill; then the infected staggers back
+            self._attack_time = 0.0
+            sim.bite(self.enemy_id)
+            self.recover = settings.BITE_RECOVER_SECONDS
 
     def _begin_search(self, sim: FieldSimulation, why: str) -> None:
         """Pick a few tiles around the last known position (a BFS area, up to 4 steps away) and check them one by one."""

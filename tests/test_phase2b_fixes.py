@@ -254,3 +254,27 @@ def test_scene_clips_are_chosen_by_title():
     assert clip_for(3, flashback=True, title="Load-Bearing") == "home"
     assert clip_for(3, flashback=True, title="Unit 9") == "ruins"  # not listed: as before
     assert clip_for(2) == "fire"
+
+
+# ----- character outfits never turn white (11 Dec 2026) ---------------------------------------------------------------
+CHARACTER_MODELS = ("emma", "ryan", "daniel", "professor", "anna", "sophia", "zombie1_10_own_clips", "zombie_draft",
+                    "zombie_crawl", "crawling_zombie", "female_zombie_b", "undead_zombie", "zombie_male_1")
+
+
+@pytest.mark.parametrize("model_id", CHARACTER_MODELS)
+def test_character_outfits_keep_their_colours(field_app, model_id):
+    """White clothing came from glTF materials left fully metallic (flat white glare) and would also come from a
+    texture that fails to load. Every character and infected model, loaded the way the game loads it, must have no
+    metallic material left and no empty texture."""
+    from ui.assets import load_model
+    from ui.field_view import AnimatedBody
+    node, used = load_model(field_app.loader, model_id, "models/box")
+    assert used, f"{model_id}: the model file did not load"
+    body = AnimatedBody(node, 1.0, field_app.render)
+    try:
+        metal = [m.getName() for m in body.model.findAllMaterials() if m.hasMetallic() and m.getMetallic() > 0.01]
+        assert not metal, f"{model_id}: still metallic (white glare): {metal}"
+        empty = [t.getName() for t in body.model.findAllTextures() if t.getXSize() == 0]
+        assert not empty, f"{model_id}: texture did not load: {empty}"
+    finally:
+        body.root.removeNode()

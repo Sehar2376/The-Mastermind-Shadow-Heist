@@ -48,6 +48,8 @@ class Pipeline:
             self.pbr = None
             return
         self.active = True
+        from ui import field_view  # final update: keep colour textures sRGB under the shader pipeline
+        field_view.SHADED_PIPELINE = True
         self.reason = "simplepbr: per-pixel lighting, shadows, fog, tone mapping"
         self.update()
 

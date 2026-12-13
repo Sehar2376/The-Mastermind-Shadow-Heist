@@ -161,7 +161,9 @@ def test_a_terminal_opens_the_real_puzzle_the_world_waits_and_hints_work():
     puzzle = manager.current
     assert isinstance(puzzle, PuzzleState) and state.sim.state is SimState.PAUSED
     assert "PUZZLE INTERFACE" in render_state(puzzle, compact=True)
-    ui.handle_command("hint")
+    ui.handle_command("hint")                                   # final update: a confirmation first, nothing paid
+    assert puzzle.hint_pending and puzzle.hint_log.count == 0
+    ui.handle_command("ok")
     assert puzzle.hint_log.count == 1 and puzzle.puzzle.hints[0] in puzzle.hint_lines[0]
     ui.handle_command("submit " + puzzle.puzzle.solution())
     assert puzzle.puzzle.solved

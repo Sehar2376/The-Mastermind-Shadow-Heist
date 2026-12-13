@@ -187,8 +187,10 @@ class FieldState(State):
         sim = self.sim
         parts = [f"BLOOD {int(math.ceil(sim.blood))}%"]
         if sim.bleeding:
-            parts.append("BLEEDING" + (f" - T to treat ({sim.treatments_left} left)" if sim.treatments_left
-                                       else " - no treatment left"))
+            left = sim.bleed_seconds_left() if hasattr(sim, "bleed_seconds_left") else float("inf")
+            clock = f" {int(left)}s" if left != float("inf") else ""
+            parts.append(f"BLEEDING{clock}" + (f" - T to treat ({sim.treatments_left} left)" if sim.treatments_left
+                                               else " - no treatment left"))
         elif sim.treatments_left:
             parts.append(f"treatments: {sim.treatments_left}")
         else:
