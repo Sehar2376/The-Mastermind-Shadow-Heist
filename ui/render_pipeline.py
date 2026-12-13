@@ -50,6 +50,8 @@ class Pipeline:
         self.active = True
         from ui import field_view  # final update: keep colour textures sRGB under the shader pipeline
         field_view.SHADED_PIPELINE = True
+        from ui import architecture  # 13 Dec 2026: lit architecture colours as linear light (no pale walls)
+        architecture.LINEAR_COLOURS = True
         self.reason = "simplepbr: per-pixel lighting, shadows, fog, tone mapping"
         self.update()
 

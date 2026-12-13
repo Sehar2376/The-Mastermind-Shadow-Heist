@@ -4,8 +4,10 @@ The clip fills the window behind the GUI, darkened so the text box on top always
 looped, with a short fade when the clip changes. If a clip cannot be played (no video support), nothing is drawn and
 the screen's normal picture background stays.
 
-Note on the clips: two of them carry a visible "iStock by Getty Images" watermark: they are unlicensed preview copies,
-supplied by the project owner for this university project, and must be replaced by licensed files before any release.
+Note on the clips: "street" still carries a visible "iStock by Getty Images" watermark: an unlicensed preview copy,
+supplied by the project owner for this university project, to be replaced by a licensed file before any release.
+13 Dec 2026: "smoke", "ruins", "lab" and "office" were replaced by Sehar's new uploads (no watermark); their licence
+terms are for the project owner to confirm.
 """
 from __future__ import annotations
 
@@ -34,7 +36,9 @@ SCENE_CLIPS = {
 # Where each clip's watermark is, as fractions of the picture (left, right, top, bottom; measured on the clips, with a
 # small margin). A dark box in the style of the title boxes is drawn over it, so the mark does not show (8 Dec 2026).
 # The fire clip has no watermark. The clips themselves are not cropped or changed.
-WATERMARKS = {name: (0.37, 0.63, 0.395, 0.605) for name in ("smoke", "ruins", "lab", "office", "street")}
+# 13 Dec 2026: "smoke", "ruins", "lab" and "office" were replaced by clean clips from Sehar's uploads (no watermark, no
+# box). Only "street" is still the watermarked preview copy and keeps its box until a clean street clip is supplied.
+WATERMARKS = {name: (0.37, 0.63, 0.395, 0.605) for name in ("street",)}
 
 
 def watermark_box(app: Any, parent: Any, name: str, half_width: float, text_scale_x: float = 1.0,

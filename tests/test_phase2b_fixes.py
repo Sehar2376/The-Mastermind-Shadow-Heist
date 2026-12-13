@@ -183,11 +183,12 @@ def test_level_select_tiles_launch_their_level(field_app):
 # ----- the watermark boxes --------------------------------------------------------------------------------------------
 def test_watermark_boxes_cover_only_the_marked_clips(field_app):
     from ui import video_backdrop
-    assert set(video_backdrop.WATERMARKS) == {"smoke", "ruins", "lab", "office", "street"}
+    assert set(video_backdrop.WATERMARKS) == {"street"}  # 13 Dec 2026: the other four clips were replaced (clean)
     root = field_app.aspect2d.attachNewNode("t")
     try:
         assert video_backdrop.watermark_box(field_app, root, "fire", 1.0) is None
-        box = video_backdrop.watermark_box(field_app, root, "smoke", 1.0)
+        assert video_backdrop.watermark_box(field_app, root, "smoke", 1.0) is None  # clean clip now: no box
+        box = video_backdrop.watermark_box(field_app, root, "street", 1.0)
         l, r, b, t = box["frameSize"]
         assert (l, r) == pytest.approx((-0.26, 0.26)) and (b, t) == pytest.approx((-0.21, 0.21))
     finally:

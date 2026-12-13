@@ -39,11 +39,25 @@ LEAF_COL = (0.42, 0.36, 0.34, 1)
 STRIPE_COL = (0.85, 0.62, 0.10, 1)
 
 
+# 13 Dec 2026: the shader pipeline (simplepbr) reads vertex colours as linear light, so the plaster colour 0.46 showed
+# as about 0.71: pale, almost white walls. The views set this to True when the shader pipeline is on; the lit
+# architecture meshes then store their colours as linear light and look as designed. Fixed-function lighting: unchanged.
+LINEAR_COLOURS = False
+
+
+def _to_linear(colour):  # noqa: ANN001, ANN202
+    """sRGB colour (r, g, b, a) -> linear light; alpha unchanged."""
+    def one(c: float) -> float:
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    return (one(colour[0]), one(colour[1]), one(colour[2]), colour[3])
+
+
 class Mesh:
     """Collects triangles (position, normal, colour, uv) and makes one GeomNode."""
 
-    def __init__(self, name: str) -> None:
+    def __init__(self, name: str, linear: bool = False) -> None:
         self.name = name
+        self.linear = linear  # 13 Dec 2026: colours given in sRGB, written as linear light (shader pipeline only)
         self.vdata = GeomVertexData(name, GeomVertexFormat.getV3n3c4t2(), Geom.UHStatic)
         self.v = GeomVertexWriter(self.vdata, "vertex")
         self.n = GeomVertexWriter(self.vdata, "normal")
@@ -59,7 +73,7 @@ class Mesh:
         for p, (u, w) in zip((p0, p1, p2, p3), uv):
             self.v.addData3(*p)
             self.n.addData3(*normal)
-            self.c.addData4(*colour)
+            self.c.addData4(*(_to_linear(colour) if self.linear else colour))
             self.t.addData2(u, w)
         i = self.count
         self.tris.addVertices(i, i + 1, i + 2)
@@ -153,11 +167,11 @@ def build(world: Any, rooms: tuple, wall_tex: Any = None, ceil_tex: Any = None, 
                 return name
         return None
 
-    walls = Mesh("arch-walls")       # textured plaster
-    trims = Mesh("arch-trims")       # panels, baseboards, rails, pilasters, frames (untextured, vertex colour)
-    services = Mesh("arch-services")  # pipes, trays, vents, brackets
-    ceiling = Mesh("arch-ceiling")
-    floor_marks = Mesh("arch-floor-marks")
+    walls = Mesh("arch-walls", linear=LINEAR_COLOURS)       # textured plaster
+    trims = Mesh("arch-trims", linear=LINEAR_COLOURS)       # panels, baseboards, rails, pilasters, frames (untextured, vertex colour)
+    services = Mesh("arch-services", linear=LINEAR_COLOURS)  # pipes, trays, vents, brackets
+    ceiling = Mesh("arch-ceiling", linear=LINEAR_COLOURS)
+    floor_marks = Mesh("arch-floor-marks", linear=LINEAR_COLOURS)
     out = Built(root)
     corridor: set[tuple[int, int]] = set()
     W, H = world.width, world.height
@@ -361,7 +375,7 @@ def _door(root: NodePath, trims: Mesh, world: Any, x: int, y: int) -> dict:
     leaves = []
     half = 0.5 - post
     for sign in (-1, 1):
-        mesh = Mesh("door-leaf")
+        mesh = Mesh("door-leaf", linear=LINEAR_COLOURS)
         if along_x:
             mesh.box((sign * half if sign < 0 else 0, -0.04, 0), (0 if sign < 0 else half, 0.04, DOOR_HEIGHT), LEAF_COL)
             mesh.box((sign * half if sign < 0 else 0, -0.05, 0.55), (0 if sign < 0 else half, 0.05, 0.60), STRIPE_COL)

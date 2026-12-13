@@ -167,3 +167,36 @@ Report: `docs/PHASE2_FIXES_REPORT.md`.
   `ui/render_pipeline.py`)
 - Tests updated for the new rules: test_enemy_ai.py, test_field_state.py, test_restructure.py (+4 new tests).
 - Not changed: story, characters, missions, puzzles, scenes. New cinematic scenes wait for approval.
+
+# 12 Dec 2026: C/H/T keys, startup trailer
+- C (hold breath), H (hide) and T (treat a wound) now also work while Ctrl, Shift or Alt is held (Panda3D sends
+  "control-c" / "shift-h" / "shift-t" then). Same actions, rules and messages. (`ui/panda_app.py`,
+  `tests/test_c_h_keys.py`)
+- Launch order: the game's opening image, then the story TRAILER (`assets/video/trailer.mp4`, 80 s, with sound;
+  SKIP TRAILER / Enter / Space / Escape / a click go on), then the How-to-Play tutorial (its gameplay part, because
+  the trailer tells the story), then the main menu. The opening flight no longer plays at launch (it is still in
+  the game). WATCH TUTORIAL on the main menu is unchanged. (`ui/panda_app.py`, `tests/test_startup_every_launch.py`)
+- The trailer: the story-introduction slides (narration, characters) with short peeks of real gameplay: the team
+  walking (camera behind the player), the facility, a puzzle opening, the infected. No spoilers: the Professor is a
+  voice on the radio only; no deaths, no ending.
+- New checks: room textures keep their colours with and without shaders (`tests/test_room_colours.py`); outfit
+  checks for 13 character and infected models (`tests/test_phase2b_fixes.py`).
+- Not changed: story, levels, puzzles, zombie AI, models, outfits, the rules screens.
+
+# 13 Dec 2026: rooms no longer pale/white, trailer option A (revised), clean background clips
+- Pale, almost white rooms (shader pipeline, i.e. on a real GPU): the pipeline reads vertex colours and our own
+  `tex_wall.png` / `tex_floor.png` as linear light, so the plaster colour 0.46 showed as about 0.71. Now
+  `ui/architecture.py` stores the lit architecture colours as linear light when the shader pipeline is on
+  (`LINEAR_COLOURS`, set in `ui/render_pipeline.py`), and `ui/field_view._tex` marks those two images as sRGB.
+  The white lab / operating-room models and `room_2` get a darker tone (`ROOM_TINT`, converted for the shader
+  pipeline). Without shaders nothing changes except the slightly darker `room_2` tone. Measured on all 59 rooms
+  (third-person and overhead): brightest room 124 -> 86 (0-255 average). Model files are not changed.
+- Startup trailer (`assets/video/trailer.mp4`) replaced by option A, revised: no Director name or file card (the
+  Director is only mentioned by the radio voice's own line), all four infected types filmed in clear corridors with
+  labels, the lab shot without the cabinet in the way, a new horror score (drones, strings, heartbeat, braams; no
+  game music loops), title background from Sehar's abandoned-ward clip (the old one had a stock watermark). 80 s.
+- Background clips: `story_city_smoke`, `story_ruins`, `flashback_lab`, `flashback_office` carried an "iStock by
+  Getty Images" watermark; they are replaced by clips from Sehar's uploads of 13 Dec (no watermark), so their cover
+  boxes are gone (`ui/video_backdrop.WATERMARKS` now lists only `street`, which still needs a clean clip).
+- New checks in `tests/test_room_colours.py`; `tests/test_phase2b_fixes.py` updated for the watermark list.
+- Not changed: story, dialogue, levels, puzzles, zombie AI, controls, models, outfits, rules screens, startup order.

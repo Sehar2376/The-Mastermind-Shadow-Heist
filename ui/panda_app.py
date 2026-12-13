@@ -88,11 +88,12 @@ def make_app(manager: StateManager, headless: bool = False, size: tuple[int, int
     if getattr(manager, "campaign", None) is not None:
         manager.cinematic_tutorial = True  # Phase 2: a new player sees the animated tutorial (ui/tutorial.py)
     if app.cinematics_enabled and os.environ.get("MASTERMIND_SKIP_OPENING") != "1":
-        # final update (11 Dec 2026): every launch = the game's opening image, the opening flight, then the
-        # How-to-Play tutorial (SKIP goes to the main menu; a skip is never remembered), then the main menu
+        # every launch (12 Dec 2026): the game's opening image, then the story trailer, then the How-to-Play
+        # tutorial (its gameplay part: the trailer tells the story), then the main menu. SKIP goes on; a skip is
+        # never remembered. (Until 12 Dec the opening flight played after the image; it no longer does at launch.)
         app.launch_sequence = True
         manager.play_tutorial_every_launch = True
-        app.show_startup_image(lambda: app.play_cinematic("opening"))
+        app.show_startup_image(lambda: app.play_trailer(app._trailer_done))
     return app
 
 
@@ -193,11 +194,12 @@ class MastermindApp(MenuScreens, ShowBase):
         self.accept("e", self._use_key)
         self.accept(settings.STEALTH_KEY, self._hold_breath_key)
         self.accept(settings.HIDE_KEY, self._field_survival_key, ["hide"])
-        # 11 Dec 2026 fix: Panda3D sends "control-c" / "shift-h" (not "c" / "h") while Ctrl or Shift is held, and C and H
-        # are pressed while sneaking (Ctrl) or running (Shift), so they did nothing then. Same action for those events.
+        # 11 Dec 2026 fix: Panda3D sends "control-c" / "shift-h" (not "c" / "h") while Ctrl or Shift is held, and C, H and
+        # T are pressed while sneaking (Ctrl) or running (Shift), so they did nothing then. Same action for those events.
         for mod in ("shift-", "control-", "alt-", "shift-control-"):
             self.accept(mod + settings.STEALTH_KEY, self._hold_breath_key)
             self.accept(mod + settings.HIDE_KEY, self._field_survival_key, ["hide"])
+            self.accept(mod + settings.TREAT_KEY, self._field_survival_key, ["treat"])  # 12 Dec 2026: T as well
         self.accept(settings.TREAT_KEY, self._field_survival_key, ["treat"])
         self.accept("f11", self._autoplay_pause_key)
         self.accept("f12", self.stop_autoplay)
@@ -660,6 +662,8 @@ class MastermindApp(MenuScreens, ShowBase):
 
     def escape(self) -> str:
         """Escape closes the TOPMOST thing only, and never presses anything behind it. Returns what it closed."""
+        if self.skip_trailer():
+            return "trailer"
         if self.skip_cinematic():
             return "cinematic"
         if getattr(self.autoplay, "is_tutorial", False):
@@ -1054,6 +1058,8 @@ class MastermindApp(MenuScreens, ShowBase):
         """One frame: in field mode drive the simulation from the held keys, then redraw; run fades and sounds."""
         if self._update_startup(dt):
             return  # final update: the startup image is on screen
+        if self._update_trailer(dt):
+            return  # 12 Dec 2026: the story trailer is on screen
         if self.autoplay is None and type(self.manager.current).__name__ == "TutorialState" and self.cinematic is None:
             self.start_tutorial()  # Phase 2: a new player (or WATCH TUTORIAL): the animated tutorial starts
         if getattr(self.autoplay, "is_tutorial", False):
@@ -1233,8 +1239,95 @@ class MastermindApp(MenuScreens, ShowBase):
             st["leaving"] = True
         return True
 
+    # ----- the story trailer at launch (12 Dec 2026) -----------------------------------------------------------------
+    TRAILER = "trailer.mp4"
+
+    def play_trailer(self, then) -> None:  # noqa: ANN001
+        """The story trailer (assets/video/trailer.mp4, 80 s, with its sound) full screen, after the opening image.
+        SKIP TRAILER, Enter, Space, Escape or a click go on; at the end (or if the file cannot play) `then()` runs."""
+        from pathlib import Path
+        from panda3d.core import CardMaker, Filename, MovieTexture, TextureStage
+        path = Path(__file__).resolve().parents[1] / "assets" / "video" / self.TRAILER
+        tex = MovieTexture("trailer")
+        if not path.is_file() or not tex.read(Filename.fromOsSpecific(str(path))):
+            then()
+            return
+        black = DirectFrame(frameColor=(0, 0, 0, 1), frameSize=(-3, 3, -1.2, 1.2), parent=self.aspect2d)
+        black.setBin("gui-popup", 300)
+        cm = CardMaker("trailer")
+        cm.setFrame(-1, 1, -1, 1)
+        card = self.render2d.attachNewNode(cm.generate())
+        card.setTexture(tex)
+        card.setTexScale(TextureStage.getDefault(), tex.getTexScale())
+        card.setBin("gui-popup", 301)
+        card.setDepthTest(False)
+        card.setDepthWrite(False)
+        a = self.aspect
+        skip = DirectButton(text="SKIP TRAILER", text_font=self.fonts.title, text_scale=0.042,
+                            text_fg=theme.WHITE, frameColor=((0.30, 0.03, 0.05, 0.85), (0.60, 0.06, 0.08, 0.95),
+                                                             (0.45, 0.05, 0.06, 0.95), (0.3, 0.1, 0.1, 0.6)),
+                            frameSize=(-0.22, 0.22, -0.035, 0.065), relief=DGG.FLAT, pos=(a - 0.30, 0, -0.90),
+                            command=self.skip_trailer, parent=self.aspect2d, clickSound=self._click)
+        skip.setBin("gui-popup", 302)
+        sound = None
+        try:
+            sound = self.loader.loadSfx(Filename.fromOsSpecific(str(path)))
+        except Exception:  # noqa: BLE001 - no sound for this file: the picture still plays
+            sound = None
+        if sound is not None and sound.length() > 0:
+            tex.synchronizeTo(sound)
+            sound.setVolume(0.0 if self.audio.muted else max(self.audio.music_volume, self.audio.narration_volume))
+            sound.play()
+        else:
+            sound = None
+            tex.restart()  # from the first frame
+        self.audio.play_music(None)  # no menu music under the trailer
+        self._trailer = {"tex": tex, "sound": sound, "nodes": [black, card, skip], "t": 0.0, "then": then,
+                         "length": tex.getVideoLength()}
+
+    def _update_trailer(self, dt: float) -> bool:
+        """True while the trailer is on screen (the rest of the frame waits)."""
+        tr = getattr(self, "_trailer", None)
+        if tr is None:
+            return False
+        tr["t"] += dt
+        self.audio.update(dt)  # music fades keep running while the rest of the frame waits
+        from panda3d.core import AudioSound
+        sound, tex = tr["sound"], tr["tex"]
+        ended = (sound.status() != AudioSound.PLAYING and tr["t"] > 1.0) if sound is not None \
+            else tex.getTime() >= tr["length"] - 0.05
+        if ended or tr["t"] > tr["length"] + 3.0:
+            self.skip_trailer()
+        return True
+
+    def skip_trailer(self) -> bool:
+        """End the trailer now (SKIP TRAILER, Enter, Space, Escape, a click) and go on. False if it is not playing."""
+        tr = getattr(self, "_trailer", None)
+        if tr is None:
+            return False
+        self._trailer = None
+        if tr["sound"] is not None:
+            tr["sound"].stop()
+        tr["tex"].stop()
+        for n in tr["nodes"]:
+            n.destroy() if hasattr(n, "destroy") else n.removeNode()
+        tr["then"]()
+        return True
+
+    def _trailer_done(self) -> None:
+        """After the trailer at launch: the How-to-Play tutorial (gameplay part; the trailer told the story)."""
+        if getattr(self, "launch_sequence", False):
+            self.launch_sequence = False
+            self._tutorial_without_story = True
+            self._screen_key = None
+            self.refresh()
+            if type(self.manager.current).__name__ == "WelcomeState" and self.manager.campaign is not None:
+                self.submit("")
+
     def continue_startup(self) -> bool:
-        """Enter / Space / a click on the startup image: go on (only after STARTUP_MIN_SECONDS)."""
+        """Enter / Space / a click on the startup image: go on (only after STARTUP_MIN_SECONDS); on the trailer: skip it."""
+        if self.skip_trailer():
+            return True
         st = getattr(self, "_startup", None)
         if st is None:
             return False
@@ -2110,7 +2203,9 @@ class MastermindApp(MenuScreens, ShowBase):
         sandbox.tutorial_sandbox = True
         self.close_popup()
         self._switch_manager(sandbox, TextUI(sandbox, input_fn=lambda prompt: "", output_fn=lambda text: None))
-        self.autoplay = TutorialPlay(self, pace=pace, original=original)
+        with_story = not getattr(self, "_tutorial_without_story", False)  # at launch the trailer told the story
+        self._tutorial_without_story = False
+        self.autoplay = TutorialPlay(self, pace=pace, original=original, with_intro=with_story)
         self._tutorial_overlay = TutorialOverlay(self, self.autoplay)
         self.refresh()
 

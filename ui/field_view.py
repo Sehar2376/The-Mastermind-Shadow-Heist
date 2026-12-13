@@ -138,6 +138,10 @@ UNTEXTURED_ROOMS = ("server_room", "room_2")  # Phase 2: room_2's grey parts sho
 # alpha-blended (its material's alpha), so it is drawn as a transparent layer, slightly in front of the part under it.
 DEPTH_OFFSET_PARTS = {"room_2": ("Material2.001",)}
 ROOM_TINT = {"room_2": (0.62, 0.56, 0.54, 1.0)}  # Phase 2: room_2 read washed out, almost white: a darker, warmer tone
+# 13 Dec 2026: the white lab and operating-room models (and room_2 under the shader pipeline) still read almost
+# white: a darker, grimy tone. Only the colour scale on screen; the model files are not changed.
+ROOM_TINT.update({"room_2": (0.46, 0.41, 0.40, 1.0), "lab_scene": (0.52, 0.47, 0.46, 1.0),
+                  "hospital_operating_room": (0.50, 0.47, 0.46, 1.0)})
 
 
 def _room_path(world: Any, a: tuple[int, int], b: tuple[int, int], rect: tuple[int, int, int, int]) -> list:
@@ -276,6 +280,11 @@ class FieldView:
             tex.setWrapU(SamplerState.WM_repeat)
             tex.setWrapV(SamplerState.WM_repeat)
             tex.setMinfilter(SamplerState.FT_linear_mipmap_linear)
+            if SHADED_PIPELINE:  # 13 Dec 2026: our wall/floor images are sRGB; read as linear they looked washed out
+                if tex.getFormat() in (Texture.F_rgb, Texture.F_rgb8):
+                    tex.setFormat(Texture.F_srgb)
+                elif tex.getFormat() in (Texture.F_rgba, Texture.F_rgba8):
+                    tex.setFormat(Texture.F_srgb_alpha)
         return tex
 
     def build(self, state: Any) -> None:
@@ -677,7 +686,10 @@ class FieldView:
         holder.setPos(x, -y, 0.01)
         holder.setTwoSided(True)
         if model_id in ROOM_TINT:
-            holder.setColorScale(*ROOM_TINT[model_id])
+            tint = ROOM_TINT[model_id]
+            if SHADED_PIPELINE:  # 13 Dec 2026: the shader multiplies in linear light; same darkening as without shaders
+                tint = architecture._to_linear(tint)
+            holder.setColorScale(*tint)
         fix = EVEN_SCALE.get(model_id)
         if fix is not None:  # source is much narrower than 7 x 5: undo the stretch along y and centre it
             node.setScale(1.0, fix, 1.0)

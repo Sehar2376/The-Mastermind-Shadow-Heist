@@ -1,10 +1,10 @@
-"""11 Dec 2026: C (hold breath) and H (hide) work in a level, also with Ctrl or Shift held."""
+"""11-12 Dec 2026: C (hold breath), H (hide) and T (treat a wound) work in a level, also with Ctrl, Shift or Alt held."""
 import pytest
 
 
 # ----- C (hold breath) and H (hide) in a level, also while sneaking or running (11 Dec 2026) -------------------------
 @pytest.mark.parametrize("prefix", ["", "control-", "shift-", "alt-", "shift-control-"])
-def test_c_and_h_work_with_and_without_ctrl_or_shift_held(prefix):
+def test_c_h_and_t_work_with_and_without_ctrl_or_shift_held(prefix):
     """The reported bug: with Ctrl (sneak) or Shift (run) held, Panda3D sends 'control-c' / 'shift-h', which had no
     handler, so C and H did nothing. The real key events are sent here, in a real level."""
     pytest.importorskip("panda3d")
@@ -37,5 +37,13 @@ def test_c_and_h_work_with_and_without_ctrl_or_shift_held(prefix):
         assert sim.in_hiding == spot, "H: into the locker"
         app.messenger.send(prefix + settings.HIDE_KEY)
         assert sim.in_hiding is None, "H again: out"
+        # T (12 Dec 2026): treat a wound. Not bleeding: nothing is used up (the existing rule)
+        before = sim.treatments_left
+        app.messenger.send(prefix + settings.TREAT_KEY)
+        assert sim.treatments_left == before and manager.current.messages[-1] == "You are not bleeding."
+        sim.bleeding = True  # a wound
+        app.messenger.send(prefix + settings.TREAT_KEY)
+        assert not sim.bleeding and sim.treatments_left == before - 1, "T: the bleeding stops, one treatment used"
+        assert manager.current.messages[-1].startswith("You bind the wound.")
     finally:
         app.destroy()
