@@ -15,10 +15,6 @@ class ConfigError(GameError):
     """A value in settings.py (or a command-line option) is invalid."""
 
 
-class DisplayError(GameError):
-    """The window or the graphics engine could not be started."""
-
-
 class StateError(GameError):
     """The state manager was asked to do something impossible."""
 

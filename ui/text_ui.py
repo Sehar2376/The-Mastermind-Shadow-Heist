@@ -1436,21 +1436,6 @@ class TextUI:
             self.handle_command(command)
             sent += 1
 
-    def run_script(self, commands: Iterable[str]) -> None:
-        """Play a fixed list of commands, echoing each one (the --demo tour)."""
-        script = iter(commands)
-
-        def scripted_input(prompt: str) -> str:
-            try:
-                command = next(script)
-            except StopIteration:
-                raise EOFError from None
-            self._output(f"{prompt}{command}")
-            return command
-
-        self._input = scripted_input
-        self.run()
-
 
 _TIP_OF: dict[StateId, str] = {StateId.TEAM_SELECTION: "team", StateId.MISSION_BRIEFING: "briefing",
                                StateId.ROUTE_PLANNING: "route", StateId.ROUTE_REVIEW: "review",

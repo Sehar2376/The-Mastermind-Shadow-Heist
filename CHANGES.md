@@ -200,3 +200,49 @@ Report: `docs/PHASE2_FIXES_REPORT.md`.
   boxes are gone (`ui/video_backdrop.WATERMARKS` now lists only `street`, which still needs a clean clip).
 - New checks in `tests/test_room_colours.py`; `tests/test_phase2b_fixes.py` updated for the watermark list.
 - Not changed: story, dialogue, levels, puzzles, zombie AI, controls, models, outfits, rules screens, startup order.
+
+# 13 Dec 2026 (evening): code size audit and clean-up
+- Audit of all code (about 25,500 lines of game code, 16,300 lines of tests): dead code (vulture), copied blocks
+  (pylint duplicate-code), long functions and long if/elif chains. No feature was written at many times the size it
+  needs; the large files (`ui/panda_app.py`, `ui/field_view.py`, `ui/text_ui.py`, `ui/menus.py`) are large because
+  they hold many screens, not because of padding.
+- Removed 11 functions/classes that nothing calls (about 100 lines): `menus._intro_continue`,
+  `menus._centred_options_screen`, `panda_app._group_background`, `panels.wrapped_rail`, `field_view._near_floor`,
+  `states.room_tags`, `achievements.take_new`, `errors.DisplayError`, `text_ui.run_script`, `room_skin.available`.
+  (`ui/audio.py` has two unused helpers too, but it is a protected file and stays byte-identical.)
+- One copy of the 4-way shortest path: `ui/autoplay.grid_path` is now the same function as
+  `core/field_states._walk_path` (the code was identical).
+- `field_view._tex` lost a parameter it never used; `63 - y if False else y` in `menus.py` is now `y`.
+- Same behaviour: all suites pass; `--demo` and `--classic --demo` print exactly the same as before (timestamps aside).
+
+# 16 Dec 2026: Daniel's arms, walk / run, the infected's animation, furniture, raised floors, anti-aliasing
+- **Daniel's arms (model fix, `assets/models/characters/daniel.glb`).** The supplied file had a skeleton that did not
+  fit its mesh (arm bones horizontal at chest height while the mesh shoulders are 17 cm higher; neck and head 20 cm
+  low) and skin weights that tied jacket and holster pieces to the arm and thumb bones. At rest nothing showed; in
+  every clip the upper arms tore off. Re-rigged in Blender (`tools/rig/rerig_daniel.py`): bones moved onto the mesh,
+  new weights (bone heat on a closed voxel shell of the body, copied to every clothing layer; head and hair keep their
+  original weights), idle and walk re-baked with the same motion. Mesh, materials and textures unchanged.
+- **Run clips.** Daniel and Sophia had only idle and walk (the game sped up the walk). Ryan's run was transferred to
+  both (`tools/rig/rerig_daniel.py`, `tools/rig/sophia_run.py`; Sophia through a bone-name map, arm swing softened so
+  her hands stay out of her dress). Their own idle and walk are kept.
+- **The Screamer (`assets/models/zombies/female_zombie_b.glb`)** was a static mesh (no skeleton): it slid around as a
+  statue. Rigged with the Normal infected's skeleton and given its clips (idle, walk, run, attack, scream, death)
+  (`tools/rig/rig_screamer.py`); the skirt follows the hips so it does not tear.
+- **No sliding feet.** Every clip's real ground speed is measured (`tools/measure_clip_speeds.py` ->
+  `data/clip_speeds.json`). Player, companions and infected now play the walk / run / crawl clip closest to how fast
+  they really move, at  speed / clip speed  (`AnimatedBody.move`). The game's movement speeds and the AI are not
+  changed: the player's "walk" (3 tiles/s) is in fact a jog, so it shows the run clip at about 1.2x; sneaking shows
+  the walk.
+- **Furniture.** Room models were cleared triangle by triangle on the walking lanes, which left furniture sliced in
+  half and pieces floating in or over other pieces. Now whole pieces are removed (`room_skin.clear_pieces`) wherever
+  someone walks (lanes and the infected's patrol routes) and where the game puts its own props (terminals, hiding
+  lockers, notes folder, exit, start). Rooms are a little emptier, but nothing is sliced or stands in something else.
+  The grid, collisions, AI and puzzles are not changed, so a player who walks off the lanes on purpose can still
+  pass through furniture that is left.
+- **Raised floors.** Some room models stand on a thick base (Old Barracks: 0.9 tiles, about chest high; operating
+  room 0.55; storage 0.25; lab 0.2): everyone looked sunk into the floor. The model's own floor level is found
+  (`room_skin.floor_height`) and the model is lowered onto the game's floor.
+- **Graphics.** 4x anti-aliasing in the shader pipeline (before: `msaa_samples=0`, every edge jagged with shaders on);
+  if a driver cannot make that buffer the pipeline starts without it (`MASTERMIND_MSAA=0` turns it off). Normal maps
+  were tried and showed no visible gain: left off (`MASTERMIND_NORMAL_MAPS=1` to try).
+- Tests: `tests/test_dec16_animation_rooms.py`; `tests/test_zombie_update_gui.py` now expects the Screamer to animate.

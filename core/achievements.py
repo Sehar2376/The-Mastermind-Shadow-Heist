@@ -121,10 +121,6 @@ class AchievementBook:
         self.save()
         return False
 
-    def take_new(self) -> list[Achievement]:
-        out, self.new = self.new, []
-        return out
-
     # ----- what happened in the game ------------------------------------------------------------------------------
     def puzzle_solved(self, puzzle_id: str, hints_used: int) -> None:
         self.unlock("first_puzzle")

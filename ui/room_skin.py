@@ -23,10 +23,9 @@ from panda3d.core import GeomTriangles, NodePath
 FLOOR_Z = 0.07          # triangles entirely below this (in room units) are floor
 DOOR_DEPTH = 0.75       # how far into the room a doorway is cut
 LANE_PIECE_MAX = 1.3    # only pieces smaller than this (furniture) are removed from lanes, never walls/floors
-
-
-def available() -> bool:
-    return np is not None
+PIECE_MAX = 2.3         # 16 Dec 2026: a whole furniture piece (connected mesh part) up to this size is removed at once
+PLATFORM_Z = 0.7        # a big piece lower than this (platform, low bed) is walked into: it is removed like furniture
+PIECE_MARGIN = 0.12     # a piece counts as standing on a tile when its footprint reaches this far into it
 
 
 def _positions(vdata) -> Any:  # noqa: ANN001
@@ -99,6 +98,118 @@ def _filter(root: NodePath, holder: NodePath, keep_fn) -> tuple[int, int]:  # no
                 if not keep.all():
                     _set_triangles(geom, pi, prim, tri[keep].reshape(-1))
     return kept, removed
+
+
+def _pieces(tri: Any, pos: Any) -> Any:
+    """Label of the connected mesh part (piece of furniture) each triangle belongs to. Vertices at the same position
+    count as one (models split vertices along texture seams)."""
+    key = np.round(pos * 1e4).astype(np.int64)
+    _, vid = np.unique(key, axis=0, return_inverse=True)
+    vid = vid.reshape(-1)
+    t = vid[tri]                                   # (n, 3) welded vertex ids
+    label = np.arange(int(vid.max()) + 1 if len(vid) else 0)
+    a = np.r_[t[:, 0], t[:, 1]]
+    b = np.r_[t[:, 1], t[:, 2]]
+    while True:
+        low = np.minimum(label[a], label[b])
+        before = label.copy()
+        np.minimum.at(label, a, low)
+        np.minimum.at(label, b, low)
+        label = label[label]
+        if np.array_equal(label, before):
+            break
+    return label[t[:, 0]]
+
+
+def floor_height(skin: NodePath, holder: NodePath, rect: tuple[int, int, int, int]) -> float:
+    """16 Dec 2026: height of a room model's own walking floor (the level with the most upward-facing surface inside
+    the room). Some models stand on a thick base (Old Barracks: about chest high), so everyone looked sunk into the
+    floor; the caller lowers such a model by this much. 0.0 when the floor is already at ground level."""
+    if np is None:
+        return 0.0
+    x, y, w, h = rect
+    area_at: dict[int, float] = {}
+    for gnp in skin.findAllMatches("**/+GeomNode"):
+        mat = gnp.getMat(holder)
+        m = np.array([[mat.getCell(r, c) for c in range(4)] for r in range(4)])
+        gnode = gnp.node()
+        for gi in range(gnode.getNumGeoms()):
+            geom = gnode.getGeom(gi)
+            pos = _positions(geom.getVertexData())
+            if pos is None:
+                continue
+            world = (np.c_[pos, np.ones(len(pos))] @ m)[:, :3]
+            for pi in range(geom.getNumPrimitives()):
+                prim, idx = _indices(geom.getPrimitive(pi))
+                if not isinstance(prim, GeomTriangles) or len(idx) < 3:
+                    continue
+                p = world[idx[: len(idx) // 3 * 3].reshape(-1, 3)]
+                n = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])
+                area = np.linalg.norm(n, axis=1) / 2
+                up = np.abs(n[:, 2]) > 0.95 * np.maximum(np.linalg.norm(n, axis=1), 1e-12)
+                cen = p.mean(axis=1)
+                inside = (cen[:, 0] > 0) & (cen[:, 0] < w) & (cen[:, 1] < 0) & (cen[:, 1] > -h) & (cen[:, 2] < 1.5)
+                for z, a in zip(cen[up & inside, 2], area[up & inside]):
+                    k = int(round(z / 0.05))
+                    area_at[k] = area_at.get(k, 0.0) + float(a)
+    if not area_at:
+        return 0.0
+    bounds = skin.getTightBounds(holder)
+    foot = w * h
+    if bounds:  # the model may cover only part of the room (narrow models are centred): its own footprint counts
+        lo, hi = bounds
+        foot = max(0.5, min(w, hi.x) - max(0.0, lo.x)) * max(0.5, min(0.0, hi.y) - max(-h, lo.y))
+    k, a = max(area_at.items(), key=lambda kv: kv[1])
+    return k * 0.05 if a > 0.3 * foot else 0.0
+
+
+def clear_pieces(skin: NodePath, holder: NodePath, rect: tuple[int, int, int, int],
+                 clear_tiles: Iterable[tuple[int, int]]) -> int:
+    """16 Dec 2026: remove every WHOLE piece of furniture that stands on one of `clear_tiles` (walking lanes, patrol
+    routes, the game's own props). Before, single triangles were cut out, which left furniture sliced in half and
+    pieces floating in or over other pieces. Walls, floors and pieces bigger than PIECE_MAX stay. Returns the number
+    of triangles removed."""
+    if np is None:
+        return 0
+    x, y, w, h = rect
+    tiles = [(tx - x, ty - y) for tx, ty in clear_tiles if x <= tx < x + w and y <= ty < y + h]
+    if not tiles:
+        return 0
+    removed = 0
+    for gnp in skin.findAllMatches("**/+GeomNode"):
+        mat = gnp.getMat(holder)
+        m = np.array([[mat.getCell(r, c) for c in range(4)] for r in range(4)])
+        gnode = gnp.node()
+        for gi in range(gnode.getNumGeoms()):
+            geom = gnode.modifyGeom(gi)
+            pos = _positions(geom.getVertexData())
+            if pos is None:
+                continue
+            world = (np.c_[pos, np.ones(len(pos))] @ m)[:, :3]
+            for pi in range(geom.getNumPrimitives()):
+                prim, idx = _indices(geom.getPrimitive(pi))
+                if not isinstance(prim, GeomTriangles) or len(idx) < 3:
+                    continue
+                tri = idx[: len(idx) // 3 * 3].reshape(-1, 3)
+                label = _pieces(tri, world)
+                p = world[tri]
+                drop = np.zeros(len(tri), bool)
+                for lab in np.unique(label):
+                    sel = label == lab
+                    q = p[sel].reshape(-1, 3)
+                    lo, hi = q.min(axis=0), q.max(axis=0)
+                    big = max(hi[0] - lo[0], hi[1] - lo[1]) > PIECE_MAX
+                    if hi[2] <= FLOOR_Z or (big and hi[2] >= PLATFORM_Z):
+                        continue  # floor and rugs, walls, big tall fixed parts (a big LOW piece is a platform: removed)
+                    for lx, ly in tiles:  # tile lx..lx+1, holder y -(ly+1)..-ly
+                        if (lo[0] < lx + 1 - PIECE_MARGIN and hi[0] > lx + PIECE_MARGIN
+                                and lo[1] < -ly - PIECE_MARGIN and hi[1] > -ly - 1 + PIECE_MARGIN):
+                            drop |= sel
+                            break
+                if drop.any():
+                    removed += int(drop.sum())
+                    _set_triangles(geom, pi, prim, tri[~drop].reshape(-1))
+    return removed
 
 
 def carve(skin: NodePath, holder: NodePath, rect: tuple[int, int, int, int], door_tiles: Iterable[tuple[int, int]],

@@ -1,0 +1,33 @@
+{
+ "crawling_zombie": {
+  "walk": 2.347
+ },
+ "daniel": {
+  "run": 2.761,
+  "walk": 1.201
+ },
+ "emma": {
+  "run": 2.443,
+  "walk": 1.091
+ },
+ "female_zombie_b": {
+  "run": 2.548,
+  "walk": 0.252
+ },
+ "ryan": {
+  "run": 2.426,
+  "walk": 1.079
+ },
+ "sophia": {
+  "run": 2.531,
+  "walk": 1.266
+ },
+ "zombie_crawl": {
+  "crawl": 0.333,
+  "crawl_fast": 1.723
+ },
+ "zombie_draft": {
+  "run": 2.032,
+  "walk": 0.211
+ }
+}

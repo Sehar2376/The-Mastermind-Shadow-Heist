@@ -93,10 +93,6 @@ def body(role: str, lines: list[str]) -> list[str]:
     return [rail(role, line) for line in lines]
 
 
-def wrapped_rail(role: str, text: str, width: int | None = None, indent: str = "", later: str | None = None) -> list[str]:
-    return body(role, wrap(text, (width or settings.TEXT_UI_WIDTH) - 4, indent, later))
-
-
 def dialogue(role: str, who: str, text: str) -> list[str]:
     """A speaker label with a placeholder portrait, then the words on the rail under it."""
     label = f"{portrait_tag(who)} {who.upper()}"

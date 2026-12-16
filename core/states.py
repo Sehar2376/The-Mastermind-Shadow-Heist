@@ -406,7 +406,6 @@ class MissionBriefingState(State):
             self.manager.switch(TeamSelectionState(self.manager, self._paths, self.mission,
                                                    self.roster, self.selection, self.hints))
 
-
     def start_route_planner(self) -> None:
         """The classic way to play a level: plan the route room by room (always available)."""
         self.manager.switch(RoutePlanningState(self.manager, self._paths, self.mission,
@@ -521,17 +520,6 @@ class RoutePlanningState(State):
             goal_note, done = "open: keep going", False
         rows.append(Objective("GOAL", mission.goal, done, goal_note))
         return rows
-
-    def room_tags(self, location_id: str) -> tuple[str, ...]:
-        """The plain labels of a room: START, CHECKPOINT, GOAL."""
-        tags = []
-        if location_id == self.mission.start:
-            tags.append("START")
-        if location_id in self.mission.checkpoints:
-            tags.append("CHECKPOINT")
-        if location_id == self.mission.goal:
-            tags.append("GOAL")
-        return tuple(tags)
 
     # --- Choosing and acting ----------------------------------------------------------------------------
     def move_cursor_to(self, index: int) -> bool:

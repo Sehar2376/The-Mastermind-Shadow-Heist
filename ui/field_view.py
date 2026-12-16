@@ -168,6 +168,18 @@ def _room_path(world: Any, a: tuple[int, int], b: tuple[int, int], rect: tuple[i
     return out
 
 
+def _load_clip_speeds() -> dict[str, dict[str, float]]:
+    """16 Dec 2026: how fast each walk / run / crawl clip carries its body over the floor (tiles per second at the size
+    the game draws the model), measured by tools/measure_clip_speeds.py. Empty if the file is missing."""
+    try:
+        return json.loads((Path(__file__).resolve().parents[1] / "data" / "clip_speeds.json").read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+CLIP_SPEEDS = _load_clip_speeds()
+
+
 class AnimatedBody:
     """A model that may carry glTF clips. Wraps Actor; falls back to a static node when there are no clips."""
 
@@ -192,6 +204,8 @@ class AnimatedBody:
         self.materials_fixed = fix_pbr_materials(self.model)
         self.current: str | None = None
         self.heading = 0.0
+        self.speeds: dict[str, float] = {}  # clip -> its own ground speed (CLIP_SPEEDS); empty: the old fixed rates
+        self.smooth_speed = 0.0
 
     def pick(self, *names: str) -> str | None:
         for name in names:
@@ -210,6 +224,23 @@ class AnimatedBody:
             self.current = clip
         self.actor.setPlayRate(rate, clip)
         return clip
+
+    def move(self, speed: float) -> str | None:
+        """16 Dec 2026: no sliding feet. The moving clip whose own ground speed is closest to the body's speed, played
+        at  speed / clip speed  (so a planted foot stays put). Slight preference for the clip already playing, so it
+        does not flicker between walk and run. None when this model has no measured clips."""
+        self.smooth_speed = speed if self.smooth_speed <= 0 else self.smooth_speed * 0.6 + speed * 0.4
+        best = None
+        for name, clip_speed in self.speeds.items():
+            clip = self.pick(name)
+            if clip_speed <= 0 or clip is None:
+                continue
+            err = abs(math.log(max(self.smooth_speed, 1e-3) / clip_speed)) * (0.9 if clip == self.current else 1.0)
+            if best is None or err < best[0]:
+                best = (err, name, clip_speed)
+        if best is None:
+            return None
+        return self.play((best[1],), rate=max(0.5, min(2.2, self.smooth_speed / best[2])))
 
     def face(self, heading: float, dt: float, speed: float = 540.0) -> None:
         diff = (heading - self.heading + 180.0) % 360.0 - 180.0
@@ -274,7 +305,7 @@ class FieldView:
         return node, used
 
     # ----- build -------------------------------------------------------------------------------------------
-    def _tex(self, name: str, fallback_colour: tuple[float, float, float]) -> Any:
+    def _tex(self, name: str) -> Any:
         tex = load_texture(self.base.loader, name)
         if tex is not None:
             tex.setWrapU(SamplerState.WM_repeat)
@@ -311,14 +342,14 @@ class FieldView:
         cm.setUvRange((0, 0), (world.width / 2, world.height / 2))
         floor = self.scene.attachNewNode(cm.generate())
         floor.setP(-90)
-        tex = self._tex("tex_floor.png", (0.2, 0.2, 0.2))
+        tex = self._tex("tex_floor.png")
         if tex is not None:
             floor.setTexture(tex)
         else:
             floor.setColor(0.22, 0.22, 0.25, 1)
         # Delivery B: the modelled level around the grid (walls, ceiling, corridors, pipes, lights, doors)
-        self.arch = architecture.build(world, tuple(state.sim.level.rooms), self._tex("tex_wall.png", (0.4, 0.4, 0.4)),
-                                       self._tex("tex_floor.png", (0.2, 0.2, 0.2)), state.level_code)
+        self.arch = architecture.build(world, tuple(state.sim.level.rooms), self._tex("tex_wall.png"),
+                                       self._tex("tex_floor.png"), state.level_code)
         self.arch.root.reparentTo(self.scene)
         self.arch.root.setClipPlane(self._cutaway)  # overhead view only (third person turns the clip off)
         for (x, y), door in self.arch.doors.items():
@@ -352,7 +383,7 @@ class FieldView:
             pad_np = self.scene.attachNewNode(pad.generate())
             pad_np.setP(-90)
             pad_np.setPos(ex, -ey, 0.01)
-            hz = self._tex("tex_hazard.png", (0.8, 0.1, 0.1))
+            hz = self._tex("tex_hazard.png")
             if hz is not None:
                 pad_np.setTexture(hz)
             node, used = self.load("door", "models/box")
@@ -383,6 +414,7 @@ class FieldView:
         self.player_is_model = used
         if used:
             self.player = AnimatedBody(node, CHAR_SCALE, self.scene)
+            self.player.speeds = CLIP_SPEEDS.get("ryan" if lead == "ryan" else "emma", {})
         else:
             self.player = AnimatedBody(node, 0.4, self.scene)
             node.setTextureOff(1)
@@ -399,6 +431,8 @@ class FieldView:
             if zused:
                 scale = ZOMBIE_SCALE if kind == "normal" else self._fit_scale(znode, measure, size)
             body = AnimatedBody(znode, scale, self.scene)
+            if zused:
+                body.speeds = CLIP_SPEEDS.get(asset, {})
             if not zused:
                 znode.setTextureOff(1)
                 znode.setColor(0.7, 0.15, 0.15, 1)
@@ -478,6 +512,14 @@ class FieldView:
         if clip is not None:
             body.model.setZ(ZOMBIE_CLIP_LIFT.get(clip.split("|")[-1].lower(), 0.0))
 
+    @staticmethod
+    def _enemy_move(body: "AnimatedBody", enemy: Any, last: tuple[float, float], dt: float) -> bool:
+        clip = body.move(math.hypot(enemy.x - last[0], enemy.y - last[1]) / max(dt, 1e-3))
+        if clip is None:
+            return False
+        body.model.setZ(ZOMBIE_CLIP_LIFT.get(clip.split("|")[-1].lower(), 0.0))
+        return True
+
     # ----- Phase 4: the group walking behind the lead (visual only) --------------------------------------------
     def _build_followers(self, state: Any, lead: str) -> None:
         """Companions of this mission (M1 Emma + Ryan, M2 + Sophia, M3 + Daniel) walk behind the lead along the exact
@@ -496,6 +538,7 @@ class FieldView:
                 node.removeNode()
                 continue
             body = AnimatedBody(node, CHAR_SCALE, self.scene)
+            body.speeds = CLIP_SPEEDS.get(cid, {})
             body.model.setH(MODEL_TURN.get(cid, 0.0))
             self.followers.append((cid, body))
         self._trail = self._start_trail(state, len(self.followers))
@@ -576,7 +619,8 @@ class FieldView:
             if moved > 1e-4:
                 body.face(_yaw_towards(tx - last[0], -(ty - last[1])), dt)
                 speed = moved / max(dt, 1e-3)
-                body.play(("run", "walk") if speed > 3.2 else ("walk",), rate=min(1.4, max(0.6, speed / 2.2)))
+                if body.move(speed) is None:
+                    body.play(("run", "walk") if speed > 3.2 else ("walk",), rate=min(1.4, max(0.6, speed / 2.2)))
             else:
                 body.play(("idle",))
             self._last_pos[key] = (tx, ty)
@@ -701,7 +745,7 @@ class FieldView:
     def _texture_plain_parts(self, node: NodePath, texture: str = "tex_wall.png") -> None:
         """Give a model's untextured surfaces one of our existing textures (world-projected), keep textured ones."""
         from panda3d.core import TexGenAttrib, TextureStage
-        tex = self._tex(texture, (0.5, 0.5, 0.5))
+        tex = self._tex(texture)
         if tex is None:
             return
         for gnp in node.findAllMatches("**/+GeomNode"):
@@ -729,8 +773,21 @@ class FieldView:
         targets.add(tuple(int(v) for v in sim.level.start))
         targets |= {(int(dx), int(dy)) for dx, dy in self.documents.values()}
         rects = dict(sim.level.rooms)
+        props = set(targets) | set(getattr(sim, "hiding_spots", {}))
+        patrols: set[tuple[int, int]] = set()
+        for enemy in sim.enemies:  # each infected walks the shortest path between its waypoints
+            route, node_ = [], getattr(enemy.route, "head", None)
+            while node_ is not None and (not route or node_ is not enemy.route.head):
+                route.append(tuple(node_.value)); node_ = node_.next
+            from core.field_states import _walk_path
+            for a, b in zip(route, route[1:] + route[:1]):
+                patrols |= set(_walk_path(world, a, b))
         for room, (node, holder) in self._skin_nodes.items():
             x, y, w, h = rects[room]
+            lift = room_skin.floor_height(node, holder, (x, y, w, h))
+            if lift > 0.12:  # 16 Dec 2026: the model's floor is raised (people looked sunk into it): lower it
+                node.setZ(node.getZ() - lift)
+                self.floor_drops[room] = round(lift, 2)
             near = [(dx, dy) for dx, dy in doors
                     if (x <= dx < x + w and dy in (y - 1, y + h)) or (y <= dy < y + h and dx in (x - 1, x + w))]
             entries = [((dx, min(max(dy, y), y + h - 1)) if x <= dx < x + w else (min(max(dx, x), x + w - 1), dy))
@@ -740,7 +797,14 @@ class FieldView:
             for a in entries:
                 for b in goals:
                     lanes |= set(_room_path(world, a, b, (x, y, w, h)))
-            self.carve_report[room] = room_skin.carve(node, holder, (x, y, w, h), near, lanes)
+            # 16 Dec 2026: doorways are still cut triangle by triangle (walls); furniture is now removed as WHOLE pieces
+            # wherever someone walks (lanes and the infected's patrol routes) or where the game puts its own props
+            # (terminals, hiding lockers, notes folder, exit, start), so nothing is sliced, floats or stands in another
+            # piece. Visual only: the grid, the AI and the puzzles are not changed.
+            report = room_skin.carve(node, holder, (x, y, w, h), near, ())
+            clear = lanes | props | patrols
+            report["pieces_removed"] = room_skin.clear_pieces(node, holder, (x, y, w, h), clear)
+            self.carve_report[room] = report
             self.lane_tiles[room] = lanes
             upper = room_skin.split(node, holder)
             if self.room_skins.get(room) in UNTEXTURED_ROOMS:  # grey source model: our floor and wall textures
@@ -800,6 +864,7 @@ class FieldView:
         self.documents = {}
         self.room_skins = {}
         self._skin_nodes, self.carve_report, self.lane_tiles, self._uppers = {}, {}, {}, []
+        self.floor_drops: dict[str, float] = {}
         self.textured_parts = 0
         room_map = self._room_map()
         for room, (x, y, w, h) in sim.level.rooms:
@@ -846,15 +911,6 @@ class FieldView:
             if d <= reach and (best is None or d < best[0]):
                 best = (d, room)
         return None if best is None else best[1]
-
-    @staticmethod
-    def _near_floor(world: Any, x: int, y: int) -> bool:
-        """Wall tiles that touch walkable space (solid rock far from any room is not drawn; it is never seen)."""
-        for dy in (-1, 0, 1):
-            for dx in (-1, 0, 1):
-                if world.in_bounds(x + dx, y + dy) and world.tile_at(x + dx, y + dy) not in "# ":
-                    return True
-        return False
 
     def _glow(self, parent: NodePath, size: float, colour: tuple[float, float, float, float]) -> NodePath:
         cm = CardMaker("glow")
@@ -936,7 +992,9 @@ class FieldView:
             if last is not None and (abs(px - last[0]) + abs(py - last[1])) > 1e-4:
                 p.face(_yaw_towards(px - last[0], -(py - last[1])), dt)
                 speed = math.hypot(px - last[0], py - last[1]) / max(dt, 1e-3)
-                if mode == "run":
+                if p.move(speed) is not None:
+                    pass  # 16 Dec 2026: clip and rate from the real speed (feet do not slide)
+                elif mode == "run":
                     p.play(("run", "walk"), rate=1.0)
                 elif mode == "sneak":
                     p.play(("walk",), rate=0.55)
@@ -978,6 +1036,8 @@ class FieldView:
                 self._enemy_play(eid, body, ("idle", "walk"), rate=0.6)
             elif name == "ATTACK":
                 self._enemy_play(eid, body, ("attack",))
+            elif moved and body.speeds and self._enemy_move(body, enemy, last, dt):
+                pass  # 16 Dec 2026: walk / run / crawl chosen and timed by the real speed (feet do not slide)
             elif name == "CHASE":
                 self._enemy_play(eid, body, ("run", "walk"))
             elif moved:

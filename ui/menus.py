@@ -144,9 +144,6 @@ class MenuScreens:
                       font=self.fonts.title)
         self._label("press Enter", a - 0.30, -0.95, 0.028, theme.GREY_TEXT)
 
-    def _intro_continue(self) -> None:
-        self.submit("")
-
     def _animate_intro(self, dt: float) -> None:
         if self._mode != "intro":
             return
@@ -156,27 +153,6 @@ class MenuScreens:
             node.setAlphaScale(max(0.0, min(1.0, t / 1.2)))
 
     # ----- generic centred choices (Have you played before?) -------------------------------------------------------
-    def _centred_options_screen(self, state: Any) -> None:
-        self._enter_mode("menu")
-        a = self.aspect
-        self.console.setText(self._render(state, wide=True))
-        self.heading.setText("WELCOME")  # (hidden here; kept for tests and screen readers)
-        key = ("centred", id(state), round(a, 2))
-        if key == self._screen_key:
-            return
-        self._screen_key = key
-        self._clear_buttons()
-        self._clear_cards()
-        self._title_block(0.66, 0.12)
-        self._label(str(getattr(state, "title", "")).upper(), 0, 0.30, 0.07, theme.WHITE, self.fonts.title)
-        subtitle = getattr(state, "subtitle", "") or getattr(state, "prompt", "")
-        if subtitle:
-            self._label(subtitle, 0, 0.20, 0.045, theme.GREY_TEXT)
-        options = list(getattr(state, "options", ()))
-        self._panel(-0.55, 0.55, 0.10 - 0.12 * len(options) - 0.04, 0.12)
-        for i, opt in enumerate(options):
-            self._mbutton(str(getattr(opt, "label", opt)).upper(), self._send, 0, 0.04 - i * 0.12, 1.0, 0.10, 0.045,
-                          extra=[str(i + 1)])
 
     # ----- the main menu (HeadquartersState) ------------------------------------------------------------------------
     def _main_menu_screen(self, state: Any) -> None:
@@ -1172,7 +1148,7 @@ class MenuScreens:
                 head = y < 34 and abs(x - 31.5) <= (y - 2) * 0.62
                 shaft = 34 <= y < 60 and abs(x - 31.5) <= 7
                 if head or shaft:
-                    img.setXelA(x, 63 - y if False else y, 1.0, 0.85, 0.25, 1.0)
+                    img.setXelA(x, y, 1.0, 0.85, 0.25, 1.0)
         tex = Texture("assist-arrow")
         tex.load(img)
         self.assist_arrow = OnscreenImage(image=tex, pos=(0, 0, 0.50), scale=0.06, parent=self.aspect2d)

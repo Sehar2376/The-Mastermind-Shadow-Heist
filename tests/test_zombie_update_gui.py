@@ -162,10 +162,9 @@ def test_every_infected_type_loads_its_own_model_darkened_and_opaque(app, code, 
     frames(app, 40)
     for e in state.sim.enemies:
         body = view.enemies[e.enemy_id]
-        if e.kind == "screamer":
-            assert body.actor is None  # the supplied model has no skeleton: it stands still, as designed
-        else:
-            assert body.current is not None  # an animation clip plays
+        # 16 Dec 2026: the Screamer was a static mesh (it slid around as a statue); it is now rigged with the Normal
+        # infected's skeleton and clips, so every type plays an animation clip
+        assert body.current is not None
 
 
 def test_darker_material_is_darker_but_never_black_under_two_lights(app):

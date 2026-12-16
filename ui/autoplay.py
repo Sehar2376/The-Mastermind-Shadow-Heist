@@ -28,27 +28,8 @@ TILE_TOLERANCE = 0.12
 DEMO_CALM_SECONDS = 25.0  # Auto-Play only: how long an infected leaves the robot alone after it got away
 
 
-def grid_path(world: Any, start: tuple[int, int], goal: tuple[int, int]) -> list[tuple[int, int]]:
-    """Shortest 4-way path; doors count as passable (they open as the player comes up to them)."""
-    prev: dict[tuple[int, int], tuple[int, int] | None] = {start: None}
-    queue = deque([start])
-    while queue:
-        cur = queue.popleft()
-        if cur == goal:
-            break
-        x, y = cur
-        for nxt in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-            if nxt not in prev and world.passable(*nxt):
-                prev[nxt] = cur
-                queue.append(nxt)
-    if goal not in prev:
-        return []
-    path: list[tuple[int, int]] = []
-    node: tuple[int, int] | None = goal
-    while node is not None:
-        path.append(node)
-        node = prev[node]
-    return path[::-1]
+# 13 Dec 2026: the same 4-way shortest path as the field mode uses (one copy, in core/field_states.py)
+from core.field_states import _walk_path as grid_path  # noqa: E402
 
 
 class AutoPlay:

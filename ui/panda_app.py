@@ -2044,29 +2044,6 @@ class MastermindApp(MenuScreens, ShowBase):
             return ""
         return f"group_{'ryan' if lead == 'ryan' else 'emma'}{min(3, max(1, int(number)))}.png"
 
-    def _group_background(self, scene, hidden: bool) -> None:  # noqa: ANN001
-        name = "" if hidden else self.group_art_for()
-        if not name:
-            self.group_art.hide()
-            self.group_art_name = ""
-            return
-        if name != self.group_art_name:
-            tex = theme.load_texture(self.loader, name)
-            if tex is None:
-                self.group_art.hide()
-                self.group_art_name = ""
-                return
-            self.group_art.setImage(tex)
-            self.group_art.setTransparency(TransparencyAttrib.MAlpha)
-            self.group_art.setBin("background", 1)
-            self.group_art_name = name
-            w, h = tex.getOrigFileXSize() or tex.getXSize(), tex.getOrigFileYSize() or tex.getYSize()
-            self._group_ratio = w / max(1, h)
-        half = 0.56
-        self.group_art.setScale(half * self._group_ratio, 1, half)
-        self.group_art.setPos(min(self.aspect - 0.1 - half * self._group_ratio, 0.35), 0, 0.17)
-        self.group_art.show()
-
     # ----- Phase 4: Auto-Play demo ---------------------------------------------------------------------------
     def start_autoplay(self, lead: str = "emma", pace: float = 1.0, level: str | None = None) -> None:
         """Watch the Story: a robot player plays the campaign for `lead` on its own state manager, with an in-memory

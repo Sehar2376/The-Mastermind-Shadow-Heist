@@ -3,6 +3,8 @@ her clips, zombies with their clips, puzzle-prop terminals, and camera-relative 
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
 pytest.importorskip("panda3d")
@@ -75,7 +77,17 @@ def test_walking_plays_the_walk_clip_and_standing_plays_idle(app):
     app.press("d")
     for _ in range(10):
         app.update_frame(0.05)
-    assert app.view.player.current.split("|")[-1] == "walk"
+    # 16 Dec 2026: the clip whose own ground speed is closest to the real speed (no sliding feet). The game's walking
+    # speed (3 tiles/s) is a jog, so that is the run clip; sneaking (1.5 tiles/s) shows the walk clip.
+    p = app.view.player
+    speed = p.smooth_speed
+    best = min(p.speeds, key=lambda c: abs(math.log(speed / p.speeds[c])))
+    assert p.current.split("|")[-1] == best
+    app.press("lcontrol")
+    for _ in range(15):
+        app.update_frame(0.05)
+    assert p.current.split("|")[-1] == "walk"
+    app.release("lcontrol")
     app.release("d")
     for _ in range(3):
         app.update_frame(0.05)
