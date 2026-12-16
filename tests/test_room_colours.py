@@ -76,6 +76,8 @@ def test_architecture_colours_are_linear_under_the_shader_pipeline(monkeypatch):
 
 def test_white_room_models_are_toned_down():
     from ui import field_view
-    for model in ("room_2", "lab_scene", "hospital_operating_room"):
+    for model in ("lab_scene", "hospital_operating_room"):
         r, g, b, a = field_view.ROOM_TINT[model]
         assert max(r, g, b) <= 0.55 and a == 1.0
+    # 16 Dec 2026: room_2 was pale because of a white veil layer (now hidden), not its textures: a light tint only
+    assert field_view.VEIL_PARTS["room_2"] == ("Material2.001",) and max(field_view.ROOM_TINT["room_2"][:3]) <= 0.85

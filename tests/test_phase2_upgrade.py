@@ -261,7 +261,9 @@ def test_level_1_2_room_model_layer_is_fixed_and_rooms_have_beacons(app):
     room = next(r for r, (n, h) in skins.items() if app.view.room_skins[r] == "room_2")
     node, holder = skins[room]
     layers = [g for g in holder.findAllMatches("**/+GeomNode") if g.getName().startswith("Material2.001")]
-    assert layers and all(g.getTransparency() == TransparencyAttrib.MAlpha and g.getDepthOffset() == 2 for g in layers)
+    # 16 Dec 2026: that layer is a plain white texture with no alpha: blended it veiled the whole room (blurred, no
+    # furniture visible). It is hidden now, so the office furniture shows.
+    assert layers and all(g.isHidden() for g in layers)
     assert len(app.view._beacons) == len(state.sim.level.rooms)
 
 

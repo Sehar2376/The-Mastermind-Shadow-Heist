@@ -136,11 +136,16 @@ EVEN_SCALE = {"underground_entrance": 1.40 / 2.63, "fairy_hostel": 0.88 / 1.74} 
 UNTEXTURED_ROOMS = ("server_room", "room_2")  # Phase 2: room_2's grey parts showed plain white
 # Phase 2: room_2 (Main Corridor, Keypad Hall ...) drew one layer as speckled noise: that layer is meant to be
 # alpha-blended (its material's alpha), so it is drawn as a transparent layer, slightly in front of the part under it.
-DEPTH_OFFSET_PARTS = {"room_2": ("Material2.001",)}
+DEPTH_OFFSET_PARTS: dict[str, tuple[str, ...]] = {}
+# 16 Dec 2026: that room_2 layer ("Material2.001", 46,000 vertices over the whole room) is a plain white 32x32 texture
+# with no alpha of its own (a JPEG): drawn blended it laid a pale white veil over the entire room, so the office
+# furniture (cubicles, desks, files, monitors, posters) could not be seen and the room looked blurred. It is hidden.
+VEIL_PARTS = {"room_2": ("Material2.001",)}
 ROOM_TINT = {"room_2": (0.62, 0.56, 0.54, 1.0)}  # Phase 2: room_2 read washed out, almost white: a darker, warmer tone
 # 13 Dec 2026: the white lab and operating-room models (and room_2 under the shader pipeline) still read almost
 # white: a darker, grimy tone. Only the colour scale on screen; the model files are not changed.
-ROOM_TINT.update({"room_2": (0.46, 0.41, 0.40, 1.0), "lab_scene": (0.52, 0.47, 0.46, 1.0),
+ROOM_TINT.update({"room_2": (0.80, 0.74, 0.72, 1.0),  # 16 Dec 2026: lighter again (the veil, not the textures, was pale)
+                  "lab_scene": (0.52, 0.47, 0.46, 1.0),
                   "hospital_operating_room": (0.50, 0.47, 0.46, 1.0)})
 
 
@@ -812,6 +817,10 @@ class FieldView:
                 self._texture_plain_parts(upper, "tex_wall.png")
             upper.setClipPlane(self._cutaway)
             self._uppers.append(upper)
+            for part in VEIL_PARTS.get(self.room_skins.get(room), ()):
+                for gnp in list(node.findAllMatches("**/+GeomNode")) + list(upper.findAllMatches("**/+GeomNode")):
+                    if gnp.getName().startswith(part):
+                        gnp.hide()
             for part in DEPTH_OFFSET_PARTS.get(self.room_skins.get(room), ()):  # after carving: the pieces are final
                 for gnp in list(node.findAllMatches("**/+GeomNode")) + list(upper.findAllMatches("**/+GeomNode")):
                     if gnp.getName().startswith(part):

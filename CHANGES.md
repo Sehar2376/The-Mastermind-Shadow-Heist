@@ -246,3 +246,10 @@ Report: `docs/PHASE2_FIXES_REPORT.md`.
   if a driver cannot make that buffer the pipeline starts without it (`MASTERMIND_MSAA=0` turns it off). Normal maps
   were tried and showed no visible gain: left off (`MASTERMIND_NORMAL_MAPS=1` to try).
 - Tests: `tests/test_dec16_animation_rooms.py`; `tests/test_zombie_update_gui.py` now expects the Screamer to animate.
+- **Blurred rooms, furniture not visible (Main Corridor, Symbol Wall, Keypad Hall and the other `room_2` halls).**
+  The model is a detailed abandoned office (cubicles, desks, files, monitors, posters, tiled floor), but one layer of
+  it ("Material2.001", 46,000 vertices across the whole room) is a plain white 32x32 texture with no alpha of its
+  own. Since Phase 2 it was drawn blended, which laid a pale white veil over the entire room: everything looked
+  blurred and no furniture could be told apart; the darker tint added on 13 Dec only turned the veil brown. The layer
+  is now hidden (`VEIL_PARTS`) and room_2's tint is light again (0.80, 0.74, 0.72). No other room model has such a
+  layer (all 16 checked). Tests updated: `tests/test_phase2_upgrade.py`, `tests/test_room_colours.py`.
