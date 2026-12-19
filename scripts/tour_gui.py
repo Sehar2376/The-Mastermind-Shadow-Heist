@@ -19,7 +19,6 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from collections import deque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -61,25 +60,9 @@ def frames(app, n=3, dt=1 / 30):
 
 
 def grid_path(world, start, goal):
-    """BFS over 4 directions; doors count as passable (they open as you come up to them)."""
-    prev = {start: None}
-    q = deque([start])
-    while q:
-        cur = q.popleft()
-        if cur == goal:
-            break
-        x, y = cur
-        for nxt in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-            if nxt not in prev and world.passable(*nxt):
-                prev[nxt] = cur
-                q.append(nxt)
-    if goal not in prev:
-        return []
-    path, cur = [], goal
-    while cur is not None:
-        path.append(cur)
-        cur = prev[cur]
-    return path[::-1]
+    """BFS over 4 directions; doors count as passable (they open as you come up to them). The game's one BFS."""
+    from ai.pathfinding import walk_path
+    return walk_path(world, start, goal)
 
 
 def walk_to(app, state, goal, limit_s=90.0):

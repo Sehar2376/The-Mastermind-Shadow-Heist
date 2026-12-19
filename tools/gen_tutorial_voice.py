@@ -42,21 +42,20 @@ def main() -> None:
 def _speak(voice, script: Path, force: bool, SynthesisConfig) -> None:  # noqa: ANN001, N803
     data = json.loads(script.read_text(encoding="utf-8"))
     lines = [ln for ch in data["chapters"] for ln in ch["lines"]] if "chapters" in data else data["slides"]
-    if True:
-        for line in lines:
-            target = OUT / f"{line['key']}.ogg"
-            if force or not target.exists():
-                buf = io.BytesIO()
-                with wave.open(buf, "wb") as w:
-                    voice.synthesize_wav(line["text"], w, syn_config=SynthesisConfig(
-                        speaker_id=SPEAKER, length_scale=PACE, noise_scale=0.6, noise_w_scale=0.75))
-                tmp = OUT / f"{line['key']}.wav"
-                tmp.write_bytes(buf.getvalue())
-                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(tmp), "-af", CLEAN, "-ar", "22050", "-ac", "1",
-                                "-c:a", "libvorbis", "-q:a", "4", str(target)], check=True)
-                tmp.unlink()
-            line["seconds"] = seconds(target)
-            print(line["key"], line["seconds"])
+    for line in lines:
+        target = OUT / f"{line['key']}.ogg"
+        if force or not target.exists():
+            buf = io.BytesIO()
+            with wave.open(buf, "wb") as w:
+                voice.synthesize_wav(line["text"], w, syn_config=SynthesisConfig(
+                    speaker_id=SPEAKER, length_scale=PACE, noise_scale=0.6, noise_w_scale=0.75))
+            tmp = OUT / f"{line['key']}.wav"
+            tmp.write_bytes(buf.getvalue())
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(tmp), "-af", CLEAN, "-ar", "22050", "-ac", "1",
+                            "-c:a", "libvorbis", "-q:a", "4", str(target)], check=True)
+            tmp.unlink()
+        line["seconds"] = seconds(target)
+        print(line["key"], line["seconds"])
     script.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 

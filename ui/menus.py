@@ -156,6 +156,9 @@ class MenuScreens:
 
     # ----- the main menu (HeadquartersState) ------------------------------------------------------------------------
     def _main_menu_screen(self, state: Any) -> None:
+        """19 Dec 2026 redesign: a cinematic left column over the living 3D backdrop. The title, the save status, ONE
+        bright main action (CONTINUE, or NEW GAME), then the other entries as a quiet list, with SETTINGS and EXIT set
+        apart. Developer Mode adds a console panel on the right with the test tools (teal, see _update_mode_chip)."""
         self._enter_mode("menu")
         a = self.aspect
         self.console.setText(self._render(state, wide=True))  # kept for tests and screen readers (not drawn)
@@ -168,60 +171,241 @@ class MenuScreens:
         self._screen_key = key
         self._clear_buttons()
         self._clear_cards()
-        self._title_block(0.72, 0.13)
-        self._status_band(0.47)
-        self._label(self._dashboard_line(), 0, 0.47, 0.046, theme.WHITE)
+        accent = theme.DEV if dev else theme.RED
+        x0 = -a + 0.20                              # the left edge of the column
+        col_w = 0.86
+        shade = DirectFrame(frameColor=(0.0, 0.0, 0.0, 0.62), frameSize=(-a, x0 + col_w + 0.14, -1, 1),
+                            parent=self.aspect2d)
+        DirectFrame(frameColor=(accent[0], accent[1], accent[2], 0.55),
+                    frameSize=(x0 + col_w + 0.135, x0 + col_w + 0.14, -1, 1), parent=shade)
+        self._frames = getattr(self, "_frames", []) + [shade]
+        # title
+        self._label("MASTERMIND", x0, 0.70, 0.150, theme.WHITE, self.fonts.title, align=TextNode.ALeft)
+        self._label("SHADOW HEIST", x0 + 0.005, 0.585, 0.080, accent, self.fonts.title, align=TextNode.ALeft)
+        DirectFrame(frameColor=accent, frameSize=(x0, x0 + 0.16, 0.548, 0.556), parent=shade)
+        self._label(settings.SUBTITLE, x0 + 0.20, 0.538, 0.030, theme.GREY_TEXT, self.fonts.text, align=TextNode.ALeft)
+        # save status
+        self._label(self._dashboard_line(), x0, 0.43, 0.032, theme.GREY_TEXT, self.fonts.text, align=TextNode.ALeft,
+                    wrap=col_w / 0.032)
         index = {getattr(o, "label", str(o)): str(i + 1) for i, o in enumerate(state.options)}
-        items: list[tuple[str, Any, list]] = []
+        play: list[tuple[str, Any, list]] = []
         if settings.TEXT_MENU_CONTINUE in index:
-            items.append(("CONTINUE", self._send, [index[settings.TEXT_MENU_CONTINUE]]))
-        items.append(("NEW GAME", self._new_game_clicked, [index[settings.TEXT_MENU_NEW_GAME]]))
+            play.append(("CONTINUE", self._send, [index[settings.TEXT_MENU_CONTINUE]]))
+        play.append(("NEW GAME", self._new_game_clicked, [index[settings.TEXT_MENU_NEW_GAME]]))
         if settings.TEXT_MENU_CHAPTERS in index:
-            items.append(("CHAPTERS", self._send, [index[settings.TEXT_MENU_CHAPTERS]]))
-        if settings.TEXT_MENU_CHARACTERS in index:
-            items.append(("CHARACTERS", self._send, [index[settings.TEXT_MENU_CHARACTERS]]))
-        if dev and self.autoplay is None and getattr(self.manager, "campaign", None) is not None:
-            items.append(("WATCH THE STORY", self._watch_story_clicked, []))  # Developer Mode only (spoilers)
+            play.append(("CHAPTERS", self._send, [index[settings.TEXT_MENU_CHAPTERS]]))
         if settings.TEXT_MENU_TRAINING in index:
-            items.append(("FIELD TRAINING", self._send, [index[settings.TEXT_MENU_TRAINING]]))
+            play.append(("FIELD TRAINING", self._send, [index[settings.TEXT_MENU_TRAINING]]))
+        extras: list[tuple[str, Any, list]] = []
+        if settings.TEXT_MENU_CHARACTERS in index:
+            extras.append(("CHARACTERS", self._send, [index[settings.TEXT_MENU_CHARACTERS]]))
         if settings.TEXT_MENU_INSTRUCTIONS in index:
-            items.append(("HOW TO PLAY", self._send, [index[settings.TEXT_MENU_INSTRUCTIONS]]))
+            extras.append(("HOW TO PLAY", self._send, [index[settings.TEXT_MENU_INSTRUCTIONS]]))
         if getattr(self.manager, "campaign", None) is not None and self.autoplay is None:
-            items.append(("WATCH TUTORIAL", self.watch_tutorial, []))  # Phase 2: the animated tutorial again
+            extras.append(("WATCH TUTORIAL", self.watch_tutorial, []))  # Phase 2: the animated tutorial again
         if getattr(self.manager, "campaign", None) is not None:
-            items.append(("ACHIEVEMENTS", self.show_achievements, []))  # Phase 2
-        items.append(("SETTINGS", self.toggle_settings, []))
-        items.append(("EXIT", self._send, [index[settings.TEXT_MENU_EXIT]]))
-        step = min(0.105, (1.10 if dev else 1.25) / max(1, len(items)))  # Phase 2: more entries, still one column
-        top = 0.37
-        self._panel(-0.50, 0.50, top - step * len(items) - 0.03, top + 0.02)
-        for k, (label, fn, extra) in enumerate(items):
-            self._mbutton(label, fn, 0, top - 0.055 - k * step, 0.92, min(0.095, step - 0.012), 0.048, extra=extra)
+            extras.append(("ACHIEVEMENTS", self.show_achievements, []))  # Phase 2
+        system = [("SETTINGS", self.toggle_settings, []), ("EXIT", self._send, [index[settings.TEXT_MENU_EXIT]])]
+        # the main action: one solid button
+        label, fn, extra = play[0]
+        cx = x0 + col_w / 2
+        self._mbutton(label, fn, cx, 0.30, col_w, 0.115, 0.060, extra=extra, style="solid")
+        # the rest: a quiet list, text on the left, a thin accent line on the left edge when pointed at
+        y = 0.165
+        step = 0.083
+        groups = [g for g in (play[1:], extras, system) if g]
+        for k, group in enumerate(groups):
+            if k:  # a thin line between the groups (play / extras / settings and exit)
+                DirectFrame(frameColor=(1, 1, 1, 0.12), frameSize=(x0, x0 + col_w, y + 0.045, y + 0.047), parent=shade)
+                y -= 0.03
+            for label, fn, extra in group:
+                b = self._mbutton(label, fn, cx, y, col_w, 0.072, 0.048, extra=extra)
+                b["text_align"] = TextNode.ALeft
+                b["text_pos"] = (-col_w / 2 + 0.05, -0.048 * 0.36)
+                y -= step
+        # bottom left: the team
+        self._label("Sehar Emaan  \u00b7  Laraib Babur  \u00b7  Itrat Zahra Naz", x0, -0.93, 0.026, (0.55, 0.52, 0.52, 1),
+                    self.fonts.text, align=TextNode.ALeft)
         if not dev:  # Player Mode: only what a player needs; the tools are in Developer Mode (top-right corner)
+            self._show_menu_lineup(x0 + col_w + 0.16, a - 0.04)
             return
-        tools = [(lab, index[key_]) for lab, key_ in (("LEVEL SELECT [TEST]", settings.TEXT_MENU_LEVEL_SELECT),
-                                                      ("WALK A LEVEL [TEST]", settings.TEXT_MENU_FIELD),
-                                                      ("TECH CHART", settings.TEXT_MENU_TECH_CHART)) if key_ in index]
-        self._label("DEVELOPER TOOLS", 0, -0.80, 0.034, theme.AMBER, self.fonts.title)
-        for k, (label, cmd) in enumerate(tools):
-            x = -((0.52 + 0.04) * len(tools) - 0.04) / 2 + 0.26 + k * 0.56
-            self._mbutton(label, self._send, x, -0.88, 0.52, 0.07, 0.034, extra=[cmd], style="small", fg=theme.GREY_TEXT)
+        self._menu_lineup_clear()
+        self._dev_console(state, index, x0 + col_w + 0.34, a - 0.12)
 
-    def _status_band(self, y: float) -> None:
-        """Phase 1 upgrade: the status line on the main menu sits on a dark band with thin red edges and a slow, faint
-        red glow moving along it, so it reads clearly over the moving backdrop."""
-        from direct.interval.IntervalGlobal import LerpPosInterval, Sequence
+    # ----- 19 Dec 2026: the survivors stand in the empty space of the main menu -------------------------------------
+    LINEUP = ("emma", "ryan", "sophia", "daniel")
+
+    def _show_menu_lineup(self, left: float, right: float) -> None:
+        """Emma, Ryan, Sophia and Daniel stand to the right of the menu. Someone the story has not introduced yet is a
+        black shadow with a big red question mark; once the story introduces them (the same rule as the CHARACTERS
+        collection, so nothing is spoiled), they step out of the shadow slowly the next time the menu is shown."""
+        try:
+            self._build_menu_lineup(left, right)
+        except Exception:  # noqa: BLE001 - a missing model or 3D view never closes the menu
+            from ui.crash_guard import record_error
+            record_error("menu lineup")
+            self._menu_lineup_clear()
+
+    def _build_menu_lineup(self, left: float, right: float) -> None:
+        from core.extra_states import collection_reveals
+        from panda3d.core import (AmbientLight, Camera, DirectionalLight, NodePath, PerspectiveLens, Spotlight,
+                                  TextNode as TN)
+        from story.collection import MODELS
+        from ui.field_view import AnimatedBody
+        self._menu_lineup_clear()
+        if getattr(self.manager, "campaign", None) is None:
+            return
+        reveals = collection_reveals(self.manager)
+        known = {cid for cid in self.LINEUP if reveals.get(cid, 0) > 0}
+        before = getattr(self, "_lineup_known", None)
+        fresh = set() if before is None else known - before  # newly introduced since the menu was last shown
+        self._lineup_known = known
+        root = NodePath("menu-lineup")
+        amb = AmbientLight("lineup-amb")
+        amb.setColor((0.95, 0.88, 0.86, 1))
+        root.setLight(root.attachNewNode(amb))
+        key = Spotlight("lineup-key")
+        key.setColor((3.4, 3.1, 2.8, 1))
+        key.getLens().setFov(55)
+        k = root.attachNewNode(key)
+        k.setPos(-1.2, -4.5, 4.2)
+        k.lookAt(0, 0, 1.0)
+        root.setLight(k)
+        rim = DirectionalLight("lineup-rim")
+        rim.setColor((0.95, 0.12, 0.09, 1))
+        r = root.attachNewNode(rim)
+        r.setHpr(165, -12, 0)
+        root.setLight(r)
+        cam = Camera("lineup-cam")
+        lens = PerspectiveLens()
+        lens.setFov(30)
+        cam.setLens(lens)
+        cam_np = root.attachNewNode(cam)
+        cam_np.setPos(0, -6.9, 1.15)
+        cam_np.lookAt(0, 0, 0.98)
+        self._lineup_root, self._lineup_bodies = root, []
+        for k_, cid in enumerate(self.LINEUP):
+            node, used = self.view.load(MODELS[cid], "models/box")
+            if not used:
+                node.removeNode()
+                continue
+            body = AnimatedBody(node, 1.0, root)
+            lo, hi = body.root.getTightBounds()
+            body.model.setScale(body.model.getScale() * (1.8 / max(0.01, hi.z - lo.z)))
+            lo, hi = body.root.getTightBounds()
+            body.model.setPos(body.model.getPos() - ((lo + hi) / 2) + (0, 0, (hi.z - lo.z) / 2))
+            x = (k_ - 1.5) * 0.84
+            body.root.setPos(x, 0.25 * abs(k_ - 1.5), 0)
+            body.root.setH(-x * 9.0)  # turned a little towards the middle
+            if cid == "sophia":
+                body.model.setH(255)  # her model faces sideways (the same correction as the collection)
+            if body.actor is not None:
+                clip = body.pick("idle", "standing", "stand")
+                if clip:
+                    body.actor.loop(clip)
+            mark = None
+            if cid not in known or cid in fresh:  # a shadow with a big question mark
+                body.model.setColorScale(0, 0, 0, 1)
+                text = TN(f"lineup-q-{cid}")
+                text.setText("?")
+                text.setFont(self.fonts.title)
+                text.setAlign(TN.ACenter)
+                text.setTextColor(0.86, 0.08, 0.08, 1)
+                mark = root.attachNewNode(text)
+                mark.setScale(0.95)
+                mid = (text.getLeft() + text.getRight()) / 2 * 0.95  # centre the glyph itself on the body
+                mark.setPos(x - mid - 0.06, -0.05, 0.62)
+                mark.setLightOff(1)
+                mark.setDepthTest(False)
+                mark.setBin("fixed", 20)
+            name = TN(f"lineup-name-{cid}")
+            name.setText(cid.upper() if cid in known else "? ? ?")
+            name.setFont(self.fonts.title)
+            name.setAlign(TN.ACenter)
+            name.setTextColor(0.94, 0.92, 0.90, 1) if cid in known else name.setTextColor(0.45, 0.42, 0.42, 1)
+            plate = root.attachNewNode(name)
+            plate.setScale(0.16)
+            plate.setPos(x, -0.55, -0.02)
+            plate.setLightOff(1)
+            # reveal: 0 = shadow, 1 = fully lit; a fresh character goes from 0 to 1 over a few seconds
+            self._lineup_bodies.append({"body": body, "mark": mark, "plate": plate, "t": 0.0,
+                                        "reveal": cid in fresh})
+            if cid in fresh:
+                plate.setAlphaScale(0.0)
+                plate.setTransparency(True)
         a = self.aspect
-        w = min(1.30, a - 0.2)
-        band = DirectFrame(frameColor=(0.02, 0.0, 0.0, 0.72), frameSize=(-w, w, y - 0.045, y + 0.06), parent=self.aspect2d)
-        glow = DirectFrame(frameColor=(0.75, 0.06, 0.06, 0.09), frameSize=(-0.22, 0.22, y - 0.041, y + 0.056),
-                           parent=band, pos=(-w + 0.22, 0, 0))
-        glow.setTransparency(True)
-        anim = Sequence(LerpPosInterval(glow, 5.0, (w - 0.22, 0, 0), blendType="easeInOut"),
-                        LerpPosInterval(glow, 5.0, (-w + 0.22, 0, 0), blendType="easeInOut"))
-        anim.loop()
-        self._frames = getattr(self, "_frames", []) + [band]
-        self._band_anims = getattr(self, "_band_anims", []) + [anim]
+        l, r_ = (left + a) / (2 * a), (right + a) / (2 * a)
+        dr = self.win.makeDisplayRegion(l, r_, 0.03, 0.93)
+        dr.setSort(5)
+        dr.setClearDepthActive(True)
+        dr.setCamera(cam_np)
+        self._lineup_dr = dr
+        self.menu_bg.set_band(False)
+        lens.setAspectRatio(max(0.2, (r_ - l) * self.win.getXSize()) / max(1, 0.90 * self.win.getYSize()))
+
+    def _animate_menu_lineup(self, dt: float) -> None:
+        for item in getattr(self, "_lineup_bodies", []):
+            if not item["reveal"]:
+                continue
+            item["t"] += dt
+            k = min(1.0, max(0.0, (item["t"] - 0.8) / 3.0))  # a short pause, then three seconds out of the shadow
+            v = k * k * (3 - 2 * k)
+            item["body"].model.setColorScale(v, v, v, 1)
+            if item["mark"] is not None:
+                item["mark"].setAlphaScale(1.0 - v)
+                item["mark"].setTransparency(True)
+            item["plate"].setAlphaScale(v)
+            if k >= 1.0:
+                item["reveal"] = False
+                if item["mark"] is not None:
+                    item["mark"].removeNode()
+                    item["mark"] = None
+
+    def _menu_lineup_clear(self) -> None:
+        for item in getattr(self, "_lineup_bodies", []):
+            if item["body"].actor is not None:
+                item["body"].actor.cleanup()
+        self._lineup_bodies = []
+        if getattr(self, "_lineup_root", None) is not None:
+            self._lineup_root.removeNode()
+            self._lineup_root = None
+        if getattr(self, "_lineup_dr", None) is not None:
+            self.win.removeDisplayRegion(self._lineup_dr)
+            self._lineup_dr = None
+            self.menu_bg.set_band(True)
+
+    def _dev_console(self, state: Any, index: dict, left: float, right: float) -> None:
+        """Developer Mode only: the test tools as console cards on the right (teal, monospace), each with what it does."""
+        tools = [(lab, desc, self._send, [index[key_]]) for lab, desc, key_ in (
+            ("LEVEL SELECT [TEST]", "Start any of the 9 levels directly", settings.TEXT_MENU_LEVEL_SELECT),
+            ("WALK A LEVEL [TEST]", "Walk a level on the map in field mode", settings.TEXT_MENU_FIELD),
+            ("TECH CHART", "Data structures, algorithms and where each one works", settings.TEXT_MENU_TECH_CHART))
+            if key_ in index]
+        if self.autoplay is None and getattr(self.manager, "campaign", None) is not None:
+            tools.insert(0, ("WATCH THE STORY", "Auto-Play: the whole story plays by itself (spoilers)",
+                             self._watch_story_clicked, []))
+        top = 0.62
+        card_h = 0.20
+        bottom = top - 0.16 - len(tools) * (card_h + 0.03)
+        box = DirectFrame(frameColor=theme.DEV_PANEL, frameSize=(left, right, bottom, top), parent=self.aspect2d)
+        DirectFrame(frameColor=theme.DEV, frameSize=(left, right, top - 0.005, top), parent=box)
+        self._frames = getattr(self, "_frames", []) + [box]
+        self._label("DEVELOPER TOOLS", left + 0.05, top - 0.085, 0.040, theme.DEV, self.fonts.title, align=TextNode.ALeft)
+        self._label("> every level and character unlocked; levels play as replays, the save is not changed",
+                    left + 0.05, top - 0.13, 0.024, theme.GREY_TEXT, self.fonts.bold, align=TextNode.ALeft,
+                    wrap=(right - left - 0.1) / 0.024)
+        y = top - 0.18
+        w = right - left - 0.10
+        for label, desc, fn, extra in tools:
+            card = DirectFrame(frameColor=(0.02, 0.10, 0.11, 0.95), frameSize=(left + 0.05, right - 0.05, y - card_h, y),
+                               parent=box)
+            DirectFrame(frameColor=theme.DEV, frameSize=(left + 0.05, left + 0.058, y - card_h, y), parent=card)
+            b = self._mbutton(label, fn, left + 0.05 + w / 2, y - 0.065, w, 0.10, 0.040, extra=extra, style="small",
+                              font=self.fonts.bold, fg=theme.DEV)
+            b["text_align"] = TextNode.ALeft
+            b["text_pos"] = (-w / 2 + 0.04, -0.040 * 0.36)
+            self._label(desc, left + 0.09, y - 0.155, 0.027, theme.GREY_TEXT, self.fonts.text, align=TextNode.ALeft)
+            y -= card_h + 0.03
 
     def _dashboard_line(self) -> str:
         campaign = self.manager.campaign
@@ -258,8 +442,6 @@ class MenuScreens:
              ("RYAN MITCHELL", lambda: (self.close_popup(), self.start_autoplay("ryan"))),
              ("ONE LEVEL", lambda: self.level_demo_picker()),
              ("CANCEL", self.close_popup)])
-
-    LEVEL_DEMO_CODES = ("1.1", "1.2", "1.3", "2.1", "2.2", "2.3", "3.1", "3.2", "3.3")
 
     def level_demo_picker(self, lead: str = "emma") -> None:
         """Auto-Play, one level: pick the lead and any level (1.1 .. 3.3); the demo starts right at that level.
@@ -407,9 +589,8 @@ class MenuScreens:
             self._label("-  " + line, rx, y - 0.07 - k * 0.062, 0.034, theme.TEXT, self.fonts.text, TextNode.ALeft,
                         wrap=(half - rx - 0.05) / 0.034)
         # the actions: one big way in; the guide; developer extras only in Developer Mode
-        go = self._mbutton("ENTER THE LEVEL  >   (Enter)", self._explore, 0, -0.80, 0.95, 0.12, 0.056, style="solid",
+        self._mbutton("ENTER THE LEVEL  >   (Enter)", self._explore, 0, -0.80, 0.95, 0.12, 0.056, style="solid",
                            font=self.fonts.title)
-        self.briefing_start_button = go
         self._mbutton("FIELD GUIDE: CONTROLS  (K)", self.show_controls_help, -a + 0.50, -0.80, 0.70, 0.09, 0.036,
                       style="solid", font=self.fonts.text)
         if dev:
@@ -449,7 +630,6 @@ class MenuScreens:
         campaign = self.manager.campaign
         lead = campaign.character(state.lead_id)
         cards = self.stage_cards(state)
-        self.shown_cards = cards
         done = sum(1 for c in cards if c["status"] == "completed")
         # dashboard: who, how far, points so far
         self._label("CHAPTERS", -a + 0.10, 0.84, 0.085, theme.WHITE, self.fonts.title, TextNode.ALeft)
@@ -510,7 +690,7 @@ class MenuScreens:
 
     def _stage_card(self, card: dict, x0: float, top: float, w: float, h: float) -> None:
         status = card["status"]
-        edge = {"completed": GREEN_EDGE, "available": theme.RED, "locked": GREY, "open": theme.AMBER}[status]
+        edge = {"completed": GREEN_EDGE, "available": theme.RED, "locked": GREY, "open": theme.DEV}[status]
         colours = ((0.05, 0.02, 0.02, 0.78), (0.30, 0.03, 0.04, 0.92), (0.18, 0.02, 0.03, 0.9), (0.04, 0.04, 0.04, 0.6))
         b = DirectButton(frameSize=(0, w, -h, 0), frameColor=colours, relief=DGG.FLAT, pos=(x0, 0, top),
                          command=self._card_clicked, extraArgs=[card], parent=self.aspect2d,
@@ -1081,7 +1261,6 @@ class MenuScreens:
         if not hasattr(self, "goal_arrow"):
             return
         goal = state.next_goal() if hasattr(state, "next_goal") else None
-        self.goal_now = goal
         if goal is None:
             self.goal_arrow.hide()
             self.goal_text.setText("")
@@ -1194,7 +1373,6 @@ class MenuScreens:
         self.goal_text = OnscreenText(text="", pos=(0.06, 0.872), scale=0.040, fg=(0.80, 1.0, 0.82, 1),
                                       font=self.fonts.title, align=TextNode.ALeft, parent=self.aspect2d, mayChange=True,
                                       shadow=(0, 0, 0, 0.95), bg=(0.0, 0.06, 0.02, 0.70))
-        self.goal_now = None
         self.room_banner = OnscreenText(text="", pos=(0, 0.36), scale=0.070, fg=(0.97, 0.95, 0.93, 1),
                                         font=self.fonts.title, align=TextNode.ACenter, parent=self.aspect2d,
                                         mayChange=True, shadow=(0, 0, 0, 0.95))

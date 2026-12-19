@@ -12,9 +12,6 @@ from __future__ import annotations
 
 import hashlib
 
-VOICE_IDS = ("emma", "ryan", "sophia", "daniel", "rourke", "professor", "professor_radio", "narrator")
-
-
 def voice_for(who: str) -> str | None:
     """The voice id for a speaker, or None (subtitles only)."""
     key = who.split("(")[0].strip().lower()

@@ -17,22 +17,13 @@ from __future__ import annotations
 import argparse
 import subprocess
 import sys
-import wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-FPS = 30
-RATE = 44100
+from scripts.recording_audio import FPS, RATE, add_sfx, decode, write_wav  # noqa: E402
 END_SECONDS = 4.0
-
-
-def decode(path: Path):
-    import numpy as np
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "s16le", "-ac", "2", "-ar", str(RATE), "-"],
-                         capture_output=True, check=True).stdout
-    return np.frombuffer(raw, dtype=np.int16).reshape(-1, 2).astype(np.float32) / 32768.0
 
 
 def main() -> int:
@@ -122,28 +113,9 @@ def main() -> int:
         track = np.tile(loop, (n // len(loop) + 1, 1))[:n]
         per_sample = np.interp(np.arange(n) / RATE * FPS, np.arange(total), env, right=0.0).astype(np.float32)
         mix += track * (per_sample * (1.0 - 0.55 * duck))[:, None] * gain
-    cache: dict[str, object] = {}
-    for frame, name, volume, rate in sfx_events:
-        if name not in cache:
-            path = audio_dir / "sfx" / f"{name}.wav"
-            cache[name] = decode(path) if path.is_file() else None
-        clip = cache[name]
-        if clip is None:
-            continue
-        if abs(rate - 1.0) > 1e-3:
-            idx = np.arange(0, len(clip) - 1, rate)
-            clip = np.stack([np.interp(idx, np.arange(len(clip)), clip[:, ch]) for ch in (0, 1)], axis=1)
-        start = int(frame / FPS * RATE)
-        end = min(n, start + len(clip))
-        mix[start:end] += clip[: end - start] * min(1.0, volume) * 0.8
-    peak = float(np.abs(mix).max()) or 1.0
-    mix = np.clip(mix / max(1.0, peak / 0.95), -1, 1)
+    add_sfx(mix, sfx_events, audio_dir, scale=0.8)
     wav = Path(a.out).with_suffix(".audio.wav")
-    with wave.open(str(wav), "wb") as f:
-        f.setnchannels(2)
-        f.setsampwidth(2)
-        f.setframerate(RATE)
-        f.writeframes((mix * 32767).astype(np.int16).tobytes())
+    write_wav(wav, mix)
     whole = Path(a.out).with_suffix(".whole.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-i", str(wav), "-c:v", "copy", "-c:a", "aac",
                     "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(whole)], check=True)

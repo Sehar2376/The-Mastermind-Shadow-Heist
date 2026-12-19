@@ -263,11 +263,9 @@ class FieldState(State):
         if not threats:
             return None
         here = sim.player.tile
-        best = None
-        for spot in sim.discovered_spots:
-            path = _walk_path(sim.world, here, spot)
-            if path and (best is None or len(path) < len(best[1])):
-                best = (spot, path)
+        # 19 Dec 2026: ONE BFS ranks every hiding spot you have found (before: one BFS per spot); same answer
+        from ai.pathfinding import nearest_walkable
+        best = nearest_walkable(sim.world, here, sim.discovered_spots)
         if best is None:
             tip = "hold your breath (C)" if sim.stealth_cooldown <= 0 and not sim.stealth_active else \
                 "break its line of sight"
@@ -463,24 +461,7 @@ class FieldState(State):
 
 
 def _walk_path(world, start, goal):  # noqa: ANN001, ANN202
-    """Shortest 4-way walking path (doors count as passable), or [] when there is none."""
-    from collections import deque
-    prev = {start: None}
-    queue = deque([start])
-    while queue:
-        cur = queue.popleft()
-        if cur == goal:
-            break
-        x, y = cur
-        for nxt in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-            if nxt not in prev and world.passable(*nxt):
-                prev[nxt] = cur
-                queue.append(nxt)
-    if goal not in prev:
-        return []
-    path = []
-    node = goal
-    while node is not None:
-        path.append(node)
-        node = prev[node]
-    return path[::-1]
+    """Shortest 4-way walking path (doors count as passable), or [] when there is none.
+    19 Dec 2026: one BFS for the whole game, ai/pathfinding.walk_path (our own Queue); same paths as before."""
+    from ai.pathfinding import walk_path
+    return walk_path(world, start, goal)

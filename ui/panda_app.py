@@ -42,7 +42,6 @@ _MAX_LINES = 26
 _BUTTON_WORDS = ("ok", "back", "hint", "map", "lead", "resume", "restart", "clues", "reset", "finish", "undo")
 TEXT_SCALE = 0.054       # body text: about 18 px at 720p, 27 px at 1080p
 SMALL_SCALE = 0.046  # Delivery B update: larger, easier to read (was 0.040)
-TITLE_SCALE = 0.085
 
 
 def _configure(headless: bool, size: tuple[int, int]) -> None:
@@ -288,7 +287,6 @@ class MastermindApp(MenuScreens, ShowBase):
         self.group_art.setDepthWrite(False)
         self.group_art.setTransparency(TransparencyAttrib.MAlpha)
         self.group_art.hide()
-        self.group_art_name = ""
         self.panel = DirectFrame(frameColor=theme.PANEL, frameSize=(0, 1, 0, 1), parent=self.aspect2d)
         self.panel_rule = DirectFrame(frameColor=theme.PANEL_EDGE, frameSize=(0, 1, 0, 0.006), parent=self.aspect2d)
         self.brand = self._text(0.05, theme.RED, f.title)
@@ -353,7 +351,6 @@ class MastermindApp(MenuScreens, ShowBase):
         self.disc_frame.hide()
         self._disc_time = 0.0
         self._notebook = None  # Phase 2: the clue notebook (ui/notebook.py) while it is open
-        self._journal_nodes: list = []
         self._journal_tab = "CLUES"
         self._journal_open = False
         # Delivery A: the menu background, pop-ups, character cards and the survival HUD
@@ -1091,6 +1088,7 @@ class MastermindApp(MenuScreens, ShowBase):
         if self.cinematic is not None:
             self.cinematic.update(dt)
         self.menu_bg.update(dt)
+        self._animate_menu_lineup(dt)
         if self._howto is not None:
             self._howto.update(dt)
         if getattr(self, "_guide", None) is not None:
@@ -1176,7 +1174,6 @@ class MastermindApp(MenuScreens, ShowBase):
             lines = (getattr(campaign, "title", "MASTERMIND: SHADOW HEIST"), getattr(campaign, "tagline", ""))
         else:
             lines = ("HUMANITY HAS FALLEN.", "THE END.")  # the story's own last words (Project Erebos)
-        self._cine_saved_mode = self._mode
         self._enter_mode("cinematic")
         self.menu_bg.hide()
         self.scene.hide()
@@ -1429,7 +1426,6 @@ class MastermindApp(MenuScreens, ShowBase):
             self.audio.stop_voice()
             self._voice_ident = None
             self.group_art.hide()
-            self.group_art_name = ""
             self._clear_story()
             self._story_key = None
             if self.video_bg is not None:
@@ -1462,6 +1458,8 @@ class MastermindApp(MenuScreens, ShowBase):
         self.menu_bg.show() if mode in MENU_MODES else self.menu_bg.hide()
         if mode != "collection":
             self._collection_clear_model()
+        if mode != "menu":
+            self._menu_lineup_clear()
         if mode != "field":
             self._hide_survival_hud()
             self.close_popup()
@@ -1662,8 +1660,8 @@ class MastermindApp(MenuScreens, ShowBase):
                 self._menu_buttons(state, right + 0.08, 0.62, a - right - 0.14)
             if name == "TechChartState":
                 from ui.dev_screens import ChartView
-                self.chart_view = ChartView(self, state, -a + 0.05, right, 0.74, -0.86,
-                                            getattr(self, "_chart_tab", "connections"))
+                ChartView(self, state, -a + 0.05, right, 0.74, -0.86,
+                          getattr(self, "_chart_tab", "connections"))
             if syndrome is not None:
                 self._buttons += self._syndrome_cards(syndrome, -a + 0.10, right - 0.05, 0.40, -0.82)
             if name == "HeadquartersState" and self.dev_mode and self.autoplay is None and \
@@ -2031,19 +2029,6 @@ class MastermindApp(MenuScreens, ShowBase):
                 n.setAlphaScale(0.0)
             self._story_fade = 0.0
 
-    def group_art_for(self) -> str:
-        """The group picture for the current mission: the lead plus the mission team (M1 Emma + Ryan, M2 + Sophia,
-        M3 + Daniel). Empty when there is no campaign session."""
-        session = getattr(self.manager, "session", None)
-        if session is None:
-            return ""
-        try:
-            number = session.mission.number
-            lead = session.lead.id
-        except Exception:  # noqa: BLE001 - no mission yet
-            return ""
-        return f"group_{'ryan' if lead == 'ryan' else 'emma'}{min(3, max(1, int(number)))}.png"
-
     # ----- Phase 4: Auto-Play demo ---------------------------------------------------------------------------
     def start_autoplay(self, lead: str = "emma", pace: float = 1.0, level: str | None = None) -> None:
         """Watch the Story: a robot player plays the campaign for `lead` on its own state manager, with an in-memory
@@ -2205,7 +2190,6 @@ class MastermindApp(MenuScreens, ShowBase):
             del self._ap_cam_saved
         if self.view.camera_mode != THIRD_PERSON:
             self.view.set_camera_mode(THIRD_PERSON)
-        self.last_tutorial = tp
         self.autoplay = None
         if self._tutorial_overlay is not None:
             self._tutorial_overlay.destroy()
@@ -2268,13 +2252,16 @@ class MastermindApp(MenuScreens, ShowBase):
         for node in getattr(self, "_mode_chip_nodes", []):
             node.destroy()
         self._mode_chip_nodes = []
+        for node in getattr(self, "_dev_frame_nodes", []):
+            node.destroy()
+        self._dev_frame_nodes = []
         if not show:
             return
         a = self.aspect
         dev = self.dev_mode
         badge = DirectLabel(text="DEVELOPER MODE" if dev else "PLAYER MODE", text_font=self.fonts.title,
-                            text_scale=0.034, text_fg=theme.AMBER if dev else theme.WHITE,
-                            frameColor=(0.35, 0.18, 0.02, 0.85) if dev else (0.30, 0.02, 0.03, 0.85),
+                            text_scale=0.034, text_fg=(0.02, 0.06, 0.07, 1) if dev else theme.WHITE,
+                            frameColor=theme.DEV if dev else (0.30, 0.02, 0.03, 0.85),
                             frameSize=(-0.21, 0.21, -0.025, 0.045), pos=(a - 0.72, 0, 0.945), parent=self.aspect2d)
         switch = DirectButton(text="SWITCH TO PLAYER" if dev else "SWITCH TO DEVELOPER", text_font=self.fonts.text,
                               text_scale=0.030, text_fg=theme.WHITE, frameSize=(-0.25, 0.25, -0.025, 0.045),
@@ -2284,6 +2271,16 @@ class MastermindApp(MenuScreens, ShowBase):
         for n in (badge, switch):
             n.setBin("gui-popup", 10)
         self._mode_chip_nodes = [badge, switch]
+        if dev:  # 19 Dec 2026: Developer Mode looks different on every menu screen: a teal frame and a console strip
+            edge = theme.DEV
+            frame = DirectFrame(frameColor=(0, 0, 0, 0), frameSize=(-a, a, -1, 1), parent=self.aspect2d)
+            for size in ((-a, a, 0.992, 1.0), (-a, a, -1.0, -0.992), (-a, -a + 0.008, -1, 1), (a - 0.008, a, -1, 1)):
+                DirectFrame(frameColor=edge, frameSize=size, parent=frame)
+            DirectLabel(text="DEV BUILD  //  all levels and characters unlocked  //  levels play as replays",
+                        text_font=self.fonts.bold, text_scale=0.024, text_fg=edge, frameColor=(0.0, 0.06, 0.07, 0.9),
+                        frameSize=(-0.62, 0.62, -0.018, 0.038), pos=(0, 0, -0.975), parent=frame)
+            frame.setBin("gui-popup", 9)
+            self._dev_frame_nodes = [frame]
 
     def toggle_dev_mode(self) -> None:
         if self.dev_mode:
@@ -2975,7 +2972,6 @@ class MastermindApp(MenuScreens, ShowBase):
         speed = events.get("player_speed", 0.0)
         mode = self.move_mode()
         hidden = getattr(state.sim, "player_hidden", False)
-        self.sound_log_hidden = hidden
         # zombie update: a Screamer's scream, and the gasp when the held breath ends
         for _eid in getattr(state.sim, "screams", ()):
             self.audio.sfx("zombie_growl", 1.0, rate=1.35)

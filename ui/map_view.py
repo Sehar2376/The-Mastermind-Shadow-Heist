@@ -19,6 +19,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from ai.pathfinding import walk_path
 from panda3d.core import CardMaker, LineSegs, NodePath, PNMImage, SamplerState, TextNode, Texture, TransparencyAttrib
 
 ENEMY_COLOURS = {"normal": (0.95, 0.12, 0.12, 1), "fast": (1.0, 0.55, 0.05, 1), "strong": (0.78, 0.25, 1.0, 1),
@@ -34,11 +35,6 @@ ROUTE = (0.35, 1.0, 0.45)
 WHITE = (0.97, 0.95, 0.93, 1)
 AMBER = (1.0, 0.70, 0.20, 1)
 MINI_TILES = 11.0   # the minimap shows about this many tiles from the player to its edge
-
-
-def _grid_path(world: Any, start: tuple[int, int], goal: tuple[int, int]) -> list[tuple[int, int]]:
-    from ui.autoplay import grid_path
-    return grid_path(world, start, goal)
 
 
 class MapView:
@@ -435,7 +431,7 @@ class MapView:
         path: list[tuple[int, int]] = [here]
         cur = here
         for goal in targets[:3]:
-            seg = _grid_path(sim.world, cur, goal)
+            seg = walk_path(sim.world, cur, goal)  # the game's one 4-way BFS (ai/pathfinding.py)
             if len(seg) < 1:
                 break
             path += seg[1:]

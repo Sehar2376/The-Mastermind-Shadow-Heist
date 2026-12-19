@@ -16,11 +16,10 @@ Pure logic: no game engine, no screen.
 from __future__ import annotations
 
 import json
-import os
-import tempfile
 from pathlib import Path
 
 from core.logging_config import get_logger
+from persistence.atomic_json import write_json_atomic
 
 logger = get_logger("profile")
 
@@ -126,10 +125,6 @@ class PlayerProfile:
         if self._revealed:
             payload["revealed"] = dict(sorted(self._revealed.items()))
         try:
-            self._path.parent.mkdir(parents=True, exist_ok=True)
-            handle, temp_name = tempfile.mkstemp(dir=self._path.parent, suffix=".tmp")
-            with os.fdopen(handle, "w", encoding="utf-8") as stream:
-                json.dump(payload, stream, indent=2)
-            os.replace(temp_name, self._path)  # replace in one step: never a half-written file
+            write_json_atomic(self._path, payload)
         except OSError as exc:
             logger.warning("Could not save the profile %s: %s", self._path, exc)

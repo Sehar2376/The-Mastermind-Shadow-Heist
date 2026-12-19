@@ -282,7 +282,7 @@ class LevelSelectView:
         self.app, self.state = app, state
         chart = ChartView.__new__(ChartView)  # borrow the small drawing helpers
         chart.app = app
-        label, frame = chart._label, chart._frame
+        label = chart._label
         chosen = state.entries[state.cursor]
         label(TESTING_NOTE, left + 0.07, top - 0.07, 0.032, theme.AMBER, wrap=(right - left - 0.14) / 0.032)
         mode = "WALK THE MAP (3D)" if state.field_mode else "ROUTE PLANNING"

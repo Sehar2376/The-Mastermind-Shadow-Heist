@@ -19,7 +19,6 @@ _BULLET = re.compile(r"^\s*\*\s+(.*)$")
 # colours (red-and-black theme)
 BONE = (0.96, 0.93, 0.88, 1.0)
 BLOOD = (0.86, 0.08, 0.08, 1.0)
-BLOOD_DIM = (0.42, 0.03, 0.04, 1.0)
 EMBER = (1.0, 0.42, 0.40, 1.0)
 CARD = (0.07, 0.02, 0.025, 0.88)
 CARD_EDGE = (0.55, 0.05, 0.06, 0.95)
@@ -240,7 +239,6 @@ class HowToScreen:
                 self._card(bg, left + 0.03, right - 0.03, y - h, y, accent=False)
                 y -= h + 0.04
                 delay += self.STAGGER
-        self.bottom_used = y
         self.update(0.0)
 
     # ----- animation ----------------------------------------------------------------------------------------------

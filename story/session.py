@@ -15,7 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 from mission.characters import Character, Roster
-from story.campaign import (Campaign, LevelDef, Line, MissionDef, Scene, mission_card, mission_result_card)
+from story.campaign import (Campaign, LevelDef, MissionDef, Scene, mission_card, mission_result_card)
 
 
 @dataclass(frozen=True)
@@ -53,7 +53,6 @@ class CampaignSession:
         # the real campaign progress and save file are never touched by it (see story_states.continue_story).
         self.test_mode = test_mode
         self.replay = False  # Chapter Select replay of a finished level: nothing is advanced or saved
-        self.seen_scene_ids: list[str] = []  # ids of the scenes handed out so far (flashbacks included), in order
 
     @classmethod
     def starting_at(cls, campaign: Campaign, lead_id: str, level_code: str) -> CampaignSession:
@@ -177,5 +176,4 @@ class CampaignSession:
                                transition_in=scene.transition_in.replace("{lead}", first_name),
                                transition_out=scene.transition_out.replace("{lead}", first_name))
                        for scene in routed if scene is not None)
-        self.seen_scene_ids += [scene.scene_id for scene in filled if scene.scene_id]
         return filled

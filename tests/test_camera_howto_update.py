@@ -111,18 +111,22 @@ def test_eagle_eye_follows_smoothly_and_snaps_on_a_teleport(app):
     view.set_camera_mode(THIRD_PERSON)
 
 
-def test_eagle_eye_cutaway_cuts_the_camera_side_and_keeps_the_far_side(app):
+def test_eagle_eye_cutaway_is_one_fixed_height_everywhere(app):
+    """19 Dec 2026: the eagle eye cuts every wall at the same height (a fixed doll's-house cut), so rooms never pop in
+    and out while the player walks (the old slanted cut followed the player)."""
+    from ui.field_view import EAGLE_WALL_CUT
     state = to_field(app)
     view = app.view
     view.set_camera_mode(OVERHEAD)
-    view.cam_yaw = 0.0                                     # camera south of the player (world -Y)
-    app.update_frame(1 / 30)
     px, py = state.sim.player.x, state.sim.player.y
-    plane = view._plane_node.getPlane()
-    far_wall_top = plane.distToPlane(Point3(px, -py + 3.0, 1.7))     # north of the player: must stay
-    side_wall_top = plane.distToPlane(Point3(px + 2.0, -py, 1.7))    # beside the player: must stay
-    near_wall_top = plane.distToPlane(Point3(px, -py - 1.5, 1.7))    # between camera and player: cut
-    assert far_wall_top < 0 and side_wall_top < 0 and near_wall_top > 0
+    for yaw in (0.0, 90.0):
+        view.cam_yaw = yaw
+        app.update_frame(1 / 30)
+        plane = view._plane_node.getPlane()
+        for dx, dy in ((0, 3.0), (2.0, 0), (0, -1.5), (-4.0, 2.0)):      # every side of the player alike
+            assert plane.distToPlane(Point3(px + dx, -py + dy, 1.7)) > 0   # wall tops above the cut: removed
+            assert plane.distToPlane(Point3(px + dx, -py + dy, 0.5)) < 0   # the lower walls and furniture: kept
+    assert abs(plane.distToPlane(Point3(px, -py, EAGLE_WALL_CUT))) < 1e-4  # the cut is at EAGLE_WALL_CUT
     view.set_camera_mode(THIRD_PERSON)
 
 

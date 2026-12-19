@@ -92,7 +92,7 @@ def _filter(root: NodePath, holder: NodePath, keep_fn) -> tuple[int, int]:  # no
                 p = world[tri][:, :, :3]                        # (t, 3, 3)
                 cen = p.mean(axis=1)
                 size = (p.max(axis=1) - p.min(axis=1))[:, :2].max(axis=1)
-                keep = keep_fn(cen, size, p[:, :, 2].min(axis=1), p[:, :, 2].max(axis=1))
+                keep = keep_fn(cen, size, p[:, :, 2].min(axis=1), p[:, :, 2].max(axis=1), p)
                 kept += int(keep.sum())
                 removed += int((~keep).sum())
                 if not keep.all():
@@ -233,15 +233,21 @@ def carve(skin: NodePath, holder: NodePath, rect: tuple[int, int, int, int], doo
             cuts.append((w - DOOR_DEPTH, w + 0.6, -(ly + 1), -ly))
     lanes = [(tx - x, ty - y) for tx, ty in lane_tiles if x <= tx < x + w and y <= ty < y + h]
 
-    def keep_doors(cen, size, zmin, zmax):  # noqa: ANN001
+    def keep_doors(cen, size, zmin, zmax, p):  # noqa: ANN001
+        # 19 Dec 2026: a wall triangle that reaches INTO the doorway is removed too (before, only triangles whose
+        # centre was inside: the rest stayed as long spikes across the opening, very visible from the eagle eye)
         keep = np.ones(len(cen), bool)
         upper = zmax > FLOOR_Z
+        lo, hi = p[:, :, :2].min(axis=1), p[:, :, :2].max(axis=1)
         for x0, x1, y0, y1 in cuts:
             inside = (cen[:, 0] >= x0) & (cen[:, 0] <= x1) & (cen[:, 1] >= y0) & (cen[:, 1] <= y1)
-            keep &= ~(inside & upper)
+            ox = np.minimum(hi[:, 0], x1) - np.maximum(lo[:, 0], x0)
+            oy = np.minimum(hi[:, 1], y1) - np.maximum(lo[:, 1], y0)
+            reaches = (ox > 0.12) & (oy > 0.12) & (size < 3.0)  # never a whole long wall or the floor
+            keep &= ~((inside | reaches) & upper)
         return keep
 
-    def keep_lanes(cen, size, zmin, zmax):  # noqa: ANN001
+    def keep_lanes(cen, size, zmin, zmax, _p):  # noqa: ANN001
         keep = np.ones(len(cen), bool)
         small = (size < LANE_PIECE_MAX) & (zmax > FLOOR_Z) & (zmin < 1.6)
         for lx, ly in lanes:
@@ -261,6 +267,6 @@ def split(skin: NodePath, holder: NodePath) -> NodePath:
     if np is None:
         skin.hide()  # nothing to split: the whole model is in `upper`
         return upper
-    _filter(skin, holder, lambda c, s, zmin, zmax: zmax <= FLOOR_Z)
-    _filter(upper, holder, lambda c, s, zmin, zmax: zmax > FLOOR_Z)
+    _filter(skin, holder, lambda c, s, zmin, zmax, _p: zmax <= FLOOR_Z)
+    _filter(upper, holder, lambda c, s, zmin, zmax, _p: zmax > FLOOR_Z)
     return upper

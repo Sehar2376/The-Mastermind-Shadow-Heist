@@ -144,7 +144,7 @@ class FieldGuide:
         cx, cy = -a + 0.40, 0.42
         caps = {"W": self._key("W", cx, cy + 0.12), "A": self._key("A", cx - 0.12, cy), "S": self._key("S", cx, cy),
                 "D": self._key("D", cx + 0.12, cy)}
-        arena = self._box(cx - 0.20, cx + 0.20, cy - 0.50, cy - 0.12, (0.08, 0.02, 0.03, 1))
+        self._box(cx - 0.20, cx + 0.20, cy - 0.50, cy - 0.12, (0.08, 0.02, 0.03, 1))
         walker = self._dot(cx, cy - 0.31, 0.022, WHITE)
         self.anim.append(("wasd", (caps, walker), (cx, cy - 0.31)))
         self._text("W A S D or the arrow keys", cx - 0.22, cy - 0.58, 0.032, GREY)

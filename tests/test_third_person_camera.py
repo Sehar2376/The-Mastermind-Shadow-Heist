@@ -163,11 +163,11 @@ def test_sealed_airlock_fades_the_character_instead_of_showing_the_inside(app):
     assert not view.player.root.hasColorScale() or view.player.root.getSa() == pytest.approx(1.0)
 
 
-def test_zoom_never_goes_closer_than_the_minimum_and_eagle_eye_is_unchanged(app):
+def test_zoom_never_goes_closer_than_the_minimum_and_eagle_eye_sees_whole_rooms(app):
     to_field(app, "1.1")
     view = app.view
     assert TP_MIN >= 1.5
     view.set_camera_mode(OVERHEAD)
-    assert (EAGLE_DIST, EAGLE_PITCH) == (7.0, 47.0)
-    assert view.cam_dist >= 5.5
+    assert (EAGLE_DIST, EAGLE_PITCH) == (12.0, 60.0)  # 19 Dec 2026: higher, a whole room and its exits in view
+    assert view.cam_dist >= 8.0
     view.set_camera_mode(THIRD_PERSON)

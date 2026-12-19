@@ -20,7 +20,7 @@ OUT = ROOT / "assets" / "ui" / "exterior_erebos.jpg"
 
 
 def main() -> int:
-    from panda3d.core import (AmbientLight, CardMaker, DirectionalLight, Fog, GeomVertexFormat, NodePath, PointLight,
+    from panda3d.core import (AmbientLight, CardMaker, DirectionalLight, Fog, PointLight,
                               Spotlight, PerspectiveLens, loadPrcFileData)
     loadPrcFileData("", "window-type offscreen\nwin-size 1920 1080\naudio-library-name null\nframebuffer-multisample 1\n"
                         "multisamples 4")
@@ -123,13 +123,13 @@ def main() -> int:
                 p.setLightOff(1)
             prev = h
     # the gate building at the foot of the ridge, the hangar, the control tower
-    gate = box(scene, 30, 330, 0, 70, 22, 18, (0.16, 0.13, 0.13, 1))
+    box(scene, 30, 330, 0, 70, 22, 18, (0.16, 0.13, 0.13, 1))
     box(scene, 30, 318, 0, 16, 2, 11, (0.05, 0.03, 0.03, 1))  # the gate itself
     for k in range(-30, 31, 6):
         glow(scene, 30 + k, 318.6, 16.5, 0.55, (1.0, 0.2, 0.15, 1))
-    hangar = box(scene, -70, 200, 0, 46, 34, 16, (0.13, 0.12, 0.12, 1))
+    box(scene, -70, 200, 0, 46, 34, 16, (0.13, 0.12, 0.12, 1))
     box(scene, -70, 182.8, 0, 30, 0.5, 11, (0.25, 0.22, 0.2, 1))
-    tower = box(scene, 20, 160, 0, 6, 6, 26, (0.15, 0.13, 0.13, 1))
+    box(scene, 20, 160, 0, 6, 6, 26, (0.15, 0.13, 0.13, 1))
     box(scene, 20, 160, 26, 11, 11, 5, (0.10, 0.09, 0.10, 1))
     for dx in (-5.6, 5.6):
         glow(scene, 20 + dx, 160, 28.5, 1.4, (1.0, 0.7, 0.35, 1))

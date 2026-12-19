@@ -326,3 +326,84 @@ def astar_path(graph: SearchGraph[N], start: N, goal: N, *, max_expansions: int 
                 came_from[neighbor] = current
                 open_heap.push(new_cost + graph.heuristic(neighbor, goal), neighbor)
     return _failure(expanded, closest=closest, explored=tuple(explored))
+
+
+# --- The one 4-way walking BFS of the game (19 Dec 2026) ---------------------------------------------------
+class WalkGraph:
+    """A tile world seen as 4-way walking steps, for BFS: doors count as passable (they open by themselves when a
+    body comes up to them). `rect` = (x, y, w, h) keeps every step inside one room (the furniture lanes).
+
+    Before 19 Dec 2026 this BFS was written out three times (core/field_states.py, ui/field_view.py,
+    scripts/tour_gui.py, with Python's deque). Now they all call bfs_path / bfs_distances above, on our own Queue.
+    The neighbour order (east, west, south, north) is the old one, so every path is the same tile for tile."""
+
+    _STEPS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+    def __init__(self, world, rect: tuple[int, int, int, int] | None = None, doors: bool = True) -> None:  # noqa: ANN001
+        self._world = world
+        self._rect = rect
+        self._ok = world.passable if doors else world.walkable  # doors=False: a closed door is a wall
+
+    def is_open(self, node: tuple[int, int]) -> bool:
+        return self._ok(*node)
+
+    def _inside(self, x: int, y: int) -> bool:
+        if self._rect is None:
+            return True
+        rx, ry, rw, rh = self._rect
+        return rx <= x < rx + rw and ry <= y < ry + rh
+
+    def neighbors(self, node: tuple[int, int]) -> list[tuple[tuple[int, int], float]]:
+        x, y = node
+        return [((x + dx, y + dy), 1.0) for dx, dy in self._STEPS
+                if self._inside(x + dx, y + dy) and self._ok(x + dx, y + dy)]
+
+    def heuristic(self, a: tuple[int, int], b: tuple[int, int]) -> float:
+        return float(abs(a[0] - b[0]) + abs(a[1] - b[1]))
+
+
+def walk_path(world, start: tuple[int, int], goal: tuple[int, int],  # noqa: ANN001
+              rect: tuple[int, int, int, int] | None = None) -> list[tuple[int, int]]:
+    """Shortest 4-way walking path from start to goal (both included), or [] when there is none. BFS, O(V + E)."""
+    if start == goal:
+        return [start]
+    graph = WalkGraph(world, rect)
+    if not graph.is_open(start):  # a body may stand on an odd tile: search from it anyway, like the old copies did
+        graph = _StartAnywhere(graph, start)
+    return list(bfs_path(graph, start, goal).path)
+
+
+def nearest_walkable(world, start: tuple[int, int], goals) -> tuple[tuple[int, int], list[tuple[int, int]]] | None:  # noqa: ANN001
+    """The goal with the fewest walking steps from start, and the path to it. ONE BFS (bfs_distances) ranks every goal
+    at once; ties go to the earlier goal in `goals`. None if no goal can be reached."""
+    goals = list(goals)
+    if not goals:
+        return None
+    graph = WalkGraph(world)
+    if not graph.is_open(start):
+        graph = _StartAnywhere(graph, start)
+    steps = bfs_distances(graph, start)
+    best = None
+    for goal in goals:
+        d = steps.get(goal)
+        if d is not None and (best is None or d < best[0]):
+            best = (d, goal)
+    if best is None:
+        return None
+    return best[1], walk_path(world, start, best[1])
+
+
+class _StartAnywhere:
+    """Lets a search start on a tile that is not itself passable (the old copies allowed it)."""
+
+    def __init__(self, graph: WalkGraph, start: tuple[int, int]) -> None:
+        self._graph, self._start = graph, start
+
+    def is_open(self, node: tuple[int, int]) -> bool:
+        return node == self._start or self._graph.is_open(node)
+
+    def neighbors(self, node: tuple[int, int]) -> list[tuple[tuple[int, int], float]]:
+        return self._graph.neighbors(node)
+
+    def heuristic(self, a: tuple[int, int], b: tuple[int, int]) -> float:
+        return self._graph.heuristic(a, b)

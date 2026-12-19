@@ -11,7 +11,6 @@ Pure logic: no engine, no screen. A board is created fresh for every play of a l
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
 
 import settings
 from core.errors import PuzzleDataError

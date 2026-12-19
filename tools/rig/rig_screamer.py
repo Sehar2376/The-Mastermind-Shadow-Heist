@@ -32,7 +32,6 @@ else:
 
 bpy.context.view_layer.update()
 # world bounds of the static body (meshes may sit under empties: use world coordinates)
-import mathutils
 zs, xs = [], []
 for m in meshes:
     for v in m.data.vertices:

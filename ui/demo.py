@@ -18,7 +18,7 @@ from core.state_manager import State
 from core.story_states import CutsceneState, LeadSelectionState
 from core.states import (DemoFirstTimeState, TutorialState, HeadquartersState, InstructionsState, MissionBriefingState, PlanConfirmedState, RoutePlanningState,
                          RouteReviewState, TeamSelectionState, WelcomeState)
-from mission.route_planner import RouteAlgorithm, RouteRequest, plan_route
+from mission.route_planner import RouteAlgorithm, plan_route
 from mission.team import TeamSelection
 
 

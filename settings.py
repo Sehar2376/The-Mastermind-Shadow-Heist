@@ -203,7 +203,6 @@ TEXT_STORY_WELCOME_LINES: Final[tuple[str, ...]] = (
     "He needs a small team brave enough to go where no one came back from.",
 )
 TEXT_WELCOME_PROMPT: Final[str] = "Press Enter to begin."
-TEXT_MENU_TUTORIAL: Final[str] = "Watch the tutorial"  # Phase 2: the animated tutorial (3D window only)
 TEXT_LOAD_FAILED: Final[str] = "Could not load the game data"
 TEXT_INSTRUCTIONS: Final[tuple[str, ...]] = (
     "  You are the Professor. Plan the route for your crew through a building.",

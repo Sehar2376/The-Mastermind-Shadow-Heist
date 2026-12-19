@@ -192,7 +192,6 @@ for act in actions:
     new.name = name
     new.use_fake_user = True
     baked.append(new)
-    import math
     spread = 0.0
     for fc in new.fcurves if hasattr(new, "fcurves") else []:
         if "LeftArm" in fc.data_path and "rotation" in fc.data_path:

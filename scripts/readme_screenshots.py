@@ -18,7 +18,6 @@ os.environ.setdefault("MASTERMIND_RENDERER", "gl")
 
 import settings  # noqa: E402
 from core.bootstrap import new_state_manager  # noqa: E402
-from core.events import Action  # noqa: E402
 from core.extra_states import begin_field_level  # noqa: E402
 from core.field_states import FieldState  # noqa: E402
 from core.states import DataPaths, HeadquartersState, InstructionsState, WelcomeState  # noqa: E402
@@ -318,7 +317,7 @@ def endings() -> None:
     manager = app.manager
     manager.session = CampaignSession.starting_at(manager.campaign, "emma", "1.3")
     manager.session.test_mode = False
-    st = field(app, "1.3", "emma", real=True)
+    field(app, "1.3", "emma", real=True)
     continue_story(manager, PATHS, 92, "Mastermind", 6.5, 0, lambda: None)
     manager.apply_pending()
     app._mode = ""

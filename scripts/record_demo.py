@@ -23,7 +23,6 @@ os.environ["MASTERMIND_AUDIO"] = "openal"
 
 import settings  # noqa: E402
 from core.bootstrap import new_state_manager  # noqa: E402
-from core.events import Action  # noqa: E402
 from core.field_states import FieldState  # noqa: E402
 from core.states import DataPaths  # noqa: E402
 from persistence.campaign_save import CampaignSave  # noqa: E402

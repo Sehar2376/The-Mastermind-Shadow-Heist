@@ -33,7 +33,6 @@ WHITE = (0.97, 0.95, 0.93, 1)
 TEXT = (0.88, 0.85, 0.82, 1)
 GREY = (0.60, 0.56, 0.54, 1)
 RED = (0.85, 0.10, 0.10, 1)
-DARK_RED = (0.45, 0.03, 0.04, 1)
 AMBER = (1.0, 0.70, 0.20, 1)
 KEY_FACE = (0.13, 0.02, 0.03, 0.95)
 KEY_LIT = (0.80, 0.08, 0.09, 1)
@@ -578,7 +577,7 @@ class TutorialOverlay:
                                       align=TextNode.ACenter, parent=self.card_root, mayChange=True)
         self.card = OnscreenText(text="", pos=(0, 0.10), scale=0.13, fg=WHITE, shadow=(0.5, 0.02, 0.02, 1), font=title,
                                  align=TextNode.ACenter, parent=self.card_root, mayChange=True)
-        self.card_rule = DirectFrame(frameColor=RED, frameSize=(-0.5, 0.5, 0.045, 0.053), parent=self.card_root)
+        DirectFrame(frameColor=RED, frameSize=(-0.5, 0.5, 0.045, 0.053), parent=self.card_root)
         self.card_root.setTransparency(True)
         self.card_root.hide()
         # subtitles sit low, between the blood bar (left) and SKIP / REPLAY (right), clear of the puzzle panels

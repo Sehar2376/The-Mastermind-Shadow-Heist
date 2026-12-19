@@ -61,13 +61,13 @@ class MenuBackdrop:
         self.overlay: NodePath = base.render2d.attachNewNode("menu-vignette")
         self.overlay.hide()
         self.built = False
-        self.room_loaded = False
         self.time = 0.0
         self._puffs: list[tuple[NodePath, float, float, float]] = []
         self._lamp: PointLight | None = None
         self._rand = random.Random(11)
         self._center = (0.0, 0.0, 1.2)
         self._radius = 2.0
+        self._band: NodePath | None = None
 
     # ----- build ------------------------------------------------------------------------------------------------
     def build(self) -> None:
@@ -75,7 +75,6 @@ class MenuBackdrop:
             return
         self.built = True
         node, used = self._load_model(ROOM_MODEL, "models/box")
-        self.room_loaded = bool(used)
         from ui.field_view import _srgb_fix, fix_pbr_materials
         if used:
             _srgb_fix(node)
@@ -152,6 +151,7 @@ class MenuBackdrop:
         b = self.overlay.attachNewNode(bcm.generate())
         b.setTexture(btex)
         b.setTransparency(TransparencyAttrib.MAlpha)
+        self._band = b
         self.overlay.setBin("background", 5)
         self.overlay.setDepthWrite(False)
 
@@ -160,6 +160,12 @@ class MenuBackdrop:
         self.build()
         self.root.show()
         self.overlay.show()
+
+    def set_band(self, on: bool) -> None:
+        """The dark middle band helps text in the middle of the screen; the main menu (text on the left, the survivors
+        on the right) turns it off so the characters are not darkened."""
+        if self._band is not None:
+            self._band.show() if on else self._band.hide()
 
     def hide(self) -> None:
         self.root.hide()

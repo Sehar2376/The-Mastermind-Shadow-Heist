@@ -19,7 +19,6 @@ or written. Pause / Resume / Exit are available at any time (buttons, F11 and F1
 
 from __future__ import annotations
 
-from collections import deque
 from typing import Any
 
 from core.events import Action
@@ -530,28 +529,15 @@ class AutoPlay:
 
     @staticmethod
     def _reachable(world: Any, start: tuple[int, int], max_steps: int) -> dict:
-        seen = {start: 0}
-        queue = deque([start])
-        while queue:
-            cur = queue.popleft()
-            if seen[cur] >= max_steps:
-                continue
-            x, y = cur
-            for nxt in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if nxt not in seen and world.walkable(*nxt):
-                    seen[nxt] = seen[cur] + 1
-                    queue.append(nxt)
-        return seen
+        """Steps to every tile within max_steps (closed doors block). 19 Dec 2026: the game's one BFS."""
+        from ai.pathfinding import WalkGraph, _StartAnywhere, bfs_distances
+        return bfs_distances(_StartAnywhere(WalkGraph(world, doors=False), start), start, max_steps)
 
     @staticmethod
     def _nearest_found_spot(sim: Any):
         """(spot, BFS walking path) to the nearest hiding spot already found, like the Survival Assistant, or None."""
-        best = None
-        for spot in getattr(sim, "discovered_spots", []):
-            path = grid_path(sim.world, sim.player.tile, spot)
-            if path and (best is None or len(path) < len(best[1])):
-                best = (spot, path)
-        return best
+        from ai.pathfinding import nearest_walkable  # 19 Dec 2026: one BFS for every found spot
+        return nearest_walkable(sim.world, sim.player.tile, getattr(sim, "discovered_spots", []))
 
     @staticmethod
     def _all_calm(sim: Any) -> bool:

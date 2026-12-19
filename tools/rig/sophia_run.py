@@ -119,7 +119,6 @@ def wpos(o, bone):
 ryan.scale = ryan.scale * (wpos(arm, MAP["Hips"]).z / wpos(ryan, "Hips").z)
 bpy.context.view_layer.update()
 def yaw(o, foot, knee):
-    d = wpos(o, foot) - wpos(o, knee)  # not used for yaw (vertical); use the foot bone direction instead
     b = o.data.bones[foot]
     v = (o.matrix_world.to_3x3() @ (b.tail_local - b.head_local))
     return math.atan2(v.y, v.x)

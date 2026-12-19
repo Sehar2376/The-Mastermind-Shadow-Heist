@@ -200,13 +200,13 @@ def build(world: Any, rooms: tuple, wall_tex: Any = None, ceil_tex: Any = None, 
                     continue
                 # the wall face on this side of the tile, facing into the tile
                 if side == "n":
-                    a, b, nrm, along = (X1, Y1), (X0, Y1), (0, -1, 0), (-1, 0)
+                    a, b, nrm = (X1, Y1), (X0, Y1), (0, -1, 0)
                 elif side == "s":
-                    a, b, nrm, along = (X0, Y0), (X1, Y0), (0, 1, 0), (1, 0)
+                    a, b, nrm = (X0, Y0), (X1, Y0), (0, 1, 0)
                 elif side == "e":
-                    a, b, nrm, along = (X1, Y0), (X1, Y1), (-1, 0, 0), (0, 1)
+                    a, b, nrm = (X1, Y0), (X1, Y1), (-1, 0, 0)
                 else:
-                    a, b, nrm, along = (X0, Y1), (X0, Y0), (1, 0, 0), (0, -1)
+                    a, b, nrm = (X0, Y1), (X0, Y0), (1, 0, 0)
                 # counter-clockwise as seen from inside the tile (b is on the viewer's left)
                 walls.quad((b[0], b[1], 0), (a[0], a[1], 0), (a[0], a[1], CEILING), (b[0], b[1], CEILING), nrm, WALL_COL,
                            ((0, 0), (1, 0), (1, CEILING), (0, CEILING)))

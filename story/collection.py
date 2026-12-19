@@ -152,8 +152,6 @@ def first_scene_titles(campaign: Any) -> dict[str, tuple[str, str]]:
 
 def entries(campaign: Any, revealed: dict[str, int]) -> list[Entry]:
     """The whole collection in story order, each entry shown only as far as it has been revealed."""
-    data = {c.id: c for c in campaign.characters.values()} if hasattr(campaign, "characters") and \
-        isinstance(campaign.characters, dict) else {}
     firsts = first_scene_titles(campaign)
     out: list[Entry] = []
     for cid in ORDER:

@@ -17,18 +17,17 @@ from pathlib import Path
 from typing import Any, Callable
 
 from panda3d.core import (TextureAttrib, AmbientLight, CardMaker, DirectionalLight, Fog, NodePath, PointLight, SamplerState, Texture,
-                          TextureStage, TransparencyAttrib)
+                          TransparencyAttrib)
 
+from ai.pathfinding import walk_path
 from ui.theme import load_texture
 
 from ui import architecture, theme
 from ui.render_pipeline import Pipeline
 
-WALL_HEIGHT = architecture.CEILING  # Delivery B: real walls up to the ceiling (was 1.25 grid blocks)
 WORLD_SCALE = 0.77         # Delivery B: characters at real proportion to the rooms (1.45 -> about 1.12 tall)
 CHAR_SCALE = 0.82 * WORLD_SCALE  # 1.8 m models -> about 1.1 tiles tall (a tile is about 1.6 m)
 TERMINAL_MODELS = ("password_terminal", "card_reader", "keypad_10digit", "symbol_panel", "wire_panel_4")
-ZOMBIE_MODEL = "zombie_draft"
 ZOMBIE_SCALE = 0.85 * WORLD_SCALE
 # Zombie update (30 Nov 2026): one supplied model per infected type, fitted by size (proportions kept), all darkened
 # to a red-grey with a colour scale (textures, details and animations are not touched). zombie1_10_own_clips is left out
@@ -56,8 +55,9 @@ CAMERA_CYCLE = (THIRD_PERSON, OVERHEAD, FIRST_PERSON)   # V: third person -> eag
 CAMERA_NAMES = {THIRD_PERSON: "THIRD PERSON", OVERHEAD: "EAGLE EYE (overhead)", FIRST_PERSON: "FIRST PERSON"}
 # Eagle eye (overhead): elevated survival-horror view. Distance from the player in tiles (min keeps a whole room in
 # view, so it can never zoom into the character), fixed look-down angle, and how fast the smooth follow catches up.
-EAGLE_DIST, EAGLE_MIN, EAGLE_MAX = 7.0, 5.5, 10.0
-EAGLE_PITCH, EAGLE_PITCH_MIN, EAGLE_PITCH_MAX = 47.0, 40.0, 60.0
+EAGLE_DIST, EAGLE_MIN, EAGLE_MAX = 12.0, 8.0, 16.0  # 19 Dec 2026: higher, so a whole room and its exits are in view
+EAGLE_PITCH, EAGLE_PITCH_MIN, EAGLE_PITCH_MAX = 60.0, 45.0, 72.0
+EAGLE_WALL_CUT = 1.05  # eagle eye: every wall and tall room part is cut at this height (a fixed doll's-house cut)
 EAGLE_FOLLOW, EAGLE_SNAP = 7.0, 3.0
 TP_MIN, TP_MAX = 1.5, 4.5  # third-person distance; the mouse wheel goes past either end into first person / eagle eye
 BRIGHTNESS_LEVELS = 5      # Settings -> BRIGHTNESS (0 darkest .. 4 brightest)
@@ -149,30 +149,6 @@ ROOM_TINT.update({"room_2": (0.80, 0.74, 0.72, 1.0),  # 16 Dec 2026: lighter aga
                   "hospital_operating_room": (0.50, 0.47, 0.46, 1.0)})
 
 
-def _room_path(world: Any, a: tuple[int, int], b: tuple[int, int], rect: tuple[int, int, int, int]) -> list:
-    """Shortest 4-way path from a to b inside the room rectangle (for walking lanes)."""
-    from collections import deque
-    x, y, w, h = rect
-    prev = {a: None}
-    q = deque([a])
-    while q:
-        cur = q.popleft()
-        if cur == b:
-            break
-        cx, cy = cur
-        for n in ((cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)):
-            if n not in prev and x <= n[0] < x + w and y <= n[1] < y + h and world.passable(*n):
-                prev[n] = cur
-                q.append(n)
-    if b not in prev:
-        return []
-    out, cur = [], b
-    while cur is not None:
-        out.append(cur)
-        cur = prev[cur]
-    return out
-
-
 def _load_clip_speeds() -> dict[str, dict[str, float]]:
     """16 Dec 2026: how fast each walk / run / crawl clip carries its body over the floor (tiles per second at the size
     the game draws the model), measured by tools/measure_clip_speeds.py. Empty if the file is missing."""
@@ -206,7 +182,7 @@ class AnimatedBody:
         self.model = self.actor if self.actor is not None else node
         self.model.setScale(scale)
         _srgb_fix(self.model)
-        self.materials_fixed = fix_pbr_materials(self.model)
+        fix_pbr_materials(self.model)
         self.current: str | None = None
         self.heading = 0.0
         self.speeds: dict[str, float] = {}  # clip -> its own ground speed (CLIP_SPEEDS); empty: the old fixed rates
@@ -285,7 +261,6 @@ class FieldView:
         self.fixtures: list[tuple[NodePath, float, tuple[float, float, float]]] = []
         self.apparitions: Any = None
         self.scare_effects = True
-        self.camera_blocked = False
         self._cam_pos: Any = None
         self._last_pos: dict[str, tuple[float, float]] = {}
         self.lamp: NodePath | None = None
@@ -297,7 +272,6 @@ class FieldView:
         self.carve_report: dict[str, dict[str, int]] = {}
         self.lane_tiles: dict[str, set] = {}
         self._uppers: list[NodePath] = []
-        self.textured_parts = 0
         from panda3d.core import Plane, PlaneNode, Point3, Vec3
         self._plane_node = PlaneNode("cutaway", Plane(Vec3(0, 0, -1), Point3(0, 0, 50)))
         self._cutaway = NodePath(self._plane_node)
@@ -424,6 +398,10 @@ class FieldView:
             self.player = AnimatedBody(node, 0.4, self.scene)
             node.setTextureOff(1)
             node.setColor(0.95, 0.9, 0.3, 1)
+        # 19 Dec 2026: from the eagle eye the player is small: a soft light ring on the floor shows where they are
+        self.player_marker = self._glow(self.player.root, 1.3, (0.55, 0.95, 1.0, 0.9))
+        self.player_marker.setTexture(_white_glow(), 1)  # white-blue, never mistaken for an infected's red ring
+        self.player_marker.show() if self.camera_mode == OVERHEAD else self.player_marker.hide()
         self._build_followers(state, lead)
         self.enemy_kinds: dict[str, str] = {}
         self.threat_rings: dict[str, NodePath] = {}
@@ -763,7 +741,6 @@ class FieldView:
                 new = state.addAttrib(TextureAttrib.make().addOnStage(ts, tex))
                 new = new.addAttrib(TexGenAttrib.make().addStage(ts, TexGenAttrib.MWorldPosition))
                 gnode.setGeomState(i, new)
-                self.textured_parts += 1
 
     def _carve_skins(self, state: Any) -> None:
         """Open doorways in the room models and clear their walking lanes; split floor from the rest for the
@@ -784,9 +761,8 @@ class FieldView:
             route, node_ = [], getattr(enemy.route, "head", None)
             while node_ is not None and (not route or node_ is not enemy.route.head):
                 route.append(tuple(node_.value)); node_ = node_.next
-            from core.field_states import _walk_path
             for a, b in zip(route, route[1:] + route[:1]):
-                patrols |= set(_walk_path(world, a, b))
+                patrols |= set(walk_path(world, a, b))
         for room, (node, holder) in self._skin_nodes.items():
             x, y, w, h = rects[room]
             lift = room_skin.floor_height(node, holder, (x, y, w, h))
@@ -801,7 +777,7 @@ class FieldView:
             lanes: set[tuple[int, int]] = set()
             for a in entries:
                 for b in goals:
-                    lanes |= set(_room_path(world, a, b, (x, y, w, h)))
+                    lanes |= set(walk_path(world, a, b, (x, y, w, h)))  # BFS kept inside the room
             # 16 Dec 2026: doorways are still cut triangle by triangle (walls); furniture is now removed as WHOLE pieces
             # wherever someone walks (lanes and the infected's patrol routes) or where the game puts its own props
             # (terminals, hiding lockers, notes folder, exit, start), so nothing is sliced, floats or stands in another
@@ -874,13 +850,12 @@ class FieldView:
         self.room_skins = {}
         self._skin_nodes, self.carve_report, self.lane_tiles, self._uppers = {}, {}, {}, []
         self.floor_drops: dict[str, float] = {}
-        self.textured_parts = 0
         room_map = self._room_map()
         for room, (x, y, w, h) in sim.level.rooms:
             model_id = room_map.get(state.mission.name_of(room) or room)
             skinned = model_id is not None and self._room_skin(model_id, room, x, y)
             name = (state.mission.name_of(room) or room).lower()
-            cx, cy = x + w // 2, y + h // 2
+            cx = x + w // 2
             rng = random.Random(f"{state.level_code}:{room}")
             if any(k in name for k in ("lab", "clinic", "medical", "cell", "experiment", "chem")):
                 kit = [("microscope", 0.7), ("glass_test_tube", 0.5), ("sci_fi_operating_table", 1.6)]
@@ -1238,6 +1213,9 @@ class FieldView:
         lens.setFov(75 if third else 50)
         if self.player is not None:
             self.player.root.show() if self.camera_mode != FIRST_PERSON else self.player.root.hide()
+        marker = getattr(self, "player_marker", None)
+        if marker is not None:
+            marker.show() if self.camera_mode == OVERHEAD else marker.hide()
         if self.arch is not None:
             if third:
                 self.arch.root.setClipPlaneOff()
@@ -1251,10 +1229,10 @@ class FieldView:
             upper.setClipPlaneOff() if third else upper.setClipPlane(self._cutaway)
         b = getattr(self, "brightness", 2)
         if getattr(self, "fog", None) is not None:
-            self.fog.setExpDensity(_FOG_THIRD[b] if third else 0.03)
+            self.fog.setExpDensity(_FOG_THIRD[b] if third else 0.012)  # eagle eye: the camera is far, keep it clear
         shaded = self.pipeline is not None and self.pipeline.active
         if getattr(self, "amb_np", None) is not None:  # the overhead view sees whole rooms: more fill light
-            level = (_AMB_SHADED if shaded else _AMB_FIXED)[b] * (1.0 if third else 1.6)
+            level = (_AMB_SHADED if shaded else _AMB_FIXED)[b] * (1.0 if third else 2.1)
             self.amb_np.node().setColor((level, level * 0.88, level * 0.86, 1))
             sun = level * (0.6 if third else 1.1)
             self.sun_np.node().setColor((sun, sun * 0.9, sun * 0.88, 1))
@@ -1274,7 +1252,6 @@ class FieldView:
         yaw = math.radians(self.cam_yaw)
         fx, fy = math.sin(yaw), math.cos(yaw)
         self._cam_pos = (px + fx * 0.10, -py + fy * 0.10, 1.00)
-        self.camera_blocked = False
         self.base.camera.setPos(*self._cam_pos)
         self.base.camera.setHpr(-self.cam_yaw, -(self.tp_pitch - 12.0), 0)
 
@@ -1425,7 +1402,6 @@ class FieldView:
         else:
             self._tp_len += (target - self._tp_len) * (1.0 - math.exp(-dt * 4.0))
         self._tp_len = min(self._tp_len, free)              # hard limit: never through a wall
-        self.camera_blocked = free < back - 1e-3
         want = [pivot[0] + dx * self._tp_len, pivot[1] + dy * self._tp_len, 0.0]
         near = math.hypot(want[0] - px, want[1] + py)
         # 4. height: above the shoulder; the closer the camera has to be, the more it looks down over the head
@@ -1557,7 +1533,6 @@ class FieldView:
         self._probe_np = self.base.render.attachNewNode(node)
         self._probe_trav.addCollider(self._probe_np, self._probe_queue)
         self._model_blocked = True  # probing is on for this level
-        self.model_probe_seconds = 0.0
 
     def _model_hit(self, sx: int, sy: int) -> bool:
         """Is there room-model geometry at camera height in half-tile cell (sx, sy)? (probed once, then cached)"""
@@ -1618,19 +1593,16 @@ class FieldView:
             self.flashlight.setPos(px, -py, 1.0)
             self.flashlight.setHpr(heading + 180.0, -18.0, 0)
 
-    CUT_AHEAD, CUT_HEIGHT, CUT_SLOPE = 0.55, 0.30, 6.0
-
     def _update_cutaway(self, px: float, py: float) -> None:
-        """Dollhouse cut for the eagle eye: walls and tall room parts on the camera's side of the player (from about
-        half a tile in front of them) are cut down to floor height, so they never hide the character; walls beside
-        and behind the player, furniture tops on the far side and the floor stay. The plane is steep, so the cut
-        is a clean line rather than a slope across the room."""
+        """Doll's-house cut for the eagle eye (19 Dec 2026): every wall and tall room part is cut at the SAME height,
+        everywhere, so the whole room, its doors and the corridors are always readable from above and nothing pops in
+        or out as the player walks. (Before, a slanted cut followed the player: walls on the camera's side kept
+        appearing and vanishing, and rooms looked as if they were being built while you walked.)"""
         from panda3d.core import Plane, Point3, Vec3
-        yaw = math.radians(self.cam_yaw)
-        cx, cy = -math.sin(yaw), -math.cos(yaw)          # direction from the player towards the camera (world)
-        p0 = Point3(px + cx * self.CUT_AHEAD, -py + cy * self.CUT_AHEAD, self.CUT_HEIGHT)
-        k = self.CUT_SLOPE
-        self._plane_node.setPlane(Plane(Vec3(k * cx, k * cy, 1.0), p0))  # Panda keeps the side the normal faces away from
+        if getattr(self, "_cut_fixed", False):
+            return
+        self._plane_node.setPlane(Plane(Vec3(0, 0, 1), Point3(0, 0, EAGLE_WALL_CUT)))
+        self._cut_fixed = True
 
     def screen_to_grid(self, dx: float, dy: float) -> tuple[float, float]:  # same mapping in both camera modes
         """Turn a key direction (screen: up = away from the camera) into a grid direction for the simulation."""
@@ -1660,6 +1632,26 @@ class FieldView:
     def destroy(self) -> None:
         self._release_level()
         self.scene.removeNode()
+
+
+_WHITE_GLOW = None
+
+
+def _white_glow() -> Texture:
+    """A soft white ring of light (made once in code) for the player's marker."""
+    global _WHITE_GLOW
+    if _WHITE_GLOW is None:
+        from panda3d.core import PNMImage
+        size = 64
+        img = PNMImage(size, size, 4)
+        for y in range(size):
+            for x in range(size):
+                d = math.hypot(x / (size - 1) - 0.5, y / (size - 1) - 0.5) * 2
+                ring = max(0.0, 1 - abs(d - 0.72) / 0.22) ** 1.5
+                img.setXelA(x, y, 1, 1, 1, min(1.0, ring + max(0.0, 0.25 * (1 - d))) if d < 1 else 0.0)
+        _WHITE_GLOW = Texture("player-marker")
+        _WHITE_GLOW.load(img)
+    return _WHITE_GLOW
 
 
 def _flicker(t: float, seed: float) -> float:

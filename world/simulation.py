@@ -227,7 +227,6 @@ class FieldSimulation:
             self.bleeding = True
             self.wounds = max(self.wounds, 1)
         self.blood = max(0.0, self.blood - settings.BITE_DAMAGE)
-        self.last_bite_by = enemy_id
         left = self.bleed_seconds_left()
         self.events.append(f"Bitten! You are bleeding - about {int(left)} s of blood left. Run, hide or treat (T).")
         if self.blood <= 0.0:

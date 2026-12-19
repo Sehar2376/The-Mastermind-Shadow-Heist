@@ -144,7 +144,7 @@ class AchievementsScreen:
         x = -half + 0.06
         for cat in CATEGORIES:
             d, t = totals[cat]
-            lab = OnscreenText(text=f"{cat}  {d}/{t}", pos=(x, -0.80), scale=0.036, fg=COLOURS[cat], font=f.title,
+            OnscreenText(text=f"{cat}  {d}/{t}", pos=(x, -0.80), scale=0.036, fg=COLOURS[cat], font=f.title,
                                align=TextNode.ALeft, parent=root)
             x += 0.42
         for label, fn, xx, enabled in (("<  PREVIOUS", self.prev_page, half - 1.30, self.page > 0),

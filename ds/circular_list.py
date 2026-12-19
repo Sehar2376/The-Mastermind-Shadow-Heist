@@ -2,9 +2,9 @@
 
 Every node points to the next one, and the last node points back to the first,
 so following `next` goes around forever: `current = current.next` always gives
-the next item and wraps at the end. Kept from Phase 3; the game does not use it yet.
-Planned use: cycling through options (for example the team members in the 3D view).
-If it stays unused it will be removed before the final version.
+the next item and wraps at the end.
+Used by world/enemy.py: each infected's patrol route is a CircularLinkedList of
+waypoints, so after the last waypoint the patrol simply continues with the first.
 
 Complexity (n = number of nodes):
     append, insert_after, remove_after, head, len   Time O(1).

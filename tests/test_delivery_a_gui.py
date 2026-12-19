@@ -85,7 +85,7 @@ def test_intro_has_a_small_continue_button_bottom_right_and_animated_background(
     assert app.camera.getPos() != before, "the camera moves slowly"
 
 
-def test_main_menu_is_centred_with_the_story_buttons(app):
+def test_main_menu_is_one_left_column_with_the_story_buttons(app):
     go(app, HeadquartersState(app.manager, PATHS))
     assert app._mode == "menu"
     labels = texts(app)
@@ -93,7 +93,8 @@ def test_main_menu_is_centred_with_the_story_buttons(app):
         assert word in labels, word
     assert labels.index("NEW GAME") < labels.index("CHARACTERS") < labels.index("EXIT")
     main = [b for b in app._buttons if b["text"] in ("NEW GAME", "CHARACTERS", "EXIT")]
-    assert all(abs(b.getX()) < 0.05 for b in main), "centred"
+    xs = [b.getX() for b in main]  # 19 Dec 2026 redesign: one column on the left, over the backdrop
+    assert max(xs) - min(xs) < 0.01 and max(xs) < 0, "one left column"
 
 
 def test_escape_closes_a_popup_first(app):

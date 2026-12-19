@@ -19,7 +19,6 @@ BLACK = (0.02, 0.0, 0.0, 1.0)
 PANEL = (0.03, 0.0, 0.01, 0.90)
 PANEL_EDGE = (0.62, 0.04, 0.05, 1.0)
 RED = (0.86, 0.08, 0.08, 1.0)
-RED_DIM = (0.45, 0.04, 0.05, 1.0)
 WHITE = (0.94, 0.92, 0.90, 1.0)
 GREY = (0.62, 0.58, 0.58, 1.0)
 GREEN = (0.35, 0.85, 0.45, 1.0)
@@ -27,6 +26,10 @@ AMBER = (0.95, 0.72, 0.25, 1.0)
 TEXT = (0.97, 0.95, 0.93, 1.0)        # body text: near-white on the dark panels (contrast about 15:1)
 RED_TEXT = (1.0, 0.42, 0.40, 1.0)     # red that stays readable on black (contrast about 6:1)
 GREY_TEXT = (0.80, 0.77, 0.76, 1.0)
+# 19 Dec 2026: Developer Mode has its own cold "console" colours, so it never looks like the player's game
+DEV = (0.30, 0.86, 0.82, 1.0)          # teal accent (titles, edges, the frame around the screen)
+DEV_DIM = (0.10, 0.36, 0.36, 1.0)
+DEV_PANEL = (0.01, 0.05, 0.06, 0.90)
 
 TITLE = "MASTERMIND: SHADOW HEIST"
 

@@ -19,9 +19,6 @@ from mission.characters import Character
 from mission.models import Mission
 from puzzles.chain import PuzzleBoard
 
-STYLES = ("info", "objective", "warning", "controls", "document")
-
-
 @dataclass(frozen=True)
 class Section:
     heading: str

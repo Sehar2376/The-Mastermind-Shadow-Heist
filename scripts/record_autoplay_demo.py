@@ -21,8 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-FPS = 30
-RATE = 44100
+from scripts.recording_audio import FPS, RATE, add_sfx, decode, write_wav  # noqa: E402
 CAPTION_SECONDS = 4.5
 CARD_SECONDS = 3.0
 LEVEL_INFO = {
@@ -61,13 +60,6 @@ def caption_for(line: str, lead: str) -> str | None:
     return None
 
 
-def decode(path: Path):
-    import numpy as np
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "s16le", "-ac", "2", "-ar", str(RATE), "-"],
-                         capture_output=True, check=True).stdout
-    return np.frombuffer(raw, dtype=np.int16).reshape(-1, 2).astype(np.float32) / 32768.0
-
-
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
@@ -80,7 +72,6 @@ def main() -> int:
     import numpy as np
     from PIL import Image, ImageDraw, ImageFont
     from panda3d.core import ClockObject
-    import settings
     from core.bootstrap import new_state_manager
     from persistence.campaign_save import CampaignSave
     from persistence.profile import PlayerProfile
@@ -208,29 +199,9 @@ def main() -> int:
         track = np.tile(loop, (reps, 1))[:n]
         per_sample = np.interp(np.arange(n) / RATE * FPS, np.arange(total), env, right=0.0).astype(np.float32)
         mix += track * per_sample[:, None] * gain
-    cache: dict[str, object] = {}
-    for frame, name, volume, rate in sfx_events:
-        if name not in cache:
-            path = audio_dir / "sfx" / f"{name}.wav"
-            cache[name] = decode(path) if path.is_file() else None
-        clip = cache[name]
-        if clip is None:
-            continue
-        if abs(rate - 1.0) > 1e-3:
-            idx = np.arange(0, len(clip) - 1, rate)
-            clip = np.stack([np.interp(idx, np.arange(len(clip)), clip[:, ch]) for ch in (0, 1)], axis=1)
-        start = int(frame / FPS * RATE)
-        end = min(n, start + len(clip))
-        mix[start:end] += clip[: end - start] * min(1.0, volume)
-    peak = float(np.abs(mix).max()) or 1.0
-    mix = np.clip(mix / max(1.0, peak / 0.95), -1, 1)
+    add_sfx(mix, sfx_events, audio_dir)
     wav = Path(a.out).with_suffix(".audio.wav")
-    import wave
-    with wave.open(str(wav), "wb") as f:
-        f.setnchannels(2)
-        f.setsampwidth(2)
-        f.setframerate(RATE)
-        f.writeframes((mix * 32767).astype(np.int16).tobytes())
+    write_wav(wav, mix)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(Path(a.out).with_suffix(".video.mp4")), "-i", str(wav),
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", a.out], check=True)
     Path(a.out).with_suffix(".video.mp4").unlink()
