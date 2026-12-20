@@ -55,8 +55,8 @@ CAMERA_CYCLE = (THIRD_PERSON, OVERHEAD, FIRST_PERSON)   # V: third person -> eag
 CAMERA_NAMES = {THIRD_PERSON: "THIRD PERSON", OVERHEAD: "EAGLE EYE (overhead)", FIRST_PERSON: "FIRST PERSON"}
 # Eagle eye (overhead): elevated survival-horror view. Distance from the player in tiles (min keeps a whole room in
 # view, so it can never zoom into the character), fixed look-down angle, and how fast the smooth follow catches up.
-EAGLE_DIST, EAGLE_MIN, EAGLE_MAX = 12.0, 8.0, 16.0  # 19 Dec 2026: higher, so a whole room and its exits are in view
-EAGLE_PITCH, EAGLE_PITCH_MIN, EAGLE_PITCH_MAX = 60.0, 45.0, 72.0
+EAGLE_DIST, EAGLE_MIN, EAGLE_MAX = 8.8, 6.5, 14.0  # 20 Dec 2026: a room and its exits in view, the player still large
+EAGLE_PITCH, EAGLE_PITCH_MIN, EAGLE_PITCH_MAX = 54.0, 45.0, 72.0
 EAGLE_WALL_CUT = 1.05  # eagle eye: every wall and tall room part is cut at this height (a fixed doll's-house cut)
 EAGLE_FOLLOW, EAGLE_SNAP = 7.0, 3.0
 TP_MIN, TP_MAX = 1.5, 4.5  # third-person distance; the mouse wheel goes past either end into first person / eagle eye

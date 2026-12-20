@@ -168,6 +168,6 @@ def test_zoom_never_goes_closer_than_the_minimum_and_eagle_eye_sees_whole_rooms(
     view = app.view
     assert TP_MIN >= 1.5
     view.set_camera_mode(OVERHEAD)
-    assert (EAGLE_DIST, EAGLE_PITCH) == (12.0, 60.0)  # 19 Dec 2026: higher, a whole room and its exits in view
-    assert view.cam_dist >= 8.0
+    assert (EAGLE_DIST, EAGLE_PITCH) == (8.8, 54.0)  # 20 Dec 2026: a room and its exits in view, the player still large
+    assert view.cam_dist >= 6.5
     view.set_camera_mode(THIRD_PERSON)
